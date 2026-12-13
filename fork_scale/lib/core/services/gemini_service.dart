@@ -7,9 +7,7 @@ import '../../models/meal_item.dart';
 import 'gemini_prompt.dart';
 import 'usda_service.dart';
 
-const _model = 'gemini-2.5-flash';
-const _baseUrl =
-    'https://generativelanguage.googleapis.com/v1beta/models/$_model:generateContent';
+export 'gemini_prompt.dart' show GeminiNoContentException;
 
 class GeminiAnalysisResult {
   final bool utensilDetected;
@@ -39,37 +37,14 @@ class GeminiService {
     required String utensil, // 'fork' | 'knife' | 'spoon'
     required double utensilLengthCm,
   }) async {
-    final prompt = buildAnalysisPrompt(utensil, utensilLengthCm);
-
-    final base64Image = base64Encode(imageBytes);
-
-    final body = jsonEncode({
-      'contents': [
-        {
-          'parts': [
-            {'text': prompt},
-            {
-              'inline_data': {
-                'mime_type': 'image/jpeg',
-                'data': base64Image,
-              }
-            },
-          ]
-        }
-      ],
-      'generationConfig': {
-        'temperature': 0.2,
-        'maxOutputTokens': 8192,
-        'thinkingConfig': {'thinkingBudget': 0},
-        // Force the model to emit JSON matching our item shape. The prompt's
-        // JSON instructions and _repairTruncated remain as belt-and-braces.
-        'responseMimeType': 'application/json',
-        'responseSchema': geminiResponseSchema,
-      },
-    });
+    final body = jsonEncode(buildGeminiRequest(
+      imageBytes: imageBytes,
+      utensil: utensil,
+      utensilLengthCm: utensilLengthCm,
+    ));
 
     final response = await http.post(
-      Uri.parse(_baseUrl),
+      Uri.parse(geminiEndpoint),
       headers: {
         'Content-Type': 'application/json',
         'x-goog-api-key': apiKey,
@@ -85,9 +60,7 @@ class GeminiService {
     }
 
     final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-    final text = decoded['candidates'][0]['content']['parts'][0]['text'] as String;
-
-    return _parseAndEnrich(text);
+    return _parseAndEnrich(extractGeminiText(decoded));
   }
 
   Future<GeminiAnalysisResult> _parseAndEnrich(String rawText) async {
@@ -96,7 +69,14 @@ class GeminiService {
     final items = <MealItem>[];
     for (var i = 0; i < parsed.items.length; i++) {
       final item = parsed.items[i];
-      final usdaMatch = await _usda.lookup(item.name);
+      final candidate = await _usda.lookup(item.name);
+      // A name match that contradicts the model's own view of the food is more
+      // likely a wrong row than a correction, so it must not override.
+      final usdaMatch = candidate != null &&
+              UsdaService.isPlausible(
+                  candidate.kcalPer100g, item.llmKcalPer100g)
+          ? candidate
+          : null;
       final kcalPer100g = usdaMatch?.kcalPer100g ?? item.llmKcalPer100g;
       final totalKcal = item.weightG / 100.0 * kcalPer100g;
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/services/gemini_prompt.dart' show geminiModel;
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
@@ -47,6 +48,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
             scaleConf: state.scaleConfidence,
             mealType: state.mealType,
             notes: state.notes,
+            modelUsed: geminiModel,
             pending: false,
           ));
           if (!mounted) return;
@@ -62,7 +64,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
         totalKcal: state.totalKcal,
         utensil: state.utensil,
         scaleConf: state.scaleConfidence,
-        modelUsed: 'gemini',
+        modelUsed: geminiModel,
         items: state.items,
         mealType: state.mealType,
       );
@@ -124,7 +126,7 @@ class _ResultsBody extends ConsumerWidget {
             itemBuilder: (context, i) {
               final item = state.items[i];
               return IngredientCard(
-                key: ValueKey(item.id ?? identityHashCode(item)),
+                key: ValueKey(state.itemKeys[i]),
                 item: item,
                 isEdited: state.editedIndices.contains(i),
                 onChanged: (updated) => notifier.updateItem(i, updated),

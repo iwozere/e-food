@@ -17,6 +17,8 @@ class AppDatabase {
   static const int _usdaAssetVersion = 2; // v2: added protein/carbs/fat columns
   static const int _sfcdAssetVersion = 1;
 
+  static const int _mealsSchemaVersion = 9;
+
   /// False when running under sqflite_common_ffi (unit tests), which lacks FTS4.
   static bool hasFts = true;
 
@@ -35,7 +37,7 @@ class AppDatabase {
     final path = p.join(dir.path, 'fork_scale.db');
     return openDatabase(
       path,
-      version: 8,
+      version: _mealsSchemaVersion,
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: (db, _) => _createSchema(db, withFts: true),
       onUpgrade: _upgradeMealsSchema,
@@ -232,6 +234,12 @@ class AppDatabase {
         'ALTER TABLE meal_items ADD COLUMN usda_matched INTEGER NOT NULL DEFAULT 0',
       );
     }
+    if (oldVersion < 9) {
+      // Earlier builds could cache kilojoules as kcal. Expire those rows so the
+      // next scan refetches them; deleting would violate meals.barcode's FK.
+      await db.execute(
+          "UPDATE cached_products SET fetched_at = 0 WHERE source = 'off'");
+    }
   }
 
   /// Opens an in-memory meals DB and wires it as the active singleton.
@@ -244,7 +252,7 @@ class AppDatabase {
     hasFts = false;
     final db = await openDatabase(
       inMemoryDatabasePath,
-      version: 8,
+      version: _mealsSchemaVersion,
       singleInstance: false,
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: (db, _) => _createSchema(db, withFts: false),

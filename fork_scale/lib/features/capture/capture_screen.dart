@@ -184,6 +184,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
           CaptureRetryReason.timeout => l.captureTimedOut,
           CaptureRetryReason.rateLimit => l.captureRateLimit,
           CaptureRetryReason.overloaded => l.captureOverloaded,
+          CaptureRetryReason.offline => l.captureOffline,
         });
       case CaptureError(:final kind, :final statusCode, :final detail):
         _showError(
@@ -192,6 +193,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
               l.captureApiError(statusCode ?? 0),
             CaptureErrorKind.responseCutOff => l.captureResponseCutOff,
             CaptureErrorKind.couldNotRead => l.captureCouldNotRead,
+            CaptureErrorKind.noContent => l.captureNoContent,
             CaptureErrorKind.unexpected => l.captureUnexpectedError,
           },
           detail: detail,

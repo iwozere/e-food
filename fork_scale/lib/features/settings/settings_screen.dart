@@ -12,6 +12,7 @@ import '../../core/services/backup_service.dart';
 
 import 'package:flutter/services.dart';
 
+import '../../core/services/gemini_prompt.dart' show geminiModelLabel;
 import '../../core/services/gemini_service.dart';
 import '../../core/database/app_database.dart';
 import '../../core/services/providers.dart';
@@ -361,7 +362,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     children: [
                       const Icon(Icons.cloud, color: AppColors.primary),
                       const SizedBox(width: 8),
-                      const Text('Gemini 2.5 Flash',
+                      const Text(geminiModelLabel,
                           style: TextStyle(fontWeight: FontWeight.w600)),
                       const Spacer(),
                       Container(

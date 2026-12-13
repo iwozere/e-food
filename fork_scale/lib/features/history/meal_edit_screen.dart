@@ -21,6 +21,9 @@ class MealEditScreen extends ConsumerStatefulWidget {
 
 class _MealEditScreenState extends ConsumerState<MealEditScreen> {
   late List<MealItem> _items;
+  // Stable widget identity per item, so editing never recreates a card.
+  late List<int> _itemKeys;
+  int _nextKey = 0;
   late List<double> _originalKcal; // per-item baseline for "edited" badge
   late Set<int> _editedIndices;
   late MealType _mealType;
@@ -31,6 +34,7 @@ class _MealEditScreenState extends ConsumerState<MealEditScreen> {
   void initState() {
     super.initState();
     _items = List.of(widget.meal.items);
+    _itemKeys = [for (final _ in _items) _nextKey++];
     _originalKcal = _items.map((i) => i.kcalPer100g).toList();
     _editedIndices = {};
     _mealType = widget.meal.mealType ?? Meal.detectTypeFromTime();
@@ -60,6 +64,7 @@ class _MealEditScreenState extends ConsumerState<MealEditScreen> {
   void _deleteItem(int index) {
     setState(() {
       _items.removeAt(index);
+      _itemKeys.removeAt(index);
       _originalKcal.removeAt(index);
       _editedIndices = _editedIndices
           .where((i) => i != index)
@@ -77,6 +82,7 @@ class _MealEditScreenState extends ConsumerState<MealEditScreen> {
         totalKcal: 0,
         sortOrder: _items.length,
       ));
+      _itemKeys.add(_nextKey++);
       _originalKcal.add(0);
     });
   }
@@ -116,7 +122,7 @@ class _MealEditScreenState extends ConsumerState<MealEditScreen> {
             itemBuilder: (context, i) {
               final item = _items[i];
               return IngredientCard(
-                key: ValueKey(item.id ?? identityHashCode(item)),
+                key: ValueKey(_itemKeys[i]),
                 item: item,
                 isEdited: _editedIndices.contains(i),
                 onChanged: (updated) => _updateItem(i, updated),

@@ -8,7 +8,7 @@
 
 ### Log tab — camera analysis
 - Tap the shutter (or pick from gallery) to capture a photo; the utensil in the frame is used as a ruler to estimate portion sizes
-- Gemini 2.5 Flash identifies ingredients, estimates weights, and returns kcal/100g values
+- Gemini 3.5 Flash-Lite identifies ingredients, estimates weights, and returns kcal/100g values
 - Photos can be saved as **pending** (analyzed later) if the API is unavailable — tap "Analyze now" from History any time
 - **Barcode scanner** (top-right icon) — scan any EAN-8 to EAN-14 barcode; nutrition data fetched from Open Food Facts (covers Swiss retailers and international products); results cached locally for 30 days
 - **Multi-item barcode meals** — tap "Add more items" on any barcode result to open the Meal Builder; scan or enter additional products and log them as a single combined meal entry
@@ -53,7 +53,7 @@
 | UI | Flutter 3.x (Material 3) |
 | State | flutter_riverpod |
 | Navigation | go_router (StatefulShellRoute — 5-tab bottom nav) |
-| AI vision | Gemini 2.5 Flash API via `http` |
+| AI vision | Gemini 3.5 Flash-Lite API via `http` |
 | Local DB | sqflite v4 (`fork_scale.db`) |
 | Nutrition reference | USDA FoodData Central SR Legacy (bundled SQLite, ~30 MB) — wired into `GeminiService`; overrides LLM kcal/100g when a match is found |
 | Autocomplete | Swiss Food Composition Database v7 (bundled SQLite, ~220 KB, built via `tool/build_sfcd.py`) |

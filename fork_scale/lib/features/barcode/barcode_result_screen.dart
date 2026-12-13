@@ -486,7 +486,14 @@ class _NotFoundScreenState extends ConsumerState<_NotFoundScreen> {
     }
     setState(() => _saving = true);
     try {
-      await ref.read(mealsRepositoryProvider).insertMeal(Meal(
+      final meals = ref.read(mealsRepositoryProvider);
+      await ref.read(productsRepositoryProvider).saveManual(
+            barcode: widget.barcode,
+            name: name,
+            kcalPer100g: kcal,
+            refetch: widget.isTimeout || kcal == 0,
+          );
+      await meals.insertMeal(Meal(
         createdAt: DateTime.now(),
         photoPath: '',
         name: name,
@@ -507,6 +514,8 @@ class _NotFoundScreenState extends ConsumerState<_NotFoundScreen> {
       ));
       if (!mounted) return;
       context.go('/history');
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l.captureUnexpectedError)));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

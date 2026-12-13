@@ -79,26 +79,31 @@ class MealsRepository {
 
   Future<void> deleteMeal(int id) async {
     final db = await AppDatabase.mealsDb;
-    // Resolve photo ref-count outside the transaction (read-only, avoids nesting).
-    final rows = await db.query('meals', columns: ['photo_path'], where: 'id = ?', whereArgs: [id]);
-    if (rows.isNotEmpty) {
-      final path = rows.first['photo_path'] as String;
-      final refCount = (await db.rawQuery(
-        'SELECT COUNT(*) as c FROM meals WHERE photo_path = ? AND id != ?',
-        [path, id],
-      )).first['c'] as int;
-      if (refCount == 0) {
-        final f = File(path);
-        if (f.existsSync()) await f.delete();
-      }
-    }
-    await db.transaction((txn) async {
+    // The photo to remove, or null when something else still uses it. Copied
+    // meals share a file, and a logged portion shares its recipe's photo.
+    final unusedPhoto = await db.transaction<String?>((txn) async {
+      final rows = await txn.query('meals',
+          columns: ['photo_path'], where: 'id = ?', whereArgs: [id]);
       await txn.delete('meals', where: 'id = ?', whereArgs: [id]);
       // meal_items cascade via FK; FTS has no FK so needs explicit removal.
       if (AppDatabase.hasFts) {
         await txn.execute("DELETE FROM meals_fts WHERE rowid = ?", [id]);
       }
+      if (rows.isEmpty) return null;
+      final path = rows.first['photo_path'] as String;
+      if (path.isEmpty) return null;
+      final stillUsed = await txn.rawQuery(
+        'SELECT 1 FROM meals WHERE photo_path = ? '
+        'UNION ALL SELECT 1 FROM recipes WHERE photo_path = ? LIMIT 1',
+        [path, path],
+      );
+      return stillUsed.isEmpty ? path : null;
     });
+    // Only touch the file once the row is really gone.
+    if (unusedPhoto != null) {
+      final f = File(unusedPhoto);
+      if (f.existsSync()) await f.delete();
+    }
     _bump();
   }
 

@@ -9,6 +9,7 @@ import 'package:fork_scale/core/services/image_service.dart';
 import 'package:fork_scale/features/capture/capture_controller.dart';
 import 'package:fork_scale/models/enums.dart';
 import 'package:fork_scale/models/meal.dart';
+import 'package:http/http.dart' as http;
 
 class _FakeImageService extends ImageService {
   final List<String> deleted = [];
@@ -117,21 +118,46 @@ void main() {
     }
   });
 
-  test('503 is retryable and keeps the photo', () async {
+  test('server errors are retryable and keep the photo', () async {
+    for (final code in [500, 502, 503, 504]) {
+      final image = _FakeImageService('/photos/a.jpg');
+      final outcome = await run(
+          _controller(thrown: GeminiApiException(code, 'busy'), image: image));
+      expect(
+          (outcome as CaptureRetryable).reason, CaptureRetryReason.overloaded);
+      expect(image.deleted, isEmpty);
+    }
+  });
+
+  test('connection failures are retryable and keep the photo', () async {
+    for (final error in [
+      http.ClientException('Failed host lookup'),
+      const SocketException('Network is unreachable'),
+      const HandshakeException('reset'),
+    ]) {
+      final image = _FakeImageService('/photos/a.jpg');
+      final outcome = await run(_controller(thrown: error, image: image));
+      expect((outcome as CaptureRetryable).reason, CaptureRetryReason.offline);
+      expect(outcome.savedPath, '/photos/a.jpg');
+      expect(image.deleted, isEmpty);
+    }
+  });
+
+  test('a blocked or empty answer has its own message', () async {
     final image = _FakeImageService('/photos/a.jpg');
-    final outcome = await run(
-        _controller(thrown: GeminiApiException(503, 'busy'), image: image));
-    expect((outcome as CaptureRetryable).reason, CaptureRetryReason.overloaded);
-    expect(image.deleted, isEmpty);
+    final outcome = await run(_controller(
+        thrown: const GeminiNoContentException('SAFETY'), image: image));
+    expect((outcome as CaptureError).kind, CaptureErrorKind.noContent);
+    expect(image.deleted, ['/photos/a.jpg']);
   });
 
   test('other API error is terminal and discards the photo', () async {
     final image = _FakeImageService('/photos/a.jpg');
     final outcome = await run(
-        _controller(thrown: GeminiApiException(500, 'boom'), image: image));
+        _controller(thrown: GeminiApiException(400, 'boom'), image: image));
     final e = outcome as CaptureError;
     expect(e.kind, CaptureErrorKind.apiError);
-    expect(e.statusCode, 500);
+    expect(e.statusCode, 400);
     expect(e.detail, 'boom');
     expect(image.deleted, ['/photos/a.jpg']);
   });

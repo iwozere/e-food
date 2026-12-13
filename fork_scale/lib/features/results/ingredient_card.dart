@@ -53,12 +53,23 @@ class _IngredientCardState extends State<IngredientCard> {
   void didUpdateWidget(IngredientCard old) {
     super.didUpdateWidget(old);
     final n = widget.item;
-    if (n.name != old.item.name) _nameCtrl.text = n.name;
-    if (n.weightG != old.item.weightG) _weightCtrl.text = n.weightG.toStringAsFixed(0);
-    if (n.kcalPer100g != old.item.kcalPer100g) _kcalCtrl.text = n.kcalPer100g.toStringAsFixed(0);
-    if (n.proteinPer100g != old.item.proteinPer100g) _proteinCtrl.text = _fmt(n.proteinPer100g);
-    if (n.carbsPer100g != old.item.carbsPer100g) _carbsCtrl.text = _fmt(n.carbsPer100g);
-    if (n.fatPer100g != old.item.fatPer100g) _fatCtrl.text = _fmt(n.fatPer100g);
+    // Only overwrite a field whose text doesn't already express the new value.
+    // Otherwise our own onChanged would come back here mid-typing, turn "12.5"
+    // into "13" and move the cursor.
+    if (_nameCtrl.text != n.name) _nameCtrl.text = n.name;
+    _sync(_weightCtrl, old.item.weightG, n.weightG, n.weightG.toStringAsFixed(0));
+    _sync(_kcalCtrl, old.item.kcalPer100g, n.kcalPer100g,
+        n.kcalPer100g.toStringAsFixed(0));
+    _sync(_proteinCtrl, old.item.proteinPer100g, n.proteinPer100g,
+        _fmt(n.proteinPer100g));
+    _sync(_carbsCtrl, old.item.carbsPer100g, n.carbsPer100g,
+        _fmt(n.carbsPer100g));
+    _sync(_fatCtrl, old.item.fatPer100g, n.fatPer100g, _fmt(n.fatPer100g));
+  }
+
+  static void _sync(
+      TextEditingController ctrl, double? before, double? now, String text) {
+    if (now != before && double.tryParse(ctrl.text) != now) ctrl.text = text;
   }
 
   @override

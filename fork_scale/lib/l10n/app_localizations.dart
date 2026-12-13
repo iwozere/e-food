@@ -491,8 +491,20 @@ abstract class AppLocalizations {
   /// No description provided for @captureOverloaded.
   ///
   /// In en, this message translates to:
-  /// **'Gemini is overloaded — save photo for later?'**
+  /// **'Gemini is unavailable right now — save photo for later?'**
   String get captureOverloaded;
+
+  /// No description provided for @captureOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection — save photo for later?'**
+  String get captureOffline;
+
+  /// No description provided for @captureNoContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini could not analyse this photo — please try another one.'**
+  String get captureNoContent;
 
   /// No description provided for @captureApiError.
   ///

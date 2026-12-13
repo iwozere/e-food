@@ -9,6 +9,11 @@ MealType _autoDetectMealType([DateTime? at]) => Meal.detectTypeFromTime(at);
 
 class ResultsState {
   final List<MealItem> items;
+
+  /// Stable widget identity for each entry of [items]. Items are immutable, so
+  /// every edit creates a new object; keying on these instead keeps the text
+  /// field (and keyboard focus) alive while the user types.
+  final List<int> itemKeys;
   final String? notes;
   final bool utensilDetected;
   final String? scaleConfidence;
@@ -19,6 +24,7 @@ class ResultsState {
 
   const ResultsState({
     required this.items,
+    required this.itemKeys,
     this.notes,
     required this.utensilDetected,
     this.scaleConfidence,
@@ -32,6 +38,7 @@ class ResultsState {
 
   ResultsState copyWith({
     List<MealItem>? items,
+    List<int>? itemKeys,
     String? notes,
     bool? utensilDetected,
     String? scaleConfidence,
@@ -42,6 +49,7 @@ class ResultsState {
   }) {
     return ResultsState(
       items: items ?? this.items,
+      itemKeys: itemKeys ?? this.itemKeys,
       notes: notes ?? this.notes,
       utensilDetected: utensilDetected ?? this.utensilDetected,
       scaleConfidence: scaleConfidence ?? this.scaleConfidence,
@@ -57,10 +65,12 @@ class ResultsNotifier extends Notifier<ResultsState> {
   ResultsNotifier(this._result);
 
   final AnalysisResult _result;
+  int _nextKey = 0;
 
   @override
   ResultsState build() => ResultsState(
         items: List.of(_result.items),
+        itemKeys: [for (final _ in _result.items) _nextKey++],
         notes: _result.notes,
         utensilDetected: _result.utensilDetected,
         scaleConfidence: _result.scaleConfidence,
@@ -84,7 +94,11 @@ class ResultsNotifier extends Notifier<ResultsState> {
         .where((i) => i != index)
         .map((i) => i > index ? i - 1 : i)
         .toSet();
-    state = state.copyWith(items: items, editedIndices: remapped);
+    state = state.copyWith(
+      items: items,
+      itemKeys: List.of(state.itemKeys)..removeAt(index),
+      editedIndices: remapped,
+    );
   }
 
   void addItem() {
@@ -96,7 +110,10 @@ class ResultsNotifier extends Notifier<ResultsState> {
         totalKcal: 0,
         sortOrder: state.items.length,
       ));
-    state = state.copyWith(items: items);
+    state = state.copyWith(
+      items: items,
+      itemKeys: [...state.itemKeys, _nextKey++],
+    );
   }
 
   void updateNotes(String notes) {

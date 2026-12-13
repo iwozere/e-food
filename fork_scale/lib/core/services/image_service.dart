@@ -64,6 +64,10 @@ class ImageService {
         : (original.height > maxDim
             ? img.copyResize(original, height: maxDim)
             : original);
+    // The encoder would otherwise copy the source's EXIF block, including GPS
+    // position and device model, into the file. Orientation was already applied
+    // to the pixels when decoding.
+    resized.exif = img.ExifData();
     return Uint8List.fromList(img.encodeJpg(resized, quality: 85));
   }
 

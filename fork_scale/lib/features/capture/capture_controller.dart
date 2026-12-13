@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 import 'package:uuid/uuid.dart';
 
 import '../../core/database/meals_repository.dart';
+import '../../core/services/gemini_prompt.dart' show geminiModel;
 import '../../core/services/gemini_service.dart';
 import '../../core/services/image_service.dart';
 import '../../core/services/providers.dart';
@@ -13,10 +15,16 @@ import '../../models/enums.dart';
 import '../../models/meal.dart';
 
 /// Why an analysis can be retried (the photo is kept so the user can save it).
-enum CaptureRetryReason { timeout, rateLimit, overloaded }
+enum CaptureRetryReason { timeout, rateLimit, overloaded, offline }
 
 /// Terminal (non-retryable) failure categories.
-enum CaptureErrorKind { apiError, responseCutOff, couldNotRead, unexpected }
+enum CaptureErrorKind {
+  apiError,
+  responseCutOff,
+  couldNotRead,
+  noContent,
+  unexpected,
+}
 
 /// Result of [CaptureController.analyze]. The widget maps these to UI; the
 /// controller owns the orchestration and orphan-photo cleanup so both are
@@ -100,12 +108,21 @@ class CaptureController {
         await _discard(savedPath);
         return const CaptureApiKeyError();
       }
-      if (e.statusCode == 503) {
+      if (e.statusCode >= 500) {
         return _retryOrDiscard(CaptureRetryReason.overloaded, savedPath);
       }
       await _discard(savedPath);
       return CaptureError(CaptureErrorKind.apiError,
           statusCode: e.statusCode, detail: e.body);
+    } on http.ClientException {
+      return _retryOrDiscard(CaptureRetryReason.offline, savedPath);
+    } on SocketException {
+      return _retryOrDiscard(CaptureRetryReason.offline, savedPath);
+    } on TlsException {
+      return _retryOrDiscard(CaptureRetryReason.offline, savedPath);
+    } on GeminiNoContentException catch (e) {
+      await _discard(savedPath);
+      return CaptureError(CaptureErrorKind.noContent, detail: e.reason);
     } on GeminiParseException catch (e) {
       await _discard(savedPath);
       return CaptureError(
@@ -130,7 +147,7 @@ class CaptureController {
       photoPath: savedPath,
       totalKcal: 0,
       utensil: utensil,
-      modelUsed: 'gemini',
+      modelUsed: geminiModel,
       mealType: Meal.detectTypeFromTime(),
       pending: true,
     ));

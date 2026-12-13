@@ -9,7 +9,7 @@ A mobile app (iOS + Android) that estimates the calories in a meal from a single
 ## How it works
 
 1. **Capture** — the camera screen prompts you to place a fork (18.5 cm) or knife (21 cm) next to the plate before shooting.
-2. **Analyse** — the photo is sent to Gemini 2.5 Flash, which uses the utensil as a ruler to estimate plate size and portion weights, then identifies every food item on the plate.
+2. **Analyse** — the photo is sent to Gemini 3.5 Flash-Lite, which uses the utensil as a ruler to estimate plate size and portion weights, then identifies every food item on the plate.
 3. **Enrich** — calorie density (kcal/100 g) is looked up from a bundled USDA FoodData Central database rather than trusted from the AI, so nutrition figures are auditable and consistent.
 4. **Review & edit** — results appear as editable ingredient cards. Adjust any weight or calorie value; totals recalculate live.
 5. **Save** — meals are persisted to an on-device SQLite database alongside a resized JPEG. Nothing leaves the device except the single Gemini API call.
@@ -23,7 +23,7 @@ A mobile app (iOS + Android) that estimates the calories in a meal from a single
 | Framework | Flutter 3.x / Dart | Single codebase for iOS + Android |
 | State management | Riverpod | Testable providers, no boilerplate |
 | Navigation | go_router | Declarative, deep-link-ready |
-| Vision AI | Gemini 2.5 Flash (cloud) | Reliable JSON output; free tier covers personal use |
+| Vision AI | Gemini 3.5 Flash-Lite (cloud) | Reliable JSON output; free tier covers personal use |
 | Nutrition data | USDA FoodData Central SQLite (~30 MB, bundled) | AI hallucinates kcal values; USDA is authoritative |
 | Local storage | sqflite (SQLite) + `path_provider` | Structured queries, full-text search, no cloud sync |
 | Image pipeline | `image` package in background `Isolate` | Resize to 1536 px for API call, 1200 px for storage, off the main thread |

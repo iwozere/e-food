@@ -225,7 +225,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get captureOverloaded =>
-      'Gemini ist überlastet — Foto für später speichern?';
+      'Gemini ist gerade nicht verfügbar — Foto für später speichern?';
+
+  @override
+  String get captureOffline => 'Keine Verbindung — Foto für später speichern?';
+
+  @override
+  String get captureNoContent =>
+      'Gemini konnte dieses Foto nicht analysieren — bitte ein anderes versuchen.';
 
   @override
   String captureApiError(int code) {

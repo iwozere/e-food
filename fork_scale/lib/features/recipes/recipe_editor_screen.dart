@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/services/providers.dart';
@@ -85,10 +83,20 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen>
     final picker = ImagePicker();
     final xfile = await picker.pickImage(source: source);
     if (xfile == null) return;
-    final dir = await getApplicationDocumentsDirectory();
-    final dest = p.join(dir.path, 'meal_photos', '${const Uuid().v4()}.jpg');
-    await Directory(p.dirname(dest)).create(recursive: true);
-    await File(xfile.path).copy(dest);
+    final String dest;
+    try {
+      // Re-encodes rather than copies, which also strips location metadata.
+      dest = await ref.read(imageServiceProvider).saveForHistory(
+            File(xfile.path),
+            filename: '${const Uuid().v4()}.jpg',
+          );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context).captureUnexpectedError)));
+      return;
+    }
+    if (!mounted) return;
     setState(() => _photoPath = dest);
   }
 
