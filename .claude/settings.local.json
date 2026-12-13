@@ -23,7 +23,10 @@
       "Bash(echo \"EXIT: $?\")",
       "Bash(flutter gen-l10n *)",
       "Bash(grep -v '\\\\.dart$\\\\|test')",
-      "Bash(dart run *)"
+      "Bash(dart run *)",
+      "Bash(flutter upgrade *)",
+      "Read(//c/Users/akoss/AppData/Local/Pub/Cache/hosted/pub.dev/share_plus-12.0.2/android/src/main/kotlin/dev/fluttercommunity/plus/share/**)",
+      "Read(//c/Users/akoss/AppData/Local/Pub/Cache/hosted/pub.dev/share_plus-11.1.0/lib/**)"
     ]
   }
 }
