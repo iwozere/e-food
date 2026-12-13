@@ -52,9 +52,9 @@ class BackupService {
       type: FileType.custom,
       allowedExtensions: ['zip'],
     );
-    if (result == null || result.files.single.path == null) return false;
+    if (result.isEmpty || result.single.path == null) return false;
 
-    final zipPath = result.files.single.path!;
+    final zipPath = result.single.path!;
     final docs = await getApplicationDocumentsDirectory();
 
     await AppDatabase.closeAll();

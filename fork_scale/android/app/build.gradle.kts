@@ -9,8 +9,7 @@ plugins {
 android {
     namespace = "com.forkscale.fork_scale"
     compileSdk = flutter.compileSdkVersion
-    // Pinned to NDK r27 (XML v3) to avoid CXX5304 warning from NDK r28's XML v4 format.
-    ndkVersion = "27.2.12479018"
+    ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
