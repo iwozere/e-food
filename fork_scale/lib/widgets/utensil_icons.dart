@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Hand-drawn utensil glyphs used as functional controls (utensil toggle,
 /// camera guide, settings). Vectors rather than emoji so they render
