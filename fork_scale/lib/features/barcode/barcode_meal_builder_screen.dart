@@ -278,6 +278,8 @@ class _BarcodeMealBuilderScreenState
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.accent,
                       foregroundColor: Colors.white,
+                      // The theme's full-width minimum cannot be laid out in a Row.
+                      minimumSize: const Size(0, 52),
                     ),
                     onPressed: _saving ? null : _logMeal,
                     icon: _saving
