@@ -2734,6 +2734,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Version copied'**
   String get settingsVersionCopied;
+
+  /// Settings entry and screen title: the food databases the app uses, with credits and licences
+  ///
+  /// In en, this message translates to:
+  /// **'Data sources'**
+  String get settingsDataSources;
+
+  /// No description provided for @settingsDataSourcesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Food databases, credits and licences'**
+  String get settingsDataSourcesHint;
+
+  /// No description provided for @sourcesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Calorie values come from these databases. All except Open Food Facts are built into the app and work offline; Open Food Facts is asked when you scan a barcode.'**
+  String get sourcesIntro;
+
+  /// No description provided for @sourcesBlsUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Dishes and German foods in photo estimates and recipe imports, and the ingredient search.'**
+  String get sourcesBlsUse;
+
+  /// No description provided for @sourcesUsdaUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Single foods in photo estimates and recipe imports.'**
+  String get sourcesUsdaUse;
+
+  /// No description provided for @sourcesSfcdUse.
+  ///
+  /// In en, this message translates to:
+  /// **'The ingredient search.'**
+  String get sourcesSfcdUse;
+
+  /// No description provided for @sourcesOffUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Products found by barcode.'**
+  String get sourcesOffUse;
+
+  /// No description provided for @sourcesAdapted.
+  ///
+  /// In en, this message translates to:
+  /// **'Adapted for the app: only energy and macronutrients are included.'**
+  String get sourcesAdapted;
+
+  /// No description provided for @sourcesWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get sourcesWebsite;
 }
 
 class _AppLocalizationsDelegate

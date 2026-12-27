@@ -554,5 +554,17 @@
   "settingsVersionCopied": "Version copied",
   "@settingsVersionCopied": {
     "description": "Snackbar after long-pressing the version line at the bottom of Settings"
-  }
+  },
+  "settingsDataSources": "Data sources",
+  "@settingsDataSources": {
+    "description": "Settings entry and screen title: the food databases the app uses, with credits and licences"
+  },
+  "settingsDataSourcesHint": "Food databases, credits and licences",
+  "sourcesIntro": "Calorie values come from these databases. All except Open Food Facts are built into the app and work offline; Open Food Facts is looked up online when you scan a barcode.",
+  "sourcesBlsUse": "Dishes and German foods in photo estimates and recipe imports, and the ingredient search.",
+  "sourcesUsdaUse": "Single foods in photo estimates and recipe imports.",
+  "sourcesSfcdUse": "The ingredient search.",
+  "sourcesOffUse": "Products found by barcode.",
+  "sourcesAdapted": "Adapted for the app: only energy and macronutrients are included.",
+  "sourcesWebsite": "Website"
 }

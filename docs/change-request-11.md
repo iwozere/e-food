@@ -19,7 +19,7 @@ refresh it from a script when the MRI publishes a new version; show attribution;
 keep SFCD next to BLS in the picker; show the app version so a screenshot tells
 which build the user runs.
 
-Implementation status: CR-11-A, CR-11-F and CR-11-B done (2026-12-27); C–E open.
+Implementation status: all parts (A–F) done 2026-12-27.
 CR-11-B measured offline (`test/nutrition_reference_test.dart`, 40 typical names
 with typical AI guesses): USDA alone matched 26, USDA + BLS 35, none lost. The
 photo eval in `tool/eval/` has no dataset in the repo, so it was not run.
@@ -74,7 +74,8 @@ recipe catalogue (that question stays open, see Out of scope).
 
 ### Pre-existing gap found while checking
 
-The app ships **SFCD (CC BY 4.0)** and uses **Open Food Facts (ODbL)** but shows no
+The app ships **SFCD** (opendata.swiss terms "BY": open use, source must be named;
+`build_sfcd.py` wrongly said CC BY 4.0, corrected in D) and uses **Open Food Facts (ODbL)** but shows no
 attribution for either. ADR-007 also says `sfcd.db` is not committed, but it is.
 CR-11-D fixes both.
 
@@ -167,13 +168,13 @@ first; exact duplicates by shown name are collapsed to the BLS row.
 
 ### CR-11-D — Data sources and attribution
 
-- **Settings → About → Data sources** screen (en/de), one card per source:
+- **Settings → Data sources** (last entry, above the version line), en/de, one card per source:
 
   | Source | Licence | Shown text |
   |---|---|---|
   | USDA FoodData Central, SR Legacy | public domain | credit (courtesy) |
   | BLS 4.0, Max Rubner-Institut | CC BY 4.0 | citation above, DOI link, "adapted: subset of nutrients" |
-  | Swiss Food Composition Database, FSVO | CC BY 4.0 | name, link, "adapted" |
+  | Swiss Food Composition Database, FSVO | opendata.swiss "BY" (open use, name the source) | name, link, "adapted" |
   | Open Food Facts | ODbL / DbCL | "Product data from Open Food Facts, openfoodfacts.org" |
 
   Links open in the browser; licence names link to the licence text.
@@ -183,10 +184,12 @@ first; exact duplicates by shown name are collapsed to the BLS row.
 
 ### CR-11-E — Keeping it current
 
-- `.github/workflows/bls-check.yml`, monthly + manual: fetch `https://www.blsdb.de/bls`
-  and the zip's `HEAD`; if the zip URL, `Content-Length`/`ETag`, or the "Stand" date
-  changed since the value stored in `meta` of the committed `bls.db`, **open an issue**
-  ("New BLS version available"). It does not rebuild automatically: a new version can
+- `.github/workflows/bls-check.yml`, monthly + manual, runs
+  `platewise/tool/check_bls_update.py`: it reads `https://www.blsdb.de/download` and
+  the zip's `HEAD`; if the page links another zip file, cites another DOI, or our zip
+  is gone or changed size since the values in `meta` of the committed `bls.db`, it
+  **opens an issue** ("New BLS version available"), once while one is open. A failing
+  check fails the run, which GitHub reports to the repo owner. It does not rebuild automatically: a new version can
   rename columns or change values, which needs the change report and an eval run.
 - Refresh procedure (in `release-and-assets.md`): run `build_bls.py`, read the change
   report, check the errata PDF, run the eval and `flutter test`, bump

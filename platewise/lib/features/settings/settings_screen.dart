@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -10,7 +9,6 @@ import 'package:share_plus/share_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../core/services/app_version.dart';
 import '../../core/services/backup_service.dart';
 
 import '../../core/services/gemini_prompt.dart' show geminiModelLabel;
@@ -22,6 +20,7 @@ import '../../core/units/unit_scope.dart';
 import '../../core/units/units.dart';
 import '../../core/util/decimal_input_formatter.dart';
 import '../../l10n/app_localizations.dart';
+import 'app_version_line.dart';
 import 'kitchen_settings_section.dart';
 import 'units_settings_section.dart';
 import '../../widgets/utensil_icons.dart';
@@ -495,37 +494,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
             ),
           ),
           const SizedBox(height: 16),
-          const _VersionLine(),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.source_outlined,
+                  color: AppColors.primary),
+              title: Text(l.settingsDataSources),
+              subtitle: Text(l.settingsDataSourcesHint),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/settings/sources'),
+            ),
+          ),
+          const SizedBox(height: 16),
+          const AppVersionLine(),
           const SizedBox(height: 32),
         ],
-      ),
-    );
-  }
-}
-
-/// "Platewise 1.1.0 (2) · BLS 4.0" at the end of Settings, so a screenshot
-/// shows the build. Long-press copies it.
-class _VersionLine extends ConsumerWidget {
-  const _VersionLine();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final label = ref.watch(appVersionProvider).value?.label;
-    if (label == null) return const SizedBox.shrink();
-    return GestureDetector(
-      onLongPress: () async {
-        final messenger = ScaffoldMessenger.of(context);
-        final copied = AppLocalizations.of(context).settingsVersionCopied;
-        await Clipboard.setData(ClipboardData(text: label));
-        messenger.showSnackBar(SnackBar(content: Text(copied)));
-      },
-      child: Text(
-        label,
-        textAlign: TextAlign.center,
-        style: Theme.of(context)
-            .textTheme
-            .bodySmall
-            ?.copyWith(color: AppColors.subtle),
       ),
     );
   }

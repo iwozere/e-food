@@ -1,0 +1,53 @@
+name: BLS update check
+
+# Monthly: is a newer German nutrient database (BLS) out than the bundled
+# platewise/assets/db/bls.db? If so, opens an issue (once). It never rebuilds:
+# a new version needs tool/build_bls.py, its change report and a test run,
+# see docs/release-and-assets.md, "Regenerate BLS" (CR-11-E).
+
+on:
+  schedule:
+    - cron: '17 6 1 * *' # 06:17 UTC on the 1st of each month
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Compare bundled BLS with blsdb.de
+        id: check
+        working-directory: platewise
+        run: |
+          set +e
+          python tool/check_bls_update.py
+          code=$?
+          set -e
+          # 0 = up to date, 10 = something to look at, anything else = failure.
+          if [ "$code" -ne 0 ] && [ "$code" -ne 10 ]; then exit "$code"; fi
+
+      - name: Open an issue
+        if: steps.check.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ steps.check.outputs.report }}
+        run: |
+          title="New BLS version available"
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
+            --search "\"$title\" in:title" --json number --jq 'length')
+          if [ "$open" -gt 0 ]; then
+            echo "An open issue already tracks this."
+            exit 0
+          fi
+          body=$(printf '%s\n\n%s\n' "$REPORT" \
+            'Refresh: follow docs/release-and-assets.md, "Regenerate BLS" (build_bls.py, change report, errata, flutter test, bump _blsAssetVersion, commit bls.db).')
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"

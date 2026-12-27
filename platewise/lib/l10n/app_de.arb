@@ -455,5 +455,14 @@
   "helpLoadError": "Die Hilfeseiten konnten nicht geöffnet werden.",
   "settingsHelp": "Hilfe",
   "settingsHelpHint": "So funktionieren die Bildschirme, Datenschutz und FAQ",
-  "settingsVersionCopied": "Version kopiert"
+  "settingsVersionCopied": "Version kopiert",
+  "settingsDataSources": "Datenquellen",
+  "settingsDataSourcesHint": "Lebensmitteldatenbanken, Quellenangaben und Lizenzen",
+  "sourcesIntro": "Die Kalorienwerte stammen aus diesen Datenbanken. Alle außer Open Food Facts sind in die App eingebaut und funktionieren offline; Open Food Facts wird beim Scannen eines Barcodes online abgefragt.",
+  "sourcesBlsUse": "Gerichte und deutsche Lebensmittel bei Foto-Schätzungen und Rezeptimporten sowie die Zutatensuche.",
+  "sourcesUsdaUse": "Einzelne Lebensmittel bei Foto-Schätzungen und Rezeptimporten.",
+  "sourcesSfcdUse": "Die Zutatensuche.",
+  "sourcesOffUse": "Produkte, die per Barcode gefunden werden.",
+  "sourcesAdapted": "Für die App angepasst: nur Energie und Makronährstoffe sind enthalten.",
+  "sourcesWebsite": "Website"
 }

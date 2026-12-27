@@ -5,7 +5,7 @@ class DishItem {
   final double weightG;
   final double kcalPer100g;
   final double totalKcal; // denormalised: weightG / 100 * kcalPer100g
-  final String source; // 'manual' | 'off' | 'swiss_fcd'
+  final String source; // 'manual' | 'off' | 'swiss_fcd' | 'usda' | 'bls'
   final String? barcode;
   final int sortOrder;
   // Macronutrients per 100g (nullable — null means "unknown", not zero)

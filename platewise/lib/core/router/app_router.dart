@@ -25,6 +25,7 @@ import '../../features/cookbook/recipe_import_screen.dart';
 import '../../features/kitchen/kitchen_screen.dart';
 import '../../features/insights/insights_screen.dart';
 import '../../features/results/results_screen.dart';
+import '../../features/settings/data_sources_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../models/analysis_result.dart';
 import '../../models/meal.dart';
@@ -190,6 +191,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/fridge/cook',
         builder: (context, state) =>
             FridgeCookScreen(onlyIds: state.extra as Set<int>?),
+      ),
+      GoRoute(
+        path: '/settings/sources',
+        builder: (context, state) => const DataSourcesScreen(),
       ),
       GoRoute(
         // ?section=<HelpSection name> opens the page at that topic.

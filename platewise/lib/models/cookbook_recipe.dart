@@ -127,9 +127,9 @@ class CookbookRecipe {
               weightG: i.grams,
               kcalPer100g: i.kcalPer100g,
               totalKcal: i.totalKcal,
-              // Dish rows only know manual / off / swiss_fcd badges.
+              // Dish rows keep database badges; AI estimates become manual.
               source: switch (i.source) {
-                'off' || 'swiss_fcd' => i.source,
+                'off' || 'swiss_fcd' || 'usda' || 'bls' => i.source,
                 _ => 'manual',
               },
               barcode: i.barcode,

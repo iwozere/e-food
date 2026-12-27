@@ -9,8 +9,9 @@ import '../../core/theme/app_theme.dart';
 import '../../core/units/unit_scope.dart';
 import '../../l10n/app_localizations.dart';
 
-/// An ingredient chosen in [showIngredientPicker]: from the Swiss food
-/// database, a scanned barcode, or an empty row for manual entry.
+/// An ingredient chosen in [showIngredientPicker]: from the German (BLS) or
+/// Swiss (SFCD) food database, a scanned barcode, or an empty row for manual
+/// entry.
 class PickedIngredient {
   final String name;
   final double kcalPer100g;
@@ -18,7 +19,7 @@ class PickedIngredient {
   /// Grams, when the source suggests an amount (barcode result screen).
   final double? weightG;
 
-  /// manual | swiss_fcd | off
+  /// manual | bls | swiss_fcd | off
   final String source;
   final String? barcode;
   final double? proteinPer100g;
@@ -58,6 +59,19 @@ class PickedIngredient {
         carbsPer100g: m['carbsPer100g'] as double?,
         fatPer100g: m['fatPer100g'] as double?,
       );
+}
+
+/// BLS results first, then SFCD ones whose shown name BLS doesn't already
+/// list (case-insensitive), so the same food isn't offered twice.
+@visibleForTesting
+List<PickedIngredient> mergePickerResults(
+    List<PickedIngredient> bls, List<PickedIngredient> sfcd) {
+  final seen = {for (final r in bls) r.name.toLowerCase()};
+  return [
+    ...bls,
+    for (final r in sfcd)
+      if (seen.add(r.name.toLowerCase())) r,
+  ];
 }
 
 sealed class _Choice {}
@@ -124,19 +138,34 @@ class _IngredientPickerSheetState extends ConsumerState<_IngredientPickerSheet> 
     }
     setState(() => _searching = true);
     _debounce = Timer(const Duration(milliseconds: 300), () async {
-      final sfcdResults = await ref.read(sfcdServiceProvider).search(q.trim());
+      final languageCode = Localizations.localeOf(context).languageCode;
+      final bls = await ref
+          .read(blsServiceProvider)
+          .search(q.trim(), languageCode: languageCode);
+      final sfcd = await ref.read(sfcdServiceProvider).search(q.trim());
       if (!mounted) return;
       setState(() {
-        _results = sfcdResults
-            .map((r) => PickedIngredient(
-                  name: r.name,
-                  kcalPer100g: r.kcalPer100g,
-                  source: 'swiss_fcd',
-                  proteinPer100g: r.proteinPer100g,
-                  carbsPer100g: r.carbsPer100g,
-                  fatPer100g: r.fatPer100g,
-                ))
-            .toList();
+        _results = mergePickerResults([
+          for (final r in bls)
+            PickedIngredient(
+              name: r.name,
+              kcalPer100g: r.kcalPer100g,
+              source: 'bls',
+              proteinPer100g: r.proteinPer100g,
+              carbsPer100g: r.carbsPer100g,
+              fatPer100g: r.fatPer100g,
+            ),
+        ], [
+          for (final r in sfcd)
+            PickedIngredient(
+              name: r.name,
+              kcalPer100g: r.kcalPer100g,
+              source: 'swiss_fcd',
+              proteinPer100g: r.proteinPer100g,
+              carbsPer100g: r.carbsPer100g,
+              fatPer100g: r.fatPer100g,
+            ),
+        ]);
         _searching = false;
       });
     });

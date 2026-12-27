@@ -8,7 +8,9 @@ generic food composition data and builds a SQLite asset used by Platewise
 for ingredient autocomplete in the Recipe Editor.
 
 Source:  https://naehrwertdaten.ch/de/downloads/
-Licence: CC BY 4.0  (attribution: Swiss Federal Food Safety and Veterinary Office)
+Licence: opendata.swiss terms "BY": open use, commercial use allowed, source must be
+         named (Swiss Federal Food Safety and Veterinary Office FSVO). Credited in
+         Settings > Data sources.
 
 USAGE
 -----

@@ -1588,4 +1588,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsVersionCopied => 'Version copied';
+
+  @override
+  String get settingsDataSources => 'Data sources';
+
+  @override
+  String get settingsDataSourcesHint => 'Food databases, credits and licences';
+
+  @override
+  String get sourcesIntro =>
+      'Calorie values come from these databases. All except Open Food Facts are built into the app and work offline; Open Food Facts is asked when you scan a barcode.';
+
+  @override
+  String get sourcesBlsUse =>
+      'Dishes and German foods in photo estimates and recipe imports, and the ingredient search.';
+
+  @override
+  String get sourcesUsdaUse =>
+      'Single foods in photo estimates and recipe imports.';
+
+  @override
+  String get sourcesSfcdUse => 'The ingredient search.';
+
+  @override
+  String get sourcesOffUse => 'Products found by barcode.';
+
+  @override
+  String get sourcesAdapted =>
+      'Adapted for the app: only energy and macronutrients are included.';
+
+  @override
+  String get sourcesWebsite => 'Website';
 }

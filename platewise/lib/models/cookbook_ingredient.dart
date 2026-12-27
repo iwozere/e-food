@@ -12,7 +12,7 @@ class CookbookIngredient {
   final double? carbsPer100g;
   final double? fatPer100g;
 
-  /// manual | off | swiss_fcd | usda | ai_estimate
+  /// manual | off | swiss_fcd | usda | bls | ai_estimate
   final String source;
   final String? barcode;
 

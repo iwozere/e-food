@@ -12,6 +12,24 @@ import 'nutrition_match.dart';
 /// then the preparation; details sit in parentheses or after "with". That is
 /// different from USDA's "Head, qualifier" style, so matching has its own rules
 /// ([isSameFood], [scoreMatch]).
+/// A BLS row found by [BlsService.search], named in the app language.
+@immutable
+class BlsFood {
+  final String name;
+  final double kcalPer100g;
+  final double? proteinPer100g;
+  final double? carbsPer100g;
+  final double? fatPer100g;
+
+  const BlsFood({
+    required this.name,
+    required this.kcalPer100g,
+    this.proteinPer100g,
+    this.carbsPer100g,
+    this.fatPer100g,
+  });
+}
+
 class BlsService {
   /// Same bar as USDA: below it a row is too weak to replace the AI estimate.
   static const double matchThreshold = 0.5;
@@ -23,18 +41,52 @@ class BlsService {
   static const _cols = 'name_en, kcal_per_100g, protein_per_100g, '
       'carbs_per_100g, fat_per_100g, is_dish';
 
-  /// The BLS version the bundled file was built from ("4.0"), or null when the
-  /// asset is missing or has no `meta` table.
-  Future<String?> sourceVersion() async {
+  /// The build details `tool/build_bls.py` stored in the file
+  /// (source_version, citation, doi, licence, …); empty when the asset is
+  /// missing or has no `meta` table.
+  Future<Map<String, String>> meta() async {
     final db = await AppDatabase.openBlsDb();
-    if (db == null) return null;
+    if (db == null) return const {};
     try {
-      final rows = await db.rawQuery(
-          "SELECT value FROM meta WHERE key = 'source_version'");
-      return rows.isEmpty ? null : rows.first['value'] as String?;
+      final rows = await db.rawQuery('SELECT key, value FROM meta');
+      return {
+        for (final r in rows) r['key'] as String: r['value'] as String,
+      };
     } catch (_) {
-      return null;
+      return const {};
     }
+  }
+
+  /// The BLS version the bundled file was built from ("4.0"), or null.
+  Future<String?> sourceVersion() async => (await meta())['source_version'];
+
+  /// Rows whose German or English name contains [query], for the ingredient
+  /// picker (CR-11-C): at most [limit], names starting with the query first,
+  /// then shorter names. [languageCode] picks which name is shown.
+  Future<List<BlsFood>> search(String query,
+      {required String languageCode, int limit = 20}) async {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return const [];
+    final db = await AppDatabase.openBlsDb();
+    if (db == null) return const [];
+    final shown = languageCode == 'de' ? 'name_de' : 'name_en';
+    final rows = await db.rawQuery(
+      'SELECT name_de, name_en, kcal_per_100g, protein_per_100g, '
+      'carbs_per_100g, fat_per_100g FROM foods '
+      'WHERE LOWER(name_de) LIKE ? OR LOWER(name_en) LIKE ? '
+      'ORDER BY LOWER($shown) LIKE ? DESC, LENGTH($shown), code LIMIT ?',
+      ['%$q%', '%$q%', '$q%', limit],
+    );
+    return [
+      for (final r in rows)
+        BlsFood(
+          name: r[shown] as String,
+          kcalPer100g: (r['kcal_per_100g'] as num).toDouble(),
+          proteinPer100g: (r['protein_per_100g'] as num?)?.toDouble(),
+          carbsPer100g: (r['carbs_per_100g'] as num?)?.toDouble(),
+          fatPer100g: (r['fat_per_100g'] as num?)?.toDouble(),
+        ),
+    ];
   }
 
   /// BLS rows for [foodName] (an English name), strongest first: an exact

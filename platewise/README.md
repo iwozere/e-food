@@ -94,6 +94,7 @@ in the change request that introduced it.
 | Rebuild the USDA database | `python scripts/build_usda_db.py` |
 | Rebuild the SFCD database | `python tool/build_sfcd.py` (needs `openpyxl`) |
 | Rebuild the BLS database | `python tool/build_bls.py` (needs `openpyxl`; see `docs/release-and-assets.md`) |
+| Check for a newer BLS | `python tool/check_bls_update.py` (also runs monthly in GitHub Actions) |
 | Regenerate the app icon | `python scripts/build_app_icon.py`, then `dart run flutter_launcher_icons` |
 | Accuracy evaluation | see `tool/eval/README.md` |
 | Help screenshots and clips | see `tool/help_capture/README.md` |

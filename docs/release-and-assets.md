@@ -62,7 +62,8 @@ python tool/build_bls.py      # or: --zip BLS_x_y_....zip
 ```
 
 Refresh when the MRI publishes a new version (https://www.blsdb.de/bls; the
-update check in CR-11-E opens an issue):
+update check `.github/workflows/bls-check.yml` opens an issue; run
+`python tool/check_bls_update.py` to check by hand):
 
 1. Update `DOWNLOAD_URL` (and `DOI`) in `tool/build_bls.py` if the file name or
    DOI changed (see https://www.blsdb.de/download).

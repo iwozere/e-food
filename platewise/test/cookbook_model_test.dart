@@ -129,7 +129,7 @@ void main() {
       final items = recipe().toDishItems();
       expect(items.map((i) => i.name), ['Lentils', 'Olive oil']);
       expect(items[0].source, 'swiss_fcd');
-      expect(items[1].source, 'manual', reason: 'usda has no dish badge');
+      expect(items[1].source, 'usda', reason: 'database badges are kept');
       expect(items[0].totalKcal, 1400);
       expect(items[0].proteinPer100g, 25);
     });
