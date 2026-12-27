@@ -105,7 +105,13 @@ class CookbookRecipe {
     return copyWith(
       servings: targetServings,
       ingredients: [
-        for (final i in ingredients) i.copyWith(grams: i.grams * ratio),
+        for (final i in ingredients)
+          i.copyWith(
+            grams: i.grams * ratio,
+            // Shown rounded the way a cook measures (½ egg, ¼ tbsp); grams,
+            // and so all calories, stay exact.
+            displayAmount: i.measure?.scaled(ratio).amount ?? i.displayAmount,
+          ),
       ],
     );
   }

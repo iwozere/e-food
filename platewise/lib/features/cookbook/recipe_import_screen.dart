@@ -9,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../core/services/providers.dart';
 import '../../core/services/recipe_import_service.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/units/unit_prefs_provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/cookbook_recipe.dart';
 
@@ -83,6 +84,7 @@ class _RecipeImportScreenState extends ConsumerState<RecipeImportScreen> {
     final l = AppLocalizations.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final service = ref.read(recipeImportServiceProvider);
+    final measures = ref.read(unitPrefsProvider).kitchenMeasures;
 
     if (_mode == ImportMode.url) {
       final existing = await ref
@@ -118,12 +120,12 @@ class _RecipeImportScreenState extends ConsumerState<RecipeImportScreen> {
     });
     try {
       final CookbookRecipe draft = switch (_mode) {
-        ImportMode.url =>
-          await service.fromUrl(_urlCtrl.text.trim(), languageCode: lang),
-        ImportMode.photo =>
-          await service.fromImages(_images, languageCode: lang),
-        ImportMode.text =>
-          await service.fromText(_textCtrl.text.trim(), languageCode: lang),
+        ImportMode.url => await service.fromUrl(_urlCtrl.text.trim(),
+            languageCode: lang, kitchenMeasures: measures),
+        ImportMode.photo => await service.fromImages(_images,
+            languageCode: lang, kitchenMeasures: measures),
+        ImportMode.text => await service.fromText(_textCtrl.text.trim(),
+            languageCode: lang, kitchenMeasures: measures),
       };
       if (!mounted) return;
       context.pushReplacement('/cookbook/new', extra: draft);

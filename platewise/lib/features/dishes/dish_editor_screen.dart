@@ -5,6 +5,8 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/units/unit_scope.dart';
+import '../../core/units/units.dart';
 import '../../core/util/decimal_input_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/cookbook_recipe.dart';
@@ -30,7 +32,8 @@ class DishEditorScreen extends ConsumerStatefulWidget {
   ConsumerState<DishEditorScreen> createState() => _DishEditorScreenState();
 }
 
-class _DishEditorScreenState extends ConsumerState<DishEditorScreen> {
+class _DishEditorScreenState extends ConsumerState<DishEditorScreen>
+    with UnitFields {
   final _nameCtrl = TextEditingController();
   final _yieldCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
@@ -42,13 +45,16 @@ class _DishEditorScreenState extends ConsumerState<DishEditorScreen> {
   bool _saving = false;
   double _multiplier = 1.0;
 
+  /// Cooked weight in grams; the field shows it in the user's units.
+  double _yield = 0;
+
   @override
   void initState() {
     super.initState();
     final e = widget.existing;
     final r = widget.fromRecipe;
     _nameCtrl.text = e?.name ?? r?.name ?? '';
-    _yieldCtrl.text = e != null ? e.yieldG.toStringAsFixed(0) : '';
+    _yield = e?.yieldG ?? 0;
     _notesCtrl.text = e?.notes ?? '';
     _photoPath = e?.photoPath ?? r?.photoPath;
     _items = e?.items.map((i) => i.copyWith(id: null, dishId: null)).toList() ??
@@ -76,6 +82,11 @@ class _DishEditorScreenState extends ConsumerState<DishEditorScreen> {
   }
 
   @override
+  void fillUnitFields(UnitFormatter units, {required bool first}) {
+    _yieldCtrl.text = _yield > 0 ? units.weightValue(_yield) : '';
+  }
+
+  @override
   void dispose() {
     _nameCtrl.dispose();
     _yieldCtrl.dispose();
@@ -83,7 +94,7 @@ class _DishEditorScreenState extends ConsumerState<DishEditorScreen> {
     super.dispose();
   }
 
-  double get _yieldG => double.tryParse(_yieldCtrl.text) ?? 0;
+  double get _yieldG => _yield;
   double get _sumKcal => _items.fold(0.0, (s, i) => s + i.totalKcal);
   double get _rawGrams => _items.fold(0.0, (s, i) => s + i.weightG);
   double get _kcalPer100g => CookedDish.computeKcalPer100g(_items, _yieldG);
@@ -169,8 +180,8 @@ class _DishEditorScreenState extends ConsumerState<DishEditorScreen> {
   void _applyMultiplier(double target) {
     if (target == _multiplier) return;
     final ratio = target / _multiplier;
-    final newYield = _yieldG * ratio;
     setState(() {
+      _yield *= ratio;
       _multiplier = target;
       _items = _items
           .map((i) => i.copyWith(
@@ -178,7 +189,7 @@ class _DishEditorScreenState extends ConsumerState<DishEditorScreen> {
                 totalKcal: i.totalKcal * ratio,
               ))
           .toList();
-      _yieldCtrl.text = newYield.toStringAsFixed(0);
+      _yieldCtrl.text = units.weightValue(_yield);
     });
   }
 
@@ -288,14 +299,15 @@ class _DishEditorScreenState extends ConsumerState<DishEditorScreen> {
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: const [DecimalInputFormatter()],
                   decoration: InputDecoration(
-                    labelText: l.editorYieldLabel,
+                    labelText: l.editorYieldLabel(units.weightUnit),
                     hintText: expected != null
-                        ? l.cookThisExpectedYield(expected.round())
+                        ? l.cookThisExpectedYield(units.weight(expected))
                         : l.editorYieldHint,
-                    suffixText: 'g',
+                    suffixText: units.weightUnit,
                     errorText: _yieldError,
                   ),
-                  onChanged: (_) => setState(() {}),
+                  onChanged: (v) =>
+                      setState(() => _yield = units.parser.weight(v) ?? 0),
                 ),
                 const SizedBox(height: 12),
                 // Notes
@@ -399,6 +411,7 @@ class _SummaryBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final units = context.units;
     return Container(
       color: AppColors.primary,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -407,7 +420,7 @@ class _SummaryBar extends StatelessWidget {
         children: [
           Flexible(
             child: Text(
-              l.editorTotalKcal(sumKcal.round()),
+              l.editorTotalKcal(units.energy(sumKcal)),
               style: const TextStyle(
                   color: Colors.white, fontWeight: FontWeight.bold),
             ),
@@ -416,8 +429,9 @@ class _SummaryBar extends StatelessWidget {
           Flexible(
             child: Text(
               yieldG > 0
-                  ? l.editorPer100(kcalPer100g.round())
-                  : l.editorPer100Unknown,
+                  ? l.editorPer100(units.densityBasis,
+                      '${units.densityValue(kcalPer100g)} ${units.energyUnit}')
+                  : l.editorPer100Unknown(units.densityBasis, units.energyUnit),
               textAlign: TextAlign.end,
               style: const TextStyle(color: Colors.white70),
             ),

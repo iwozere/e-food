@@ -1,3 +1,5 @@
+import '../../core/units/unit_scope.dart';
+import '../../core/units/units.dart';
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -147,26 +149,26 @@ class _DishDetail extends StatelessWidget {
                 const SizedBox(height: 8),
                 Wrap(spacing: 8, runSpacing: 6, children: [
                   _Chip(
-                    label: l.dishKcalPer100g(dish.kcalPer100g.round()),
+                    label: context.units.energyDensity(dish.kcalPer100g),
                     color: AppColors.accent,
                   ),
                   _Chip(
-                    label: l.dishYield(dish.yieldG.round()),
+                    label: l.dishYield(context.units.weight(dish.yieldG)),
                     color: AppColors.primary,
                   ),
                   if (dish.totalProteinG != null)
                     _Chip(
-                      label: '${l.macroAbbrevProtein} ${l.gramsValue(dish.totalProteinG!.round())}',
+                      label: '${l.macroAbbrevProtein} ${formatMacroGrams(dish.totalProteinG!)}',
                       color: AppColors.primary,
                     ),
                   if (dish.totalCarbsG != null)
                     _Chip(
-                      label: '${l.macroAbbrevCarbs} ${l.gramsValue(dish.totalCarbsG!.round())}',
+                      label: '${l.macroAbbrevCarbs} ${formatMacroGrams(dish.totalCarbsG!)}',
                       color: AppColors.primary,
                     ),
                   if (dish.totalFatG != null)
                     _Chip(
-                      label: '${l.macroAbbrevFat} ${l.gramsValue(dish.totalFatG!.round())}',
+                      label: '${l.macroAbbrevFat} ${formatMacroGrams(dish.totalFatG!)}',
                       color: AppColors.primary,
                     ),
                 ]),
@@ -200,8 +202,7 @@ class _DishDetail extends StatelessWidget {
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l.mealDetailItemSubtitle(
-                      item.weightG.round(), item.kcalPer100g.round())),
+                  Text(l.mealDetailItemSubtitle(context.units.weight(item.weightG), context.units.energyDensity(item.kcalPer100g))),
                   if (macroLine != null)
                     Text(macroLine,
                         style: const TextStyle(
@@ -209,7 +210,7 @@ class _DishDetail extends StatelessWidget {
                 ],
               ),
               trailing: Text(
-                l.kcalValue(item.totalKcal.round()),
+                context.units.energy(item.totalKcal),
                 style: const TextStyle(
                     color: AppColors.accent, fontWeight: FontWeight.bold),
               ),
@@ -250,13 +251,13 @@ class _DishDetail extends StatelessWidget {
 String? _macroLine(AppLocalizations l, DishItem item) {
   final parts = <String>[];
   if (item.totalProteinG != null) {
-    parts.add('${l.macroAbbrevProtein} ${l.gramsValue(item.totalProteinG!.round())}');
+    parts.add('${l.macroAbbrevProtein} ${formatMacroGrams(item.totalProteinG!)}');
   }
   if (item.totalCarbsG != null) {
-    parts.add('${l.macroAbbrevCarbs} ${l.gramsValue(item.totalCarbsG!.round())}');
+    parts.add('${l.macroAbbrevCarbs} ${formatMacroGrams(item.totalCarbsG!)}');
   }
   if (item.totalFatG != null) {
-    parts.add('${l.macroAbbrevFat} ${l.gramsValue(item.totalFatG!.round())}');
+    parts.add('${l.macroAbbrevFat} ${formatMacroGrams(item.totalFatG!)}');
   }
   return parts.isEmpty ? null : parts.join(' · ');
 }

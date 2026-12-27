@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/units/unit_scope.dart';
+import '../../core/units/units.dart';
 import '../../core/util/decimal_input_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/meal_item.dart';
@@ -23,7 +25,7 @@ class IngredientCard extends StatefulWidget {
   State<IngredientCard> createState() => _IngredientCardState();
 }
 
-class _IngredientCardState extends State<IngredientCard> {
+class _IngredientCardState extends State<IngredientCard> with UnitFields {
   late final TextEditingController _nameCtrl;
   late final TextEditingController _weightCtrl;
   late final TextEditingController _kcalCtrl;
@@ -32,21 +34,33 @@ class _IngredientCardState extends State<IngredientCard> {
   late final TextEditingController _fatCtrl;
   late bool _macrosExpanded;
 
-  static String _fmt(double? v) =>
-      v == null ? '' : (v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString());
+  // Macros stay in grams per 100 g in every unit system.
+  String _fmt(double? v) => v == null ? '' : units.number(v, decimals: 2);
 
   @override
   void initState() {
     super.initState();
     _nameCtrl = TextEditingController(text: widget.item.name);
-    _weightCtrl = TextEditingController(text: widget.item.weightG.toStringAsFixed(0));
-    _kcalCtrl = TextEditingController(text: widget.item.kcalPer100g.toStringAsFixed(0));
-    _proteinCtrl = TextEditingController(text: _fmt(widget.item.proteinPer100g));
-    _carbsCtrl = TextEditingController(text: _fmt(widget.item.carbsPer100g));
-    _fatCtrl = TextEditingController(text: _fmt(widget.item.fatPer100g));
+    _weightCtrl = TextEditingController();
+    _kcalCtrl = TextEditingController();
+    _proteinCtrl = TextEditingController();
+    _carbsCtrl = TextEditingController();
+    _fatCtrl = TextEditingController();
     _macrosExpanded = widget.item.proteinPer100g != null ||
         widget.item.carbsPer100g != null ||
         widget.item.fatPer100g != null;
+  }
+
+  @override
+  void fillUnitFields(UnitFormatter units, {required bool first}) {
+    final item = widget.item;
+    _weightCtrl.text = units.weightValue(item.weightG);
+    _kcalCtrl.text = units.densityValue(item.kcalPer100g);
+    if (first) {
+      _proteinCtrl.text = _fmt(item.proteinPer100g);
+      _carbsCtrl.text = _fmt(item.carbsPer100g);
+      _fatCtrl.text = _fmt(item.fatPer100g);
+    }
   }
 
   @override
@@ -57,19 +71,26 @@ class _IngredientCardState extends State<IngredientCard> {
     // Otherwise our own onChanged would come back here mid-typing, turn "12.5"
     // into "13" and move the cursor.
     if (_nameCtrl.text != n.name) _nameCtrl.text = n.name;
-    _sync(_weightCtrl, old.item.weightG, n.weightG, n.weightG.toStringAsFixed(0));
-    _sync(_kcalCtrl, old.item.kcalPer100g, n.kcalPer100g,
-        n.kcalPer100g.toStringAsFixed(0));
-    _sync(_proteinCtrl, old.item.proteinPer100g, n.proteinPer100g,
-        _fmt(n.proteinPer100g));
-    _sync(_carbsCtrl, old.item.carbsPer100g, n.carbsPer100g,
-        _fmt(n.carbsPer100g));
-    _sync(_fatCtrl, old.item.fatPer100g, n.fatPer100g, _fmt(n.fatPer100g));
+    final p = units.parser;
+    _sync(_weightCtrl, old.item.weightG, n.weightG, units.weightValue, p.weight);
+    _sync(_kcalCtrl, old.item.kcalPer100g, n.kcalPer100g, units.densityValue,
+        p.energyDensity);
+    _sync(_proteinCtrl, old.item.proteinPer100g, n.proteinPer100g, _fmt,
+        UnitParser.number);
+    _sync(_carbsCtrl, old.item.carbsPer100g, n.carbsPer100g, _fmt,
+        UnitParser.number);
+    _sync(_fatCtrl, old.item.fatPer100g, n.fatPer100g, _fmt, UnitParser.number);
   }
 
-  static void _sync(
-      TextEditingController ctrl, double? before, double? now, String text) {
-    if (now != before && double.tryParse(ctrl.text) != now) ctrl.text = text;
+  /// Rewrites [ctrl] only when its text doesn't already show [now] (compared
+  /// as formatted text, so unit rounding doesn't count as a change).
+  static void _sync(TextEditingController ctrl, double? before, double? now,
+      String Function(double) format, double? Function(String) parse) {
+    if (now == before) return;
+    final typed = parse(ctrl.text);
+    final shown = typed == null ? null : format(typed);
+    final wanted = now == null ? '' : format(now);
+    if (shown != wanted) ctrl.text = wanted;
   }
 
   @override
@@ -97,9 +118,9 @@ class _IngredientCardState extends State<IngredientCard> {
       totalKcal: _current.totalKcal,
       sortOrder: _current.sortOrder,
       usdaMatched: _current.usdaMatched,
-      proteinPer100g: double.tryParse(_proteinCtrl.text),
-      carbsPer100g: double.tryParse(_carbsCtrl.text),
-      fatPer100g: double.tryParse(_fatCtrl.text),
+      proteinPer100g: UnitParser.number(_proteinCtrl.text),
+      carbsPer100g: UnitParser.number(_carbsCtrl.text),
+      fatPer100g: UnitParser.number(_fatCtrl.text),
     ));
   }
 
@@ -107,12 +128,12 @@ class _IngredientCardState extends State<IngredientCard> {
       widget.onChanged(_current.copyWith(name: v));
 
   void _onWeightChanged(String v) {
-    final w = double.tryParse(v) ?? _current.weightG;
+    final w = units.parser.weight(v) ?? _current.weightG;
     widget.onChanged(_current.copyWith(weightG: w, totalKcal: w / 100 * _current.kcalPer100g));
   }
 
   void _onKcalChanged(String v) {
-    final k = double.tryParse(v) ?? _current.kcalPer100g;
+    final k = units.parser.energyDensity(v) ?? _current.kcalPer100g;
     widget.onChanged(
       _current.copyWith(
         kcalPer100g: k,
@@ -122,9 +143,12 @@ class _IngredientCardState extends State<IngredientCard> {
     );
   }
 
-  void _stepWeight(int delta) {
-    final newWeight = (_current.weightG + delta).clamp(0, 9999).toDouble();
-    _weightCtrl.text = newWeight.toStringAsFixed(0);
+  /// One +/- tap: 10 g, or ½ oz in imperial.
+  void _stepWeight(int direction) {
+    final step = units.weightStep(grams: 10, ounces: 0.5);
+    final newWeight =
+        (_current.weightG + direction * step).clamp(0, 9999).toDouble();
+    _weightCtrl.text = units.weightValue(newWeight);
     widget.onChanged(
         _current.copyWith(weightG: newWeight, totalKcal: newWeight / 100 * _current.kcalPer100g));
   }
@@ -191,14 +215,14 @@ class _IngredientCardState extends State<IngredientCard> {
               children: [
                 Expanded(
                   child: _LabeledField(
-                    label: l.ingredientWeight,
+                    label: l.ingredientWeight(units.weightUnit),
                     controller: _weightCtrl,
                     onChanged: _onWeightChanged,
                     suffix: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        _StepButton(icon: Icons.remove, onTap: () => _stepWeight(-10)),
-                        _StepButton(icon: Icons.add, onTap: () => _stepWeight(10)),
+                        _StepButton(icon: Icons.remove, onTap: () => _stepWeight(-1)),
+                        _StepButton(icon: Icons.add, onTap: () => _stepWeight(1)),
                       ],
                     ),
                   ),
@@ -206,7 +230,7 @@ class _IngredientCardState extends State<IngredientCard> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _LabeledField(
-                    label: l.ingredientKcalPer100g,
+                    label: l.ingredientKcalPer100g(units.densityUnit),
                     controller: _kcalCtrl,
                     onChanged: _onKcalChanged,
                   ),
@@ -266,7 +290,7 @@ class _IngredientCardState extends State<IngredientCard> {
             Align(
               alignment: Alignment.centerRight,
               child: Text(
-                l.ingredientKcalTotal(totalKcal.round()),
+                units.energy(totalKcal),
                 style: const TextStyle(
                   color: AppColors.accent,
                   fontWeight: FontWeight.bold,

@@ -5,6 +5,10 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/units/kitchen_measures.dart';
+import '../../core/units/kitchen_measures_provider.dart';
+import '../../core/units/unit_prefs_provider.dart';
+import '../../core/units/unit_scope.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/cookbook_ingredient.dart';
 import '../../models/cookbook_recipe.dart';
@@ -144,6 +148,15 @@ class _CookbookEditorScreenState extends ConsumerState<CookbookEditorScreen> {
       problem = l.cookbookNameRequired;
     } else if (_ingredients.isEmpty) {
       problem = l.cookbookIngredientsRequired;
+    } else {
+      // A kitchen measure without its weight would save wrong grams.
+      final unresolved = [
+        for (final i in _ingredients)
+          if (_toValues(i).measureUnresolved) i.name,
+      ];
+      if (unresolved.isNotEmpty) {
+        problem = l.measureMissingOnSave(unresolved.join(', '));
+      }
     }
     if (problem != null) {
       ScaffoldMessenger.of(context)
@@ -193,12 +206,18 @@ class _CookbookEditorScreenState extends ConsumerState<CookbookEditorScreen> {
         carbsPer100g: i.carbsPer100g,
         fatPer100g: i.fatPer100g,
         source: i.source,
+        displayUnit: KitchenUnit.fromDb(i.displayUnit),
+        displayAmount: i.displayAmount,
+        gramsPerUnit: i.gramsPerUnit,
       );
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final estimated = _ingredients.where((i) => i.isEstimate).length;
+    final measures = ref.watch(unitPrefsProvider).kitchenMeasures
+        ? ref.watch(kitchenMeasuresProvider).value
+        : null;
     return Scaffold(
       appBar: AppBar(
         title: Text(_isEdit
@@ -313,6 +332,7 @@ class _CookbookEditorScreenState extends ConsumerState<CookbookEditorScreen> {
                 IngredientEditorRow(
                   key: _ingredientKeys[i],
                   value: _toValues(_ingredients[i]),
+                  measures: measures,
                   note: _ingredients[i].originalText,
                   extraAction: IconButton(
                     tooltip: l.cookbookSearchInstead,
@@ -329,6 +349,9 @@ class _CookbookEditorScreenState extends ConsumerState<CookbookEditorScreen> {
                       carbsPer100g: v.carbsPer100g,
                       fatPer100g: v.fatPer100g,
                       source: v.source,
+                      displayUnit: v.displayUnit?.name,
+                      displayAmount: v.displayAmount,
+                      gramsPerUnit: v.gramsPerUnit,
                     );
                   }),
                   onDelete: () => setState(() {
@@ -422,15 +445,14 @@ class _CookbookEditorScreenState extends ConsumerState<CookbookEditorScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Flexible(
-                child: Text(l.editorTotalKcal(_totalKcal.round()),
+                child: Text(l.editorTotalKcal(context.units.energy(_totalKcal)),
                     style: const TextStyle(
                         color: Colors.white, fontWeight: FontWeight.bold)),
               ),
               const SizedBox(width: 12),
               Flexible(
                 child: Text(
-                    l.cookbookKcalPerServing(
-                        (_servings > 0 ? _totalKcal / _servings : 0).round()),
+                    l.cookbookKcalPerServing(context.units.energy((_servings > 0 ? _totalKcal / _servings : 0))),
                     textAlign: TextAlign.end,
                     style: const TextStyle(color: Colors.white70)),
               ),

@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/units/unit_scope.dart';
+import '../../core/units/units.dart';
+import '../../core/util/decimal_input_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/enums.dart';
 import '../../models/meal.dart';
@@ -19,7 +21,8 @@ class LogPortionSheet extends ConsumerStatefulWidget {
   ConsumerState<LogPortionSheet> createState() => _LogPortionSheetState();
 }
 
-class _LogPortionSheetState extends ConsumerState<LogPortionSheet> {
+class _LogPortionSheetState extends ConsumerState<LogPortionSheet>
+    with UnitFields {
   late double _portionG;
   late TextEditingController _ctrl;
   MealType? _mealType;
@@ -30,9 +33,13 @@ class _LogPortionSheetState extends ConsumerState<LogPortionSheet> {
   void initState() {
     super.initState();
     _portionG = (widget.dish.yieldG / 2).clamp(25, 9999);
-    _ctrl = TextEditingController(text: _portionG.toStringAsFixed(0));
+    _ctrl = TextEditingController();
     _mealType = Meal.detectTypeFromTime();
   }
+
+  @override
+  void fillUnitFields(UnitFormatter units, {required bool first}) =>
+      _ctrl.text = units.weightValue(_portionG);
 
   @override
   void dispose() {
@@ -51,11 +58,13 @@ class _LogPortionSheetState extends ConsumerState<LogPortionSheet> {
     return _portionG * dishTotal / y;
   }
 
-  void _step(int delta) {
-    final v = (_portionG + delta).clamp(0, 9999).toDouble();
+  /// One +/- tap: 25 g, or 1 oz in imperial.
+  void _step(int direction) {
+    final step = units.weightStep(grams: 25, ounces: 1);
+    final v = (_portionG + direction * step).clamp(0, 9999).toDouble();
     setState(() {
       _portionG = v;
-      _ctrl.text = v.toStringAsFixed(0);
+      _ctrl.text = units.weightValue(v);
     });
   }
 
@@ -103,7 +112,7 @@ class _LogPortionSheetState extends ConsumerState<LogPortionSheet> {
             Text(r.name,
                 style: const TextStyle(
                     fontSize: 18, fontWeight: FontWeight.bold)),
-            Text(l.dishKcalPer100g(r.kcalPer100g.round()),
+            Text(units.energyDensity(r.kcalPer100g),
                 style: const TextStyle(color: AppColors.subtle)),
             const SizedBox(height: 20),
             Text(l.logPortionQuestion,
@@ -113,7 +122,7 @@ class _LogPortionSheetState extends ConsumerState<LogPortionSheet> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 IconButton(
-                  onPressed: () => _step(-25),
+                  onPressed: () => _step(-1),
                   icon: const Icon(Icons.remove_circle_outline),
                   color: AppColors.primary,
                 ),
@@ -122,16 +131,18 @@ class _LogPortionSheetState extends ConsumerState<LogPortionSheet> {
                   child: TextField(
                     controller: _ctrl,
                     textAlign: TextAlign.center,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: const InputDecoration(suffixText: 'g'),
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    inputFormatters: const [DecimalInputFormatter()],
+                    decoration: InputDecoration(suffixText: units.weightUnit),
                     onChanged: (v) {
-                      setState(() => _portionG = double.tryParse(v) ?? _portionG);
+                      setState(() =>
+                          _portionG = units.parser.weight(v) ?? _portionG);
                     },
                   ),
                 ),
                 IconButton(
-                  onPressed: () => _step(25),
+                  onPressed: () => _step(1),
                   icon: const Icon(Icons.add_circle_outline),
                   color: AppColors.primary,
                 ),
@@ -140,7 +151,7 @@ class _LogPortionSheetState extends ConsumerState<LogPortionSheet> {
             const SizedBox(height: 8),
             Center(
               child: Text(
-                l.kcalValue(_totalKcal.round()),
+                units.energy(_totalKcal),
                 style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,

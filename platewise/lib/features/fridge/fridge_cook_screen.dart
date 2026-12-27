@@ -10,6 +10,7 @@ import '../../core/services/pantry_matching.dart';
 import '../../core/services/providers.dart';
 import '../../core/services/recipe_import_service.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/units/unit_scope.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/cookbook_recipe.dart';
 import '../../models/enums.dart';
@@ -351,7 +352,7 @@ class _Filters extends StatelessWidget {
             icon: const Icon(Icons.add),
           ),
         ]),
-        label(l.cookFindMaxKcal),
+        label(l.cookFindMaxKcal(context.units.energyUnit)),
         Wrap(spacing: 6, runSpacing: 6, children: [
           for (final v in kcalOptions)
             ChoiceChip(
@@ -359,8 +360,8 @@ class _Filters extends StatelessWidget {
               label: Text(v == null
                   ? l.cookFindAny
                   : v == remainingToday
-                      ? l.cookFindFitsToday(v)
-                      : '≤ $v'),
+                      ? l.cookFindFitsToday(context.units.energy(v))
+                      : '≤ ${context.units.energy(v)}'),
               onSelected: (_) => onMaxKcal(v),
             ),
         ]),
@@ -424,7 +425,7 @@ class _MatchCard extends StatelessWidget {
                     style: const TextStyle(
                         fontSize: 16, fontWeight: FontWeight.bold)),
               ),
-              Text(l.cookbookKcalPerServing(r.kcalPerServing.round()),
+              Text(l.cookbookKcalPerServing(context.units.energy(r.kcalPerServing)),
                   style: const TextStyle(
                       color: AppColors.accent, fontWeight: FontWeight.w600)),
             ]),
@@ -511,7 +512,7 @@ class _IdeaCard extends StatelessWidget {
             ),
           Text(
             [
-              l.cookbookKcalPerServing(idea.kcalPerServing.round()),
+              l.cookbookKcalPerServing(context.units.energy(idea.kcalPerServing)),
               if (minutes != null) l.cookbookMinutes(minutes),
             ].join(' · '),
             style: const TextStyle(

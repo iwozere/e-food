@@ -6,9 +6,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/services/food_synonyms.dart';
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/units/kitchen_measures.dart';
+import '../../core/units/kitchen_measures_provider.dart';
+import '../../core/units/unit_prefs_provider.dart';
+import '../../core/units/unit_scope.dart';
+import '../../core/units/units.dart';
 import '../../core/util/decimal_input_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/pantry_item.dart';
+import '../shared/ingredient_editor_row.dart' show KitchenUnitPicker;
+import '../shared/kitchen_measure_text.dart';
 
 final fridgeItemsProvider =
     FutureProvider.autoDispose<List<PantryItem>>((ref) {
@@ -274,6 +281,15 @@ class _PantryTile extends StatelessWidget {
     required this.onLongPress,
   });
 
+  /// "300 g", or "6 pcs · 300 g" with a kitchen measure (CR-08-C).
+  String _amount(AppLocalizations l, UnitFormatter units, double? q) {
+    if (q == null) return l.fridgeSome;
+    final m = units.prefs.kitchenMeasures ? item.measure : null;
+    return m == null
+        ? units.weight(q)
+        : '${formatKitchenMeasure(l, units, m)} · ${units.weight(q)}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -286,7 +302,7 @@ class _PantryTile extends StatelessWidget {
               color: selected ? AppColors.primary : AppColors.subtle)
           : null,
       title: Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(q == null ? l.fridgeSome : l.gramsValue(q.round())),
+      subtitle: Text(_amount(l, context.units, q)),
       trailing: ExpiryBadge(days: item.daysUntilExpiry(today)),
       onTap: onTap,
       onLongPress: onLongPress,
@@ -370,18 +386,95 @@ class _PantryItemSheet extends ConsumerStatefulWidget {
   ConsumerState<_PantryItemSheet> createState() => _PantryItemSheetState();
 }
 
-class _PantryItemSheetState extends ConsumerState<_PantryItemSheet> {
+class _PantryItemSheetState extends ConsumerState<_PantryItemSheet>
+    with UnitFields {
   late final _name = TextEditingController(text: widget.item.name);
-  late final _grams = TextEditingController(
-      text: widget.item.quantityG?.round().toString() ?? '');
+  final _grams = TextEditingController();
+
+  final _gpuCtrl = TextEditingController();
+
+  /// Amount in grams; null = unknown. The field shows it in the user's units.
+  late double? _quantity = widget.item.quantityG;
   late PantryLocation _location = widget.item.location;
   late DateTime? _expires = widget.item.expiresOn;
+
+  // Kitchen measure (CR-08-C): [_amount] [_unit] of [_gpu] g each.
+  late KitchenUnit? _unit = widget.item.measure?.unit;
+  late double? _amount = widget.item.measure?.amount;
+  late double? _gpu = widget.item.measure?.gramsPerUnit;
+  bool _missingGpu = false;
+
+  /// The measure table while the setting is on; [build] watches both, so
+  /// this can be read from handlers too.
+  KitchenMeasuresTable? get _measures =>
+      ref.read(unitPrefsProvider).kitchenMeasures
+          ? ref.read(kitchenMeasuresProvider).value
+          : null;
+
+  @override
+  void initState() {
+    super.initState();
+    // The table loads once per app run; refill the fields when it arrives so
+    // a stored measure shows as such.
+    ref.read(kitchenMeasuresProvider.future).then((_) {
+      if (mounted) setState(() => fillUnitFields(units, first: false));
+    });
+  }
+
+  bool get _measureMode => _unit != null && _measures != null;
+
+  @override
+  void fillUnitFields(UnitFormatter units, {required bool first}) {
+    _grams.text = _measureMode
+        ? (_amount == null ? '' : units.number(_amount!, decimals: 2))
+        : (_quantity == null ? '' : units.weightValue(_quantity!));
+    _gpuCtrl.text = _gpu == null ? '' : units.weightValue(_gpu!);
+  }
 
   @override
   void dispose() {
     _name.dispose();
     _grams.dispose();
+    _gpuCtrl.dispose();
     super.dispose();
+  }
+
+  void _onAmountChanged(String v) {
+    if (!_measureMode) {
+      _quantity = units.parser.weight(v);
+      _unit = null;
+      return;
+    }
+    setState(() {
+      _amount = UnitParser.number(v);
+      _quantity = _amount == null || _gpu == null ? null : _amount! * _gpu!;
+    });
+  }
+
+  void _onGpuChanged(String v) {
+    final gpu = units.parser.weight(v);
+    setState(() {
+      _gpu = gpu != null && gpu > 0 ? gpu : null;
+      _missingGpu = false;
+      if (_amount != null && _gpu != null) _quantity = _amount! * _gpu!;
+    });
+  }
+
+  /// Same resolution as the recipe editor: the bundled table, else ask.
+  void _onUnitChanged(KitchenUnit? unit) {
+    setState(() {
+      _unit = unit;
+      _missingGpu = false;
+      if (unit == null) {
+        _amount = _gpu = null;
+        _grams.text = _quantity == null ? '' : units.weightValue(_quantity!);
+        return;
+      }
+      _gpu = _measures!.gramsPerUnit(unit, _name.text, locale: units.locale);
+      _amount = _quantity != null && _gpu != null ? _quantity! / _gpu! : null;
+      _grams.text = _amount == null ? '' : units.number(_amount!, decimals: 2);
+      _gpuCtrl.text = _gpu == null ? '' : units.weightValue(_gpu!);
+    });
   }
 
   Future<void> _pickDate() async {
@@ -398,14 +491,20 @@ class _PantryItemSheetState extends ConsumerState<_PantryItemSheet> {
   Future<void> _save() async {
     final name = _name.text.trim();
     if (name.isEmpty) return;
-    final grams =
-        double.tryParse(_grams.text.trim().replaceAll(',', '.'));
+    final measured = _measureMode && _amount != null;
+    if (measured && _gpu == null) {
+      setState(() => _missingGpu = true);
+      return;
+    }
+    final grams = _quantity;
     await ref.read(pantryRepositoryProvider).update(widget.item.copyWith(
           name: name,
           matchKey: normaliseFoodName(name),
           quantityG: grams != null && grams > 0 ? grams : null,
           location: _location,
           expiresOn: _expires,
+          displayUnit: measured ? _unit!.name : null,
+          gramsPerUnit: measured ? _gpu : null,
         ));
     if (mounted) Navigator.pop(context);
   }
@@ -414,6 +513,8 @@ class _PantryItemSheetState extends ConsumerState<_PantryItemSheet> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final loc = MaterialLocalizations.of(context);
+    ref.watch(unitPrefsProvider);
+    ref.watch(kitchenMeasuresProvider);
     return Padding(
       padding:
           EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
@@ -432,14 +533,62 @@ class _PantryItemSheetState extends ConsumerState<_PantryItemSheet> {
               decoration: InputDecoration(labelText: l.fridgeItemName),
             ),
             const SizedBox(height: 12),
-            TextField(
-              controller: _grams,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [DecimalInputFormatter()],
-              decoration: InputDecoration(
-                  labelText: l.fridgeItemGrams, suffixText: 'g'),
-            ),
+            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Expanded(
+                child: TextField(
+                  controller: _grams,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: const [DecimalInputFormatter()],
+                  decoration: InputDecoration(
+                      labelText: _measureMode
+                          ? l.measureAmount
+                          : l.fridgeItemGrams(units.weightUnit),
+                      suffixText: _measureMode ? null : units.weightUnit),
+                  onChanged: _onAmountChanged,
+                ),
+              ),
+              if (_measures != null) ...[
+                const SizedBox(width: 12),
+                KitchenUnitPicker(
+                  value: _measureMode ? _unit : null,
+                  weightUnit: units.weightUnit,
+                  onChanged: _onUnitChanged,
+                ),
+              ],
+            ]),
+            if (_measureMode) ...[
+              const SizedBox(height: 8),
+              Row(children: [
+                Text(l.measureOneUnit(kitchenUnitLabel(l, _unit!))),
+                const SizedBox(width: 8),
+                SizedBox(
+                  width: 96,
+                  child: TextField(
+                    key: const ValueKey('gramsPerUnit'),
+                    controller: _gpuCtrl,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    inputFormatters: const [DecimalInputFormatter()],
+                    decoration: InputDecoration(
+                        isDense: true, suffixText: units.weightUnit),
+                    onChanged: _onGpuChanged,
+                  ),
+                ),
+              ]),
+              if (_gpu == null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    l.measureNeedsWeight(kitchenUnitLabel(l, _unit!)),
+                    style: TextStyle(
+                        fontSize: 12,
+                        color: _missingGpu
+                            ? AppColors.error
+                            : AppColors.warning),
+                  ),
+                ),
+            ],
             const SizedBox(height: 16),
             SegmentedButton<PantryLocation>(
               segments: [

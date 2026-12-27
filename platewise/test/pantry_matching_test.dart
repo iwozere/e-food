@@ -153,6 +153,14 @@ void main() {
     });
   });
 
+  test('parseQuickList reads oz and lb', () {
+    final e = parseQuickList('1 lb beef; 8oz cheddar');
+    expect(e[0].name, 'beef');
+    expect(e[0].grams, closeTo(453.6, 0.1));
+    expect(e[1].name, 'cheddar');
+    expect(e[1].grams, closeTo(226.8, 0.1));
+  });
+
   test('parseQuickList', () {
     expect(
       parseQuickList('eggs, 2 tomatoes, 500g Hackfleisch, feta\n'

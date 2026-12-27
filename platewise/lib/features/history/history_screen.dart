@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/units/unit_scope.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/enums.dart';
 import '../../models/meal.dart';
@@ -331,7 +332,8 @@ class _DaySummaryBar extends ConsumerWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                l.historyDayTotal(total.round(), goal.round()),
+                l.historyDayTotal(
+                    context.units.energyValue(total), context.units.energy(goal)),
                 style: TextStyle(
                   color: overGoal ? AppColors.error : AppColors.accent,
                   fontWeight: FontWeight.bold,
@@ -500,7 +502,7 @@ class _MealTile extends ConsumerWidget {
                       constraints: const BoxConstraints(),
                     ),
                     Text(
-                      l.kcalValue(meal.totalKcal.round()),
+                      context.units.energy(meal.totalKcal),
                       style: const TextStyle(
                         color: AppColors.accent,
                         fontWeight: FontWeight.bold,

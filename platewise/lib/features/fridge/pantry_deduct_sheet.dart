@@ -5,6 +5,8 @@ import '../../core/services/kitchen_prefs.dart';
 import '../../core/services/pantry_matching.dart';
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/units/unit_scope.dart';
+import '../../core/units/units.dart';
 import '../../core/util/decimal_input_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/dish_item.dart';
@@ -34,14 +36,24 @@ class PantryDeductSheet extends ConsumerStatefulWidget {
   ConsumerState<PantryDeductSheet> createState() => _PantryDeductSheetState();
 }
 
-class _PantryDeductSheetState extends ConsumerState<PantryDeductSheet> {
+class _PantryDeductSheetState extends ConsumerState<PantryDeductSheet>
+    with UnitFields {
   late final _include = {for (final u in widget.plan) u.item.id!};
-  late final _left = {
+
+  /// Grams left per item with a known amount; the fields show them in the
+  /// user's units.
+  late final _leftG = {
     for (final u in widget.plan)
-      if (u.remainingG != null)
-        u.item.id!:
-            TextEditingController(text: u.remainingG!.round().toString()),
+      if (u.remainingG != null) u.item.id!: u.remainingG!,
   };
+  late final _left = {for (final id in _leftG.keys) id: TextEditingController()};
+
+  @override
+  void fillUnitFields(UnitFormatter units, {required bool first}) {
+    for (final MapEntry(:key, :value) in _leftG.entries) {
+      _left[key]!.text = units.weightValue(value);
+    }
+  }
 
   /// Items without a known amount: true = used up.
   final _usedUp = <int, bool>{};
@@ -65,10 +77,8 @@ class _PantryDeductSheetState extends ConsumerState<PantryDeductSheet> {
       for (final u in widget.plan) {
         final id = u.item.id!;
         if (!_include.contains(id)) continue;
-        final ctrl = _left[id];
-        if (ctrl != null) {
-          final left =
-              double.tryParse(ctrl.text.trim().replaceAll(',', '.')) ?? 0;
+        final left = _leftG[id];
+        if (left != null) {
           left <= 0 ? usedUp.add(id) : quantities[id] = left;
         } else if (_usedUp[id] ?? false) {
           usedUp.add(id);
@@ -148,7 +158,7 @@ class _PantryDeductSheetState extends ConsumerState<PantryDeductSheet> {
             Text(u.item.name,
                 style: const TextStyle(fontWeight: FontWeight.w600)),
             if (u.usedG > 0)
-              Text('− ${l.gramsValue(u.usedG.round())}',
+              Text('− ${units.weight(u.usedG)}',
                   style:
                       const TextStyle(fontSize: 12, color: AppColors.subtle)),
             // No amount on record: ask instead, under the name so the two
@@ -180,7 +190,10 @@ class _PantryDeductSheetState extends ConsumerState<PantryDeductSheet> {
                   const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: const [DecimalInputFormatter()],
               decoration: InputDecoration(
-                  isDense: true, labelText: l.deductLeft, suffixText: 'g'),
+                  isDense: true,
+                  labelText: l.deductLeft,
+                  suffixText: units.weightUnit),
+              onChanged: (v) => _leftG[id] = units.parser.weight(v) ?? 0,
             ),
           ),
       ]),

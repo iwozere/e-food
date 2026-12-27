@@ -58,7 +58,8 @@ class RecipeImportService {
 
   static const _maxPageBytes = 2 * 1024 * 1024;
 
-  Future<CookbookRecipe> fromUrl(String url, {required String languageCode}) async {
+  Future<CookbookRecipe> fromUrl(String url,
+      {required String languageCode, bool kitchenMeasures = false}) async {
     final uri = Uri.tryParse(url.trim());
     if (uri == null || !(uri.scheme == 'https' || uri.scheme == 'http') ||
         uri.host.isEmpty) {
@@ -100,11 +101,14 @@ class RecipeImportService {
                   groupName: l.group,
                 ),
             ]
-          : await enrich(await _normalise(ld, languageCode));
+          : await enrich(await _normalise(ld, languageCode, kitchenMeasures));
       draft = buildDraft(ld, ingredients, RecipeSourceKind.url);
     } else {
       final extracted = await _extract(
-          text: htmlToText(html), images: const [], languageCode: languageCode);
+          text: htmlToText(html),
+          images: const [],
+          languageCode: languageCode,
+          kitchenMeasures: kitchenMeasures);
       draft = buildDraft(extracted.recipe!, await enrich(extracted.ingredients),
           RecipeSourceKind.url);
     }
@@ -120,12 +124,13 @@ class RecipeImportService {
 
   /// Photos of a cookbook page or screenshots; the first becomes the photo.
   Future<CookbookRecipe> fromImages(List<File> files,
-      {required String languageCode}) async {
+      {required String languageCode, bool kitchenMeasures = false}) async {
     final bytes = <Uint8List>[
       for (final f in files) await _images.resizeForApi(f),
     ];
     final extracted =
-        await _extract(images: bytes, languageCode: languageCode);
+        await _extract(images: bytes, languageCode: languageCode,
+            kitchenMeasures: kitchenMeasures);
     final photo = await _images.saveForHistory(files.first,
         filename: '${const Uuid().v4()}.jpg');
     return buildDraft(extracted.recipe!, await enrich(extracted.ingredients),
@@ -134,11 +139,12 @@ class RecipeImportService {
   }
 
   Future<CookbookRecipe> fromText(String text,
-      {required String languageCode}) async {
+      {required String languageCode, bool kitchenMeasures = false}) async {
     final extracted = await _extract(
         text: text.length > 30000 ? text.substring(0, 30000) : text,
         images: const [],
-        languageCode: languageCode);
+        languageCode: languageCode,
+        kitchenMeasures: kitchenMeasures);
     return buildDraft(extracted.recipe!, await enrich(extracted.ingredients),
         RecipeSourceKind.text);
   }
@@ -167,9 +173,13 @@ class RecipeImportService {
     String? text,
     required List<Uint8List> images,
     required String languageCode,
+    bool kitchenMeasures = false,
   }) async {
     final raw = await callGemini(buildRecipeExtractRequest(
-        text: text, images: images, languageCode: languageCode));
+        text: text,
+        images: images,
+        languageCode: languageCode,
+        kitchenMeasures: kitchenMeasures));
     final ExtractedRecipe extracted;
     try {
       extracted = parseRecipeExtractResponse(raw);
@@ -183,12 +193,13 @@ class RecipeImportService {
   }
 
   Future<List<NormalisedIngredient>> _normalise(
-      RawRecipe recipe, String languageCode) async {
+      RawRecipe recipe, String languageCode, bool kitchenMeasures) async {
     final raw = await callGemini(buildRecipeNormaliseRequest(
       lines: recipe.ingredientLines,
       recipeName: recipe.name,
       servings: recipe.servings,
       languageCode: languageCode,
+      kitchenMeasures: kitchenMeasures,
     ));
     try {
       return parseRecipeNormaliseResponse(raw);
@@ -250,7 +261,14 @@ class RecipeImportService {
           // The USDA asset is optional for import; keep the AI estimate.
         }
       }
+      // "2 eggs" weighing 100 g: 2 pcs of 50 g. Grams stay the AI's weight.
+      final measured = i.displayUnit != null &&
+          (i.displayAmount ?? 0) > 0 &&
+          i.grams > 0;
       out.add(CookbookIngredient(
+        displayUnit: measured ? i.displayUnit!.name : null,
+        displayAmount: measured ? i.displayAmount : null,
+        gramsPerUnit: measured ? i.grams / i.displayAmount! : null,
         name: i.name,
         grams: i.grams,
         kcalPer100g: match?.kcalPer100g ?? i.kcalPer100g,

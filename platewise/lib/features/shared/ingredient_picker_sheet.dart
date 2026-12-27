@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/units/unit_scope.dart';
 import '../../l10n/app_localizations.dart';
 
 /// An ingredient chosen in [showIngredientPicker]: from the Swiss food
@@ -186,7 +187,7 @@ class _IngredientPickerSheetState extends ConsumerState<_IngredientPickerSheet> 
                     final r = _results[i];
                     return ListTile(
                       title: Text(r.name),
-                      trailing: Text(l.dishKcalPer100g(r.kcalPer100g.round()),
+                      trailing: Text(context.units.energyDensity(r.kcalPer100g),
                           style: const TextStyle(color: AppColors.subtle)),
                       onTap: () => Navigator.pop(context, _Picked(r)),
                     );

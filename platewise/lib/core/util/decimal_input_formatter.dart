@@ -1,10 +1,12 @@
 import 'package:flutter/services.dart';
 
 /// Allows only a non-negative decimal number: digits with at most one decimal
-/// point (e.g. `12`, `12.5`, `.5`). Rejects a second point so `1.2.3` can never
-/// be entered, unlike the looser `FilteringTextInputFormatter.allow([\d.])`.
+/// separator, `.` or `,` (e.g. `12`, `12.5`, `12,5`, `.5`). Rejects a second
+/// separator so `1.2.3` can never be entered, unlike the looser
+/// `FilteringTextInputFormatter.allow([\d.])`. Read the text with
+/// `UnitParser`, which accepts both separators.
 class DecimalInputFormatter extends TextInputFormatter {
-  static final _pattern = RegExp(r'^\d*\.?\d*$');
+  static final _pattern = RegExp(r'^\d*[.,]?\d*$');
 
   const DecimalInputFormatter();
 

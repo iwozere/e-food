@@ -125,4 +125,63 @@ void main() {
     await PantryRepository().addOrMerge(_item('Butter', g: 250));
     expect((await PantryRepository().getAll()).single.quantityG, 250);
   });
+
+  test('upgrading from schema 12 adds kitchen measures', () async {
+    final docs = Directory.systemTemp.createTempSync('measures_upgrade');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+            const MethodChannel('plugins.flutter.io/path_provider'),
+            (_) async => docs.path);
+    addTearDown(() async {
+      await AppDatabase.closeAll();
+      docs.deleteSync(recursive: true);
+    });
+    final old = await openDatabase(p.join(docs.path, AppDatabase.dbFileName),
+        version: 12, onCreate: (db, _) => AppDatabase.createV12Schema(db));
+    await old.insert('pantry_items', _item('Eier', g: 300).toMap()
+      ..remove('display_unit')
+      ..remove('display_amount')
+      ..remove('grams_per_unit'));
+    await old.close();
+
+    final db = await AppDatabase.mealsDb;
+    expect(await db.getVersion(), AppDatabase.schemaVersion);
+    final eggs = (await PantryRepository().getAll()).single;
+    expect(eggs.measure, isNull); // old rows keep showing grams
+    await PantryRepository()
+        .update(eggs.copyWith(displayUnit: 'pcs', gramsPerUnit: 50));
+    final row = (await db.query('pantry_items')).single;
+    expect(row['display_unit'], 'pcs');
+    expect(row['display_amount'], 6);
+    expect(row['grams_per_unit'], 50);
+  });
+
+  group('kitchen measures on fridge items', () {
+    setUp(AppDatabase.openTestDb);
+    tearDown(AppDatabase.closeAll);
+
+    test('the shown amount follows the grams through merges and usage',
+        () async {
+      final repo = PantryRepository();
+      final id = await repo.addOrMerge(
+          _item('Eier', g: 300).copyWith(displayUnit: 'pcs', gramsPerUnit: 50));
+      expect((await repo.getAll()).single.measure!.amount, 6);
+
+      // Adding eggs typed in grams keeps the pieces display.
+      await repo.addOrMerge(_item('Eier', g: 100));
+      var eggs = (await repo.getAll()).single;
+      expect(eggs.quantityG, 400);
+      expect(eggs.measure!.amount, 8);
+
+      await repo.applyUsage(quantities: {id: 150}, usedUp: {});
+      eggs = (await repo.getAll()).single;
+      expect(eggs.measure!.amount, 3);
+    });
+
+    test('an unknown amount has no measure', () {
+      final i = _item('Eier').copyWith(displayUnit: 'pcs', gramsPerUnit: 50);
+      expect(i.measure, isNull);
+      expect(i.toMap()['display_unit'], isNull);
+    });
+  });
 }

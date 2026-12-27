@@ -36,6 +36,17 @@ locale `DateFormat` usage is limited to `meals_repository.dart` CSV export, whic
 runs without a `BuildContext`; it can adopt `Intl.getCurrentLocale()` if export
 localization is later required.
 
+### Units in messages (CR-08-B, 2026-12-27)
+
+Messages no longer write units themselves. Values are formatted in the user's
+units (`context.units`, see `lib/core/units/`) and passed in as `String`
+placeholders, e.g. `"dishYield": "Yield: {weight}"`,
+`"mealDetailItemSubtitle": "{weight} · {density}"`, `"settingsGoalKcal": "Goal ({unit})"`.
+Pure unit messages (`kcalValue`, `gramsValue`, `captureKcal`, `ingredientKcalTotal`,
+`dishKcalPer100g`, `unitKcal`) were removed; use `units.energy()`, `units.weight()`,
+`units.energyDensity()`. Macros stay in grams (`formatMacroGrams`). Numbers use the
+locale's decimal separator ("12,5" in German), and fields accept either separator.
+
 ## Verification
 
 `flutter analyze` clean and `flutter test` green (64 tests). Optional next step:

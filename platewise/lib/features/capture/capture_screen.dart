@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/units/unit_scope.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/enums.dart';
 import '../../models/meal.dart';
@@ -478,7 +479,7 @@ class _RecentMealsStrip extends ConsumerWidget {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    loggedToday ? l.captureLoggedToday : l.captureKcal(kcal),
+                    loggedToday ? l.captureLoggedToday : context.units.energy(kcal),
                     style: TextStyle(
                       color: loggedToday ? Colors.white38 : AppColors.accent,
                       fontSize: 11,
@@ -522,12 +523,11 @@ class _UtensilToggle extends StatelessWidget {
     required this.lengths,
   });
 
-  String _cm(String key) => '${(lengths[key] ?? 0).toStringAsFixed(1)} cm';
-
   static const _style = TextStyle(color: Colors.white, fontSize: 13);
 
   @override
   Widget build(BuildContext context) {
+    String lengthOf(String key) => context.units.length(lengths[key] ?? 0);
     return Container(
       decoration: BoxDecoration(
         color: Colors.black54,
@@ -540,9 +540,9 @@ class _UtensilToggle extends StatelessWidget {
             label: Row(mainAxisSize: MainAxisSize.min, children: [
               const ForkIcon(size: 13),
               const SizedBox(width: 5),
-              Text(_cm('fork'), style: _style),
+              Text(lengthOf('fork'), style: _style),
             ]),
-            semanticLabel: 'Fork ${_cm('fork')}',
+            semanticLabel: 'Fork ${lengthOf('fork')}',
             value: Utensil.fork,
             current: utensil,
             onTap: onChanged,
@@ -551,9 +551,9 @@ class _UtensilToggle extends StatelessWidget {
             label: Row(mainAxisSize: MainAxisSize.min, children: [
               const KnifeIcon(size: 13),
               const SizedBox(width: 5),
-              Text(_cm('knife'), style: _style),
+              Text(lengthOf('knife'), style: _style),
             ]),
-            semanticLabel: 'Knife ${_cm('knife')}',
+            semanticLabel: 'Knife ${lengthOf('knife')}',
             value: Utensil.knife,
             current: utensil,
             onTap: onChanged,
@@ -562,9 +562,9 @@ class _UtensilToggle extends StatelessWidget {
             label: Row(mainAxisSize: MainAxisSize.min, children: [
               const SpoonIcon(size: 13),
               const SizedBox(width: 5),
-              Text(_cm('spoon'), style: _style),
+              Text(lengthOf('spoon'), style: _style),
             ]),
-            semanticLabel: 'Spoon ${_cm('spoon')}',
+            semanticLabel: 'Spoon ${lengthOf('spoon')}',
             value: Utensil.spoon,
             current: utensil,
             onTap: onChanged,

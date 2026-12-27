@@ -10,15 +10,18 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/services/backup_service.dart';
 
-import 'package:flutter/services.dart';
 
 import '../../core/services/gemini_prompt.dart' show geminiModelLabel;
 import '../../core/services/gemini_service.dart';
 import '../../core/database/app_database.dart';
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/units/unit_scope.dart';
+import '../../core/units/units.dart';
+import '../../core/util/decimal_input_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import 'kitchen_settings_section.dart';
+import 'units_settings_section.dart';
 import '../../widgets/utensil_icons.dart';
 import '../history/history_providers.dart';
 
@@ -29,7 +32,8 @@ class SettingsScreen extends ConsumerStatefulWidget {
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+class _SettingsScreenState extends ConsumerState<SettingsScreen>
+    with UnitFields {
   final _apiKeyCtrl = TextEditingController();
   final _forkLengthCtrl = TextEditingController();
   final _knifeLengthCtrl = TextEditingController();
@@ -61,6 +65,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     super.dispose();
   }
 
+  /// Goal and utensil lengths are kept in kcal and cm; the fields show them in
+  /// the user's units.
+  @override
+  void fillUnitFields(UnitFormatter units, {required bool first}) {
+    _forkLengthCtrl.text = units.lengthValue(_forkLengthCm);
+    _knifeLengthCtrl.text = units.lengthValue(_knifeLengthCm);
+    _spoonLengthCtrl.text = units.lengthValue(_spoonLengthCm);
+    _dailyGoalCtrl.text = units.energyValue(_dailyGoal);
+  }
+
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
 
@@ -78,10 +92,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _forkLengthCm = forkCm;
       _knifeLengthCm = knifeCm;
       _spoonLengthCm = spoonCm;
-      _forkLengthCtrl.text = forkCm.toStringAsFixed(1);
-      _knifeLengthCtrl.text = knifeCm.toStringAsFixed(1);
-      _spoonLengthCtrl.text = spoonCm.toStringAsFixed(1);
-      _dailyGoalCtrl.text = _dailyGoal.toString();
+      fillUnitFields(units, first: false);
       _storageFuture = _storageSummary(AppLocalizations.of(context));
       _loading = false;
     });
@@ -329,7 +340,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
                 children: [
-                  Text(l.settingsGoalKcal),
+                  Text(l.settingsGoalKcal(units.energyUnit)),
                   const Spacer(),
                   SizedBox(
                     width: 80,
@@ -338,9 +349,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       textAlign: TextAlign.center,
                       controller: _dailyGoalCtrl,
                       onChanged: (v) {
-                        final parsed = int.tryParse(v);
-                        if (parsed != null && parsed > 0) {
-                          _dailyGoal = parsed;
+                        // Stored in kcal, rounded to the nearest kcal.
+                        final kcal = units.parser.energy(v)?.round();
+                        if (kcal != null && kcal > 0) {
+                          _dailyGoal = kcal;
                           _savePrefs();
                         }
                       },
@@ -414,6 +426,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 16),
+          const UnitsSettingsSection(),
           const SizedBox(height: 16),
           const KitchenSettingsSection(),
           const SizedBox(height: 16),
@@ -530,6 +544,7 @@ class _UtensilTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final units = context.units;
     return RadioListTile<String>(
       value: value,
       title: Row(children: [
@@ -542,17 +557,17 @@ class _UtensilTile extends StatelessWidget {
         child: TextField(
           controller: ctrl,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d.]'))],
+          inputFormatters: const [DecimalInputFormatter()],
           textAlign: TextAlign.center,
-          decoration: const InputDecoration(
-            suffixText: 'cm',
+          decoration: InputDecoration(
+            suffixText: units.lengthUnit,
             border: OutlineInputBorder(),
             contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             isDense: true,
           ),
           onChanged: (v) {
-            final parsed = double.tryParse(v);
-            if (parsed != null && parsed > 0) onLengthChanged(parsed);
+            final cm = units.parser.length(v);
+            if (cm != null && cm > 0) onLengthChanged(cm);
           },
         ),
       ),

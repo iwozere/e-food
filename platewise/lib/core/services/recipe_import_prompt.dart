@@ -7,6 +7,7 @@ library;
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../units/kitchen_measures.dart';
 import 'gemini_prompt.dart' show geminiModel;
 
 /// One ingredient line as written in the source, with its section heading.
@@ -58,6 +59,11 @@ class NormalisedIngredient {
   final double? fatPer100g;
   final bool optional;
 
+  /// The amount as written, when it is a count or kitchen measure ("2 eggs"
+  /// → 2 pcs). Only asked for while kitchen measures are on (CR-08-C).
+  final double? displayAmount;
+  final KitchenUnit? displayUnit;
+
   const NormalisedIngredient({
     required this.originalText,
     this.group,
@@ -69,6 +75,8 @@ class NormalisedIngredient {
     this.carbsPer100g,
     this.fatPer100g,
     this.optional = false,
+    this.displayAmount,
+    this.displayUnit,
   });
 }
 
@@ -349,6 +357,38 @@ const recipeNormaliseSchema = {
   'required': ['ingredients'],
 };
 
+/// [schema] with each ingredient also carrying the amount as written, for
+/// kitchen measures (CR-08-C).
+Map<String, dynamic> withKitchenMeasures(Map<String, dynamic> schema) {
+  final props = schema['properties'] as Map<String, dynamic>;
+  final ingredients = props['ingredients'] as Map<String, dynamic>;
+  final item = ingredients['items'] as Map<String, dynamic>;
+  return {
+    ...schema,
+    'properties': {
+      ...props,
+      'ingredients': {
+        ...ingredients,
+        'items': {
+          ...item,
+          'properties': {
+            ...(item['properties'] as Map<String, dynamic>),
+            'display_amount': {'type': 'NUMBER', 'nullable': true},
+            'display_unit': {
+              'type': 'STRING',
+              'nullable': true,
+              'enum': [for (final u in KitchenUnit.values) u.name],
+            },
+          },
+        },
+      },
+    },
+  };
+}
+
+const kitchenMeasureRules = '''
+- "display_amount" / "display_unit": when the line gives a count or a kitchen measure, that amount and its unit: pcs (pieces, cloves, slices), tsp, tbsp, cup, ml or pinch. "2 large eggs" → 2, "pcs"; "1 EL Öl" → 1, "tbsp"; "½ cup milk" → 0.5, "cup"; "1 Prise Salz" → 1, "pinch". null for both when the line gives a weight (g, kg, oz, lb) or no amount. "grams" is still always the weight.''';
+
 Map<String, dynamic> geminiJsonConfig(Map<String, dynamic> schema) => {
       'maxOutputTokens': 8192,
       'thinkingConfig': {'thinkingLevel': 'low'},
@@ -361,6 +401,7 @@ Map<String, dynamic> buildRecipeExtractRequest({
   String? text,
   List<Uint8List> images = const [],
   required String languageCode,
+  bool kitchenMeasures = false,
 }) {
   final lang = geminiLanguageName(languageCode);
   final prompt = '''
@@ -373,7 +414,7 @@ You read cooking recipes. Extract the recipe from the ${images.isEmpty ? 'text b
 - "tags": up to 5 short lowercase tags in $lang (meal type, cuisine, diet), e.g. "dinner", "vegetarian".
 - "steps": the instructions as separate steps, in the original language, without numbering.
 
-${ingredientRules.replaceAll('{LANG}', lang)}
+${ingredientRules.replaceAll('{LANG}', lang)}${kitchenMeasures ? '\n$kitchenMeasureRules' : ''}
 ${text == null ? '' : '\n--- RECIPE TEXT ---\n$text'}''';
   return {
     'contents': [
@@ -390,7 +431,9 @@ ${text == null ? '' : '\n--- RECIPE TEXT ---\n$text'}''';
         ]
       }
     ],
-    'generationConfig': geminiJsonConfig(recipeExtractSchema),
+    'generationConfig': geminiJsonConfig(kitchenMeasures
+        ? withKitchenMeasures(recipeExtractSchema)
+        : recipeExtractSchema),
   };
 }
 
@@ -400,6 +443,7 @@ Map<String, dynamic> buildRecipeNormaliseRequest({
   required String recipeName,
   int? servings,
   required String languageCode,
+  bool kitchenMeasures = false,
 }) {
   final lang = geminiLanguageName(languageCode);
   final listed = [
@@ -408,7 +452,7 @@ Map<String, dynamic> buildRecipeNormaliseRequest({
   final prompt = '''
 These are the ingredient lines of the recipe "$recipeName"${servings == null ? '' : ' ($servings servings)'}. Return one entry per line, in the same order. A heading in [brackets] is the line's group.
 
-${ingredientRules.replaceAll('{LANG}', lang)}
+${ingredientRules.replaceAll('{LANG}', lang)}${kitchenMeasures ? '\n$kitchenMeasureRules' : ''}
 
 $listed''';
   return {
@@ -419,7 +463,9 @@ $listed''';
         ]
       }
     ],
-    'generationConfig': geminiJsonConfig(recipeNormaliseSchema),
+    'generationConfig': geminiJsonConfig(kitchenMeasures
+        ? withKitchenMeasures(recipeNormaliseSchema)
+        : recipeNormaliseSchema),
   };
 }
 
@@ -475,6 +521,8 @@ List<NormalisedIngredient> parseNormalisedIngredients(Object? list) {
       carbsPer100g: _num(e['carbs_per_100g']),
       fatPer100g: _num(e['fat_per_100g']),
       optional: e['optional'] == true,
+      displayAmount: _num(e['display_amount']),
+      displayUnit: KitchenUnit.fromDb(e['display_unit']?.toString()),
     ));
   }
   return out;

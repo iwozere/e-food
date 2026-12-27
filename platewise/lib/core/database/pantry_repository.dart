@@ -34,6 +34,11 @@ class PantryRepository {
         final merged = existing.copyWith(
           quantityG: a != null && b != null ? a + b : null,
           barcode: existing.barcode ?? item.barcode,
+          // Keep the existing measure; the amount follows the merged grams.
+          displayUnit: existing.displayUnit ?? item.displayUnit,
+          gramsPerUnit: existing.displayUnit != null
+              ? existing.gramsPerUnit
+              : item.gramsPerUnit,
           kcalPer100g: existing.kcalPer100g ?? item.kcalPer100g,
           proteinPer100g: existing.proteinPer100g ?? item.proteinPer100g,
           carbsPer100g: existing.carbsPer100g ?? item.carbsPer100g,

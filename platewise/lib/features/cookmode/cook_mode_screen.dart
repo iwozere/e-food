@@ -9,6 +9,7 @@ import '../../core/services/cook_mode_platform.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/cookbook_recipe.dart';
+import '../shared/ingredient_amount.dart';
 import 'step_timer.dart';
 
 /// Wall clock for cook-mode timers; tests replace it.
@@ -451,7 +452,7 @@ class _IngredientChecklist extends StatelessWidget {
           subtitle: ing.originalText != null && ing.originalText != ing.name
               ? Text(ing.originalText!)
               : null,
-          secondary: Text(ing.grams > 0 ? l.gramsValue(ing.grams.round()) : '—',
+          secondary: IngredientAmount(ing,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
         );
       },

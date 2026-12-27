@@ -1,3 +1,5 @@
+import '../core/units/kitchen_measures.dart';
+
 /// One ingredient of a [CookbookRecipe], in grams for the recipe's servings.
 class CookbookIngredient {
   final int? id;
@@ -22,6 +24,13 @@ class CookbookIngredient {
   final String? groupName;
   final int sortOrder;
 
+  /// Kitchen measure the amount is shown in (CR-08-C): [displayAmount]
+  /// [displayUnit] of [gramsPerUnit] g each. [grams] stays the source of
+  /// truth (`grams = displayAmount × gramsPerUnit`).
+  final String? displayUnit;
+  final double? displayAmount;
+  final double? gramsPerUnit;
+
   const CookbookIngredient({
     this.id,
     this.recipeId,
@@ -37,7 +46,14 @@ class CookbookIngredient {
     this.optional = false,
     this.groupName,
     this.sortOrder = 0,
+    this.displayUnit,
+    this.displayAmount,
+    this.gramsPerUnit,
   });
+
+  /// The amount as a kitchen measure ("2 pcs"), or null to show grams.
+  KitchenMeasure? get measure =>
+      KitchenMeasure.fromStored(displayUnit, displayAmount, gramsPerUnit);
 
   double get totalKcal => grams / 100 * kcalPer100g;
   double? get totalProteinG =>
@@ -67,6 +83,9 @@ class CookbookIngredient {
     bool? optional,
     Object? groupName = _absent,
     int? sortOrder,
+    Object? displayUnit = _absent,
+    Object? displayAmount = _absent,
+    Object? gramsPerUnit = _absent,
   }) =>
       CookbookIngredient(
         id: id == _absent ? this.id : id as int?,
@@ -87,7 +106,19 @@ class CookbookIngredient {
         optional: optional ?? this.optional,
         groupName: groupName == _absent ? this.groupName : groupName as String?,
         sortOrder: sortOrder ?? this.sortOrder,
+        displayUnit:
+            displayUnit == _absent ? this.displayUnit : displayUnit as String?,
+        displayAmount: displayAmount == _absent
+            ? this.displayAmount
+            : (displayAmount as num?)?.toDouble(),
+        gramsPerUnit: gramsPerUnit == _absent
+            ? this.gramsPerUnit
+            : (gramsPerUnit as num?)?.toDouble(),
       );
+
+  /// Without a kitchen measure: amounts shown in grams again.
+  CookbookIngredient withoutMeasure() =>
+      copyWith(displayUnit: null, displayAmount: null, gramsPerUnit: null);
 
   Map<String, dynamic> toMap() => {
         if (id != null) 'id': id,
@@ -104,6 +135,9 @@ class CookbookIngredient {
         'optional': optional ? 1 : 0,
         'group_name': groupName,
         'sort_order': sortOrder,
+        'display_unit': displayUnit,
+        'display_amount': displayAmount,
+        'grams_per_unit': gramsPerUnit,
       };
 
   factory CookbookIngredient.fromMap(Map<String, dynamic> map) =>
@@ -122,5 +156,8 @@ class CookbookIngredient {
         optional: (map['optional'] as int? ?? 0) == 1,
         groupName: map['group_name'] as String?,
         sortOrder: map['sort_order'] as int? ?? 0,
+        displayUnit: map['display_unit'] as String?,
+        displayAmount: (map['display_amount'] as num?)?.toDouble(),
+        gramsPerUnit: (map['grams_per_unit'] as num?)?.toDouble(),
       );
 }

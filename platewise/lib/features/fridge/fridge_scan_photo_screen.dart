@@ -11,6 +11,8 @@ import '../../core/services/pantry_matching.dart';
 import '../../core/services/providers.dart';
 import '../../core/services/recipe_import_service.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/units/unit_scope.dart';
+import '../../core/units/units.dart';
 import '../../core/util/decimal_input_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/pantry_item.dart';
@@ -24,10 +26,14 @@ class _Row {
   PantryLocation location;
   final bool alreadyHave;
 
-  _Row(ScannedPantryItem s, {required this.alreadyHave})
+  /// The units [grams] was written in, so it is read back the same way.
+  final UnitFormatter units;
+
+  _Row(ScannedPantryItem s, {required this.alreadyHave, required this.units})
       : checked = s.isConfident && !alreadyHave,
         name = TextEditingController(text: s.name),
-        grams = TextEditingController(text: s.grams?.round().toString() ?? ''),
+        grams = TextEditingController(
+            text: s.grams == null ? '' : units.weightValue(s.grams!)),
         location = s.location;
 
   void dispose() {
@@ -91,6 +97,7 @@ class _FridgeScanPhotoScreenState extends ConsumerState<FridgeScanPhotoScreen> {
         _rows = [
           for (final s in found)
             _Row(s,
+                units: context.units,
                 alreadyHave: findPantryMatch(s.name, existing) != null ||
                     findPantryMatch(s.nameEn, existing) != null),
         ];
@@ -115,7 +122,7 @@ class _FridgeScanPhotoScreenState extends ConsumerState<FridgeScanPhotoScreen> {
     var n = 0;
     for (final r in rows) {
       final name = r.name.text.trim();
-      final g = double.tryParse(r.grams.text.trim().replaceAll(',', '.'));
+      final g = r.units.parser.weight(r.grams.text);
       await repo.addOrMerge(PantryItem(
         name: name,
         matchKey: normaliseFoodName(name),
@@ -274,8 +281,8 @@ class _FridgeScanPhotoScreenState extends ConsumerState<FridgeScanPhotoScreen> {
                             keyboardType: const TextInputType.numberWithOptions(
                                 decimal: true),
                             inputFormatters: const [DecimalInputFormatter()],
-                            decoration: const InputDecoration(
-                                isDense: true, suffixText: 'g'),
+                            decoration: InputDecoration(
+                                isDense: true, suffixText: r.units.weightUnit),
                           ),
                         ),
                         const SizedBox(width: 12),

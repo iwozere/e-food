@@ -1,3 +1,5 @@
+import '../../core/units/unit_scope.dart';
+import '../../core/units/units.dart';
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -283,7 +285,7 @@ class _MealDetail extends StatelessWidget {
                   runSpacing: 6,
                   children: [
                     _InfoChip(
-                      label: l.kcalValue(meal.totalKcal.round()),
+                      label: context.units.energy(meal.totalKcal),
                       color: AppColors.accent,
                     ),
                     if (meal.source == MealSource.barcode)
@@ -353,8 +355,7 @@ class _MealDetail extends StatelessWidget {
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l.mealDetailItemSubtitle(
-                      item.weightG.round(), item.kcalPer100g.round())),
+                  Text(l.mealDetailItemSubtitle(context.units.weight(item.weightG), context.units.energyDensity(item.kcalPer100g))),
                   if (macroLine != null)
                     Text(macroLine,
                         style: const TextStyle(
@@ -362,7 +363,7 @@ class _MealDetail extends StatelessWidget {
                 ],
               ),
               trailing: Text(
-                l.kcalValue(item.totalKcal.round()),
+                context.units.energy(item.totalKcal),
                 style: const TextStyle(
                   color: AppColors.accent,
                   fontWeight: FontWeight.bold,
@@ -448,12 +449,12 @@ class _DishPortionDetail extends ConsumerWidget {
                 const SizedBox(height: 12),
                 Wrap(spacing: 8, runSpacing: 6, children: [
                   _InfoChip(
-                    label: l.kcalValue(meal.totalKcal.round()),
+                    label: context.units.energy(meal.totalKcal),
                     color: AppColors.accent,
                   ),
                   if (meal.portionG != null)
                     _InfoChip(
-                      label: l.mealDetailPortion(meal.portionG!.round()),
+                      label: l.mealDetailPortion(context.units.weight(meal.portionG!)),
                       color: AppColors.primary,
                     ),
                   _InfoChip(label: '🍳 ${l.sourceDish}', color: AppColors.primary),
@@ -497,15 +498,14 @@ class _DishPortionDetail extends ConsumerWidget {
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l.mealDetailItemSubtitle(
-                        item.weightG.round(), item.kcalPer100g.round())),
+                    Text(l.mealDetailItemSubtitle(context.units.weight(item.weightG), context.units.energyDensity(item.kcalPer100g))),
                     if (macroLine != null)
                       Text(macroLine,
                           style: const TextStyle(
                               fontSize: 12, color: AppColors.subtle)),
                   ],
                 ),
-                trailing: Text(l.kcalValue(item.totalKcal.round()),
+                trailing: Text(context.units.energy(item.totalKcal),
                     style: const TextStyle(
                         color: AppColors.accent, fontWeight: FontWeight.bold)),
               );
@@ -713,7 +713,7 @@ class _MacroBox extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             value != null
-                ? AppLocalizations.of(context).gramsValue(value!.round())
+                ? formatMacroGrams(value!)
                 : '—',
             style: TextStyle(
                 fontSize: 20, fontWeight: FontWeight.bold, color: color),
@@ -729,13 +729,13 @@ String? _macroLine(
     AppLocalizations l, double? protein, double? carbs, double? fat) {
   final parts = <String>[];
   if (protein != null) {
-    parts.add('${l.macroAbbrevProtein} ${l.gramsValue(protein.round())}');
+    parts.add('${l.macroAbbrevProtein} ${formatMacroGrams(protein)}');
   }
   if (carbs != null) {
-    parts.add('${l.macroAbbrevCarbs} ${l.gramsValue(carbs.round())}');
+    parts.add('${l.macroAbbrevCarbs} ${formatMacroGrams(carbs)}');
   }
   if (fat != null) {
-    parts.add('${l.macroAbbrevFat} ${l.gramsValue(fat.round())}');
+    parts.add('${l.macroAbbrevFat} ${formatMacroGrams(fat)}');
   }
   return parts.isEmpty ? null : parts.join(' · ');
 }

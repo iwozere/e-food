@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/units/unit_scope.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/cookbook_recipe.dart';
 import '../../models/enums.dart';
@@ -108,7 +109,7 @@ class _LogServingSheetState extends ConsumerState<LogServingSheet> {
             Text(r.name,
                 style:
                     const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            Text(l.cookbookKcalPerServing(r.kcalPerServing.round()),
+            Text(l.cookbookKcalPerServing(context.units.energy(r.kcalPerServing)),
                 style: const TextStyle(color: AppColors.subtle)),
             const SizedBox(height: 20),
             Text(l.logServingQuestion,
@@ -144,7 +145,7 @@ class _LogServingSheetState extends ConsumerState<LogServingSheet> {
             const SizedBox(height: 8),
             Center(
               child: Text(
-                l.kcalValue(kcal.round()),
+                context.units.energy(kcal),
                 style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,

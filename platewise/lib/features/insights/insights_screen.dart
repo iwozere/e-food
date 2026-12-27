@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/units/unit_scope.dart';
+import '../../core/units/units.dart';
 import '../../l10n/app_localizations.dart';
 
 final _streakProvider = FutureProvider.autoDispose<int>(
@@ -107,14 +109,14 @@ class InsightsScreen extends ConsumerWidget {
                       Expanded(
                         child: _StatBox(
                           label: l.insightsLast7,
-                          value: avg7 != null ? l.kcalValue(avg7.round()) : '—',
+                          value: avg7 != null ? context.units.energy(avg7) : '—',
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: _StatBox(
                           label: l.insightsLast30,
-                          value: avg30 != null ? l.kcalValue(avg30.round()) : '—',
+                          value: avg30 != null ? context.units.energy(avg30) : '—',
                         ),
                       ),
                     ],
@@ -224,7 +226,7 @@ class InsightsScreen extends ConsumerWidget {
                                 ),
                                 const SizedBox(width: 12),
                                 Text(
-                                  l.insightsApproxKcal(e.value.avgKcal.round()),
+                                  l.insightsApproxKcal(context.units.energy(e.value.avgKcal)),
                                   style: const TextStyle(
                                     color: AppColors.subtle,
                                     fontSize: 12,
@@ -254,7 +256,7 @@ class _MacroRow extends StatelessWidget {
   const _MacroRow({required this.label, required this.macros});
 
   String _g(AppLocalizations l, double? v) =>
-      v != null ? l.gramsValue(v.round()) : '—';
+      v != null ? formatMacroGrams(v) : '—';
 
   @override
   Widget build(BuildContext context) {

@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/units/unit_scope.dart';
+import '../../core/units/units.dart';
+import '../../core/util/decimal_input_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/enums.dart';
 import '../../models/meal.dart';
@@ -264,7 +266,7 @@ class _BarcodeMealBuilderScreenState
                             const TextStyle(color: Colors.white70, fontSize: 12),
                       ),
                       Text(
-                        l.builderTotalKcal(_totalKcal.round()),
+                        l.builderTotalKcal(context.units.energy(_totalKcal)),
                         style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
@@ -319,15 +321,12 @@ class _ItemCard extends StatefulWidget {
   State<_ItemCard> createState() => _ItemCardState();
 }
 
-class _ItemCardState extends State<_ItemCard> {
-  late TextEditingController _ctrl;
+class _ItemCardState extends State<_ItemCard> with UnitFields {
+  final _ctrl = TextEditingController();
 
   @override
-  void initState() {
-    super.initState();
-    _ctrl = TextEditingController(
-        text: widget.item.weightG.toStringAsFixed(0));
-  }
+  void fillUnitFields(UnitFormatter units, {required bool first}) =>
+      _ctrl.text = units.weightValue(widget.item.weightG);
 
   @override
   void dispose() {
@@ -335,9 +334,12 @@ class _ItemCardState extends State<_ItemCard> {
     super.dispose();
   }
 
-  void _step(int delta) {
-    final v = (widget.item.weightG + delta).clamp(1, 9999).toDouble();
-    _ctrl.text = v.toStringAsFixed(0);
+  /// One +/- tap: 10 g, or ½ oz in imperial.
+  void _step(int direction) {
+    final step = units.weightStep(grams: 10, ounces: 0.5);
+    final v =
+        (widget.item.weightG + direction * step).clamp(1, 9999).toDouble();
+    _ctrl.text = units.weightValue(v);
     widget.onAmountChanged(v);
   }
 
@@ -362,7 +364,7 @@ class _ItemCardState extends State<_ItemCard> {
                   Row(
                     children: [
                       IconButton(
-                        onPressed: () => _step(-10),
+                        onPressed: () => _step(-1),
                         icon: const Icon(Icons.remove_circle_outline, size: 20),
                         color: AppColors.primary,
                         visualDensity: VisualDensity.compact,
@@ -375,18 +377,17 @@ class _ItemCardState extends State<_ItemCard> {
                         child: TextField(
                           controller: _ctrl,
                           textAlign: TextAlign.center,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly
-                          ],
-                          decoration: const InputDecoration(
-                            suffixText: 'g',
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
+                          inputFormatters: const [DecimalInputFormatter()],
+                          decoration: InputDecoration(
+                            suffixText: units.weightUnit,
                             isDense: true,
-                            contentPadding: EdgeInsets.symmetric(
+                            contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 6, vertical: 6),
                           ),
                           onChanged: (v) {
-                            final val = double.tryParse(v);
+                            final val = units.parser.weight(v);
                             if (val != null && val > 0) {
                               widget.onAmountChanged(val);
                             }
@@ -395,7 +396,7 @@ class _ItemCardState extends State<_ItemCard> {
                       ),
                       const SizedBox(width: 4),
                       IconButton(
-                        onPressed: () => _step(10),
+                        onPressed: () => _step(1),
                         icon: const Icon(Icons.add_circle_outline, size: 20),
                         color: AppColors.primary,
                         visualDensity: VisualDensity.compact,
@@ -404,8 +405,7 @@ class _ItemCardState extends State<_ItemCard> {
                       ),
                       const Spacer(),
                       Text(
-                        AppLocalizations.of(context)
-                            .kcalValue(widget.item.totalKcal.round()),
+                        units.energy(widget.item.totalKcal),
                         style: const TextStyle(
                           color: AppColors.accent,
                           fontWeight: FontWeight.bold,
@@ -437,11 +437,15 @@ class _ManualItemSheet extends StatefulWidget {
   State<_ManualItemSheet> createState() => _ManualItemSheetState();
 }
 
-class _ManualItemSheetState extends State<_ManualItemSheet> {
+class _ManualItemSheetState extends State<_ManualItemSheet> with UnitFields {
   final _nameCtrl = TextEditingController();
   final _kcalCtrl = TextEditingController();
-  final _amountCtrl = TextEditingController(text: '100');
+  final _amountCtrl = TextEditingController();
   double _amount = 100;
+
+  @override
+  void fillUnitFields(UnitFormatter units, {required bool first}) =>
+      _amountCtrl.text = units.weightValue(_amount);
 
   @override
   void dispose() {
@@ -451,11 +455,13 @@ class _ManualItemSheetState extends State<_ManualItemSheet> {
     super.dispose();
   }
 
-  void _step(int delta) {
-    final v = (_amount + delta).clamp(1, 9999).toDouble();
+  /// One +/- tap: 10 g, or ½ oz in imperial.
+  void _step(int direction) {
+    final step = units.weightStep(grams: 10, ounces: 0.5);
+    final v = (_amount + direction * step).clamp(1, 9999).toDouble();
     setState(() {
       _amount = v;
-      _amountCtrl.text = v.toStringAsFixed(0);
+      _amountCtrl.text = units.weightValue(v);
     });
   }
 
@@ -466,7 +472,7 @@ class _ManualItemSheetState extends State<_ManualItemSheet> {
           SnackBar(content: Text(AppLocalizations.of(context).barcodeNameRequired)));
       return;
     }
-    final kcal = double.tryParse(_kcalCtrl.text) ?? 0;
+    final kcal = units.parser.energyDensity(_kcalCtrl.text) ?? 0;
     Navigator.pop(
       context,
       _Item(name: name, weightG: _amount, kcalPer100g: kcal),
@@ -502,17 +508,17 @@ class _ManualItemSheetState extends State<_ManualItemSheet> {
               Expanded(
                 child: TextField(
                   controller: _kcalCtrl,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: const [DecimalInputFormatter()],
                   decoration: InputDecoration(
-                    labelText: l.ingredientKcalPer100g,
-                    suffixText: 'kcal',
+                    labelText: l.ingredientKcalPer100g(units.densityUnit),
                   ),
                 ),
               ),
               const SizedBox(width: 12),
               IconButton(
-                onPressed: () => _step(-10),
+                onPressed: () => _step(-1),
                 icon: const Icon(Icons.remove_circle_outline),
                 color: AppColors.primary,
               ),
@@ -521,15 +527,16 @@ class _ManualItemSheetState extends State<_ManualItemSheet> {
                 child: TextField(
                   controller: _amountCtrl,
                   textAlign: TextAlign.center,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: const InputDecoration(suffixText: 'g'),
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: const [DecimalInputFormatter()],
+                  decoration: InputDecoration(suffixText: units.weightUnit),
                   onChanged: (v) =>
-                      setState(() => _amount = double.tryParse(v) ?? _amount),
+                      setState(() => _amount = units.parser.weight(v) ?? _amount),
                 ),
               ),
               IconButton(
-                onPressed: () => _step(10),
+                onPressed: () => _step(1),
                 icon: const Icon(Icons.add_circle_outline),
                 color: AppColors.primary,
               ),

@@ -172,4 +172,27 @@ Nothing new.
 
 ## Implementation status
 
-Not started. Planned after CR-06 and CR-07.
+2026-12-27:
+
+| Part | Status |
+|---|---|
+| CR-08-A units core | **Done.** `lib/core/units/units.dart` (`UnitPrefs`, `UnitFormatter`, `UnitParser`, pure Dart), `unit_prefs_provider.dart` (read in `main` before the first frame), `unit_scope.dart` (`context.units`, and the `UnitFields` mixin that refills editor fields from canonical values when units or locale change). Settings → Units with a live preview. |
+| CR-08-B app-wide | **Done.** Unit-bearing ARB messages take preformatted `String` placeholders; pure unit messages were removed. Converted: results, history (rows, day bar, meal detail), insights, total banner, capture (utensil lengths), barcode result/manual entry/meal builder, cooked dishes (detail, editor, log portion), recipes (list, detail, editor, log serving), cook mode, fridge (list, edit sheet, photo review, What can I cook?, after-cooking sheet), settings (daily goal in kcal or kJ, utensil lengths in cm or in). |
+| CR-08-C kitchen measures | **Done.** Schema v13; `assets/data/kitchen_measures.json` + `kitchen_measures.dart` (resolver through the CR-07 synonyms, most specific key wins, no guessing); recipe editor and fridge edit sheet get an amount + unit picker with a "1 tbsp ≈ __ g" field, and unresolved measures block saving; recipe detail and cook mode show "2 pcs" with the weight below, and the servings scaler rounds measures (pieces ½, spoons and cups ¼) while grams stay exact; imports ask Gemini for `display_amount` / `display_unit` when the setting is on. |
+
+Deviations and decisions:
+
+- Metric weights from 1000 g show as kg ("1.2 kg") in lists; editors always use g (or oz).
+- Energy densities follow both settings: kcal/100 g, kJ/100 g, kcal/oz or kJ/oz. The barcode nutrition table and the product's energy field stay **per 100 g** in every system (that is how labels print it); only the energy unit changes there.
+- There is no portion slider; the +/− steps are 25 g ↔ 1 oz (log portion) and 10 g ↔ ½ oz (ingredients, barcode amounts).
+- `DecimalInputFormatter` now accepts "," as well as "."; all fields are read with `UnitParser`, so "12,5" works in every locale.
+- The fridge quick list also understands oz and lb.
+- Fridge items store `display_unit` and `grams_per_unit`; `display_amount` is always written as `quantity_g / grams_per_unit`, so merges and the after-cooking update keep it right. Measures are set in the edit sheet; quick list, photo scan and barcodes add grams.
+- Choosing a unit keeps the weight: 120 g of eggs becomes 2.4 pcs, not a rounded 2.5 (which would change the calories).
+- With the setting off, stored measures are kept but hidden; typing a weight then clears the row's measure (C.1).
+- Cups: 240 ml for the United States and plain English, the 250 ml metric cup for other locales.
+- The History weekly chart has no numeric axis, so nothing there needed converting. The CSV export stays in grams and kcal.
+
+Tests: `units_test.dart` (formatting, parsing, round-trip property tests over 500 random values per setting and locale, no drift on re-save, Settings › Units), `units_screens_test.dart` (dish detail/editor in oz and kJ, unedited save keeps grams, typing oz, switching units with an editor open, History and daily goal in kJ, German decimal commas), `kitchen_measures_test.dart` (resolver, scaling), `kitchen_measures_screens_test.dart` (scaling and storage, import request and parsing, recipe detail, recipe editor incl. blocked save, fridge sheet), `pantry_repository_test.dart` (v12 → v13 upgrade, measure through merges and usage).
+
+Still to check by hand on a device: imperial and kJ across the app, German number entry, kitchen measures in the recipe editor and fridge sheet, and an import with kitchen measures on.

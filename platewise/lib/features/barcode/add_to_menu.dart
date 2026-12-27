@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/units/unit_scope.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/cookbook_ingredient.dart';
 import '../../models/cookbook_recipe.dart';
@@ -67,7 +68,7 @@ Future<void> showAddToMenu(
                 ListTile(
                   title: Text(r.name),
                   subtitle: Text(
-                      l.cookbookKcalPerServing(r.kcalPerServing.round()),
+                      l.cookbookKcalPerServing(context.units.energy(r.kcalPerServing)),
                       style: const TextStyle(color: AppColors.subtle)),
                   onTap: () => Navigator.pop(sheetContext, r),
                 ),

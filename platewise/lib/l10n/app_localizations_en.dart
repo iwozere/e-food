@@ -45,14 +45,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionView => 'View';
 
   @override
-  String get unitKcal => 'kcal';
-
-  @override
-  String kcalValue(int kcal) {
-    return '$kcal kcal';
-  }
-
-  @override
   String commonError(String error) {
     return 'Error: $error';
   }
@@ -145,10 +137,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ingredientRemove => 'Remove item';
 
   @override
-  String get ingredientWeight => 'Weight (g)';
+  String ingredientWeight(String unit) {
+    return 'Weight ($unit)';
+  }
 
   @override
-  String get ingredientKcalPer100g => 'kcal / 100g';
+  String ingredientKcalPer100g(String unit) {
+    return 'Energy ($unit)';
+  }
 
   @override
   String get ingredientMacros => 'Macros (per 100g)';
@@ -161,11 +157,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ingredientFat => 'Fat (g)';
-
-  @override
-  String ingredientKcalTotal(int kcal) {
-    return '$kcal kcal';
-  }
 
   @override
   String get ingredientIncrease => 'Increase weight by 10g';
@@ -196,11 +187,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get captureLoggedToday => 'Logged today';
-
-  @override
-  String captureKcal(int kcal) {
-    return '$kcal kcal';
-  }
 
   @override
   String captureMealLogged(String name) {
@@ -283,7 +269,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDailyGoal => 'Daily calorie goal';
 
   @override
-  String get settingsGoalKcal => 'Goal (kcal)';
+  String settingsGoalKcal(String unit) {
+    return 'Goal ($unit)';
+  }
 
   @override
   String get settingsAiModel => 'AI Model';
@@ -399,8 +387,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyToday => 'Today';
 
   @override
-  String historyDayTotal(int total, int goal) {
-    return '$total / $goal kcal';
+  String historyDayTotal(String total, String goal) {
+    return '$total / $goal';
   }
 
   @override
@@ -470,11 +458,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get macroAbbrevFat => 'F';
 
   @override
-  String gramsValue(int g) {
-    return '$g g';
-  }
-
-  @override
   String get mealDetailTitle => 'Meal Detail';
 
   @override
@@ -527,16 +510,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mealDetailIngredientsFromDish => 'Ingredients (from cooked dish)';
 
   @override
-  String mealDetailItemSubtitle(int weight, int kcal) {
-    return '$weight g · $kcal kcal/100g';
+  String mealDetailItemSubtitle(String weight, String density) {
+    return '$weight · $density';
   }
 
   @override
   String get mealDetailDishMeal => 'Cooked dish portion';
 
   @override
-  String mealDetailPortion(int g) {
-    return '$g g portion';
+  String mealDetailPortion(String weight) {
+    return '$weight portion';
   }
 
   @override
@@ -609,16 +592,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String insightsApproxKcal(int kcal) {
-    return '~$kcal kcal';
+  String insightsApproxKcal(String energy) {
+    return '~$energy';
   }
 
   @override
   String get dishesTitle => 'Cooked dishes';
 
   @override
-  String dishesCardSubtitle(int kcal, int g) {
-    return '$kcal kcal/100g · $g g';
+  String dishesCardSubtitle(String density, String weight) {
+    return '$density · $weight';
   }
 
   @override
@@ -647,19 +630,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dishesNew => 'New cooked dish';
 
   @override
-  String dishKcalPer100g(int kcal) {
-    return '$kcal kcal/100g';
-  }
-
-  @override
   String get dishDetailFallbackTitle => 'Cooked dish';
 
   @override
   String get dishDetailNotFound => 'Cooked dish not found';
 
   @override
-  String dishYield(int g) {
-    return 'Yield: $g g';
+  String dishYield(String weight) {
+    return 'Yield: $weight';
   }
 
   @override
@@ -697,8 +675,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get barcodeHowMuch => 'How much did you have?';
 
   @override
-  String barcodeTotal(int kcal) {
-    return 'Total: $kcal kcal';
+  String barcodeTotal(String energy) {
+    return 'Total: $energy';
   }
 
   @override
@@ -711,15 +689,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get barcodeAddMoreItems => 'Add more items';
 
   @override
-  String barcodeLoggedSnack(String name, int kcal) {
-    return '$name logged ($kcal kcal)';
+  String barcodeLoggedSnack(String name, String energy) {
+    return '$name logged ($energy)';
   }
 
   @override
   String get barcodeNutritionHeader => 'Nutrition per 100 g / 100 ml';
 
   @override
-  String get barcodeEnergy => 'Energy (kcal)';
+  String barcodeEnergy(String unit) {
+    return 'Energy ($unit)';
+  }
 
   @override
   String get barcodeEnterManually => 'Enter manually';
@@ -745,11 +725,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get barcodeProductNameStar => 'Product name *';
 
   @override
-  String get barcodeKcalPer100 => 'kcal per 100 g';
+  String barcodeKcalPer100(String unit) {
+    return '$unit per 100 g';
+  }
 
   @override
-  String get barcodeZeroKcalWarning =>
-      'Logged with 0 kcal — you can edit it later.';
+  String barcodeZeroKcalWarning(String unit) {
+    return 'Logged with 0 $unit — you can edit it later.';
+  }
 
   @override
   String get builderTitle => 'Build meal';
@@ -775,8 +758,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String builderTotalKcal(int kcal) {
-    return '$kcal kcal total';
+  String builderTotalKcal(String energy) {
+    return '$energy total';
   }
 
   @override
@@ -789,7 +772,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editorDishName => 'Dish name *';
 
   @override
-  String get editorYieldLabel => 'Yield (g) *';
+  String editorYieldLabel(String unit) {
+    return 'Yield ($unit) *';
+  }
 
   @override
   String get editorYieldHint => 'Weigh the finished dish';
@@ -810,17 +795,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editorAddPhoto => 'Add photo (optional)';
 
   @override
-  String editorTotalKcal(int kcal) {
-    return 'Total: $kcal kcal';
+  String editorTotalKcal(String energy) {
+    return 'Total: $energy';
   }
 
   @override
-  String editorPer100(int kcal) {
-    return 'Per 100g: $kcal kcal';
+  String editorPer100(String basis, String energy) {
+    return 'Per $basis: $energy';
   }
 
   @override
-  String get editorPer100Unknown => 'Per 100g: — kcal';
+  String editorPer100Unknown(String basis, String unit) {
+    return 'Per $basis: — $unit';
+  }
 
   @override
   String get editorSearchHint => 'Search food database…';
@@ -867,8 +854,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Adjust the amounts to what you actually used, then weigh the finished dish.';
 
   @override
-  String cookThisExpectedYield(int g) {
-    return 'Last time ≈ $g g. Please weigh it.';
+  String cookThisExpectedYield(String weight) {
+    return 'Last time ≈ $weight. Please weigh it.';
   }
 
   @override
@@ -916,8 +903,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cookbookSortKcal => 'Calories per serving';
 
   @override
-  String cookbookKcalPerServing(int kcal) {
-    return '$kcal kcal / serving';
+  String cookbookKcalPerServing(String energy) {
+    return '$energy / serving';
   }
 
   @override
@@ -995,8 +982,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String cookbookTotal(int kcal, int g) {
-    return 'Whole recipe: $kcal kcal · $g g raw';
+  String cookbookTotal(String energy, String weight) {
+    return 'Whole recipe: $energy · $weight raw';
   }
 
   @override
@@ -1275,7 +1262,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fridgeItemName => 'Product';
 
   @override
-  String get fridgeItemGrams => 'Amount in g (optional)';
+  String fridgeItemGrams(String unit) {
+    return 'Amount in $unit (optional)';
+  }
 
   @override
   String get fridgeItemExpires => 'Best before';
@@ -1297,7 +1286,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fridgeQuickListHelp =>
-      'Separate products with commas or new lines. Amounts in g, kg or ml are kept.';
+      'Separate products with commas or new lines. Amounts in g, kg, ml, oz or lb are kept.';
 
   @override
   String fridgeAddCount(int n) {
@@ -1392,11 +1381,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cookFindFilters => 'Filters';
 
   @override
-  String get cookFindMaxKcal => 'Max. kcal per serving';
+  String cookFindMaxKcal(String unit) {
+    return 'Max. $unit per serving';
+  }
 
   @override
-  String cookFindFitsToday(int kcal) {
-    return 'Fits today (≤ $kcal)';
+  String cookFindFitsToday(String energy) {
+    return 'Fits today (≤ $energy)';
   }
 
   @override
@@ -1508,4 +1499,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deductUpdate => 'Update';
+
+  @override
+  String get settingsSectionUnits => 'Units';
+
+  @override
+  String get settingsUnitWeight => 'Weight';
+
+  @override
+  String get settingsUnitEnergy => 'Energy';
+
+  @override
+  String get settingsUnitLength => 'Utensil length';
+
+  @override
+  String settingsUnitPreview(String example) {
+    return 'Example: $example';
+  }
+
+  @override
+  String get settingsKitchenMeasures => 'Kitchen measures';
+
+  @override
+  String get settingsKitchenMeasuresHint =>
+      'Pieces, spoons and cups for recipes and the fridge';
+
+  @override
+  String get measurePcs => 'pcs';
+
+  @override
+  String get measureTsp => 'tsp';
+
+  @override
+  String get measureTbsp => 'tbsp';
+
+  @override
+  String get measureCup => 'cup';
+
+  @override
+  String get measureMl => 'ml';
+
+  @override
+  String get measurePinch => 'pinch';
+
+  @override
+  String get measureAmount => 'Amount';
+
+  @override
+  String get measureUnit => 'Unit';
+
+  @override
+  String measureOneUnit(String unit) {
+    return '1 $unit ≈';
+  }
+
+  @override
+  String measureTotal(String weight) {
+    return '≈ $weight';
+  }
+
+  @override
+  String measureNeedsWeight(String unit) {
+    return 'How much does 1 $unit weigh?';
+  }
+
+  @override
+  String measureMissingOnSave(String names) {
+    return 'Enter how much one measure weighs for: $names';
+  }
 }

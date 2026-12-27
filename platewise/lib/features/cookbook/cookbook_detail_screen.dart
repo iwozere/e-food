@@ -5,9 +5,12 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/units/unit_scope.dart';
+import '../../core/units/units.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/cookbook_ingredient.dart';
 import '../../models/cookbook_recipe.dart';
+import '../shared/ingredient_amount.dart';
 import 'cookbook_view.dart';
 import 'log_serving_sheet.dart';
 
@@ -272,7 +275,7 @@ class _Summary extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     String? macro(String abbrev, double? g) =>
-        g == null ? null : '$abbrev ${l.gramsValue(g.round())}';
+        g == null ? null : '$abbrev ${formatMacroGrams(g)}';
     final macros = [
       macro(l.macroAbbrevProtein, recipe.proteinPerServingG),
       macro(l.macroAbbrevCarbs, recipe.carbsPerServingG),
@@ -286,7 +289,7 @@ class _Summary extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(l.cookbookKcalPerServing(recipe.kcalPerServing.round()),
+        Text(l.cookbookKcalPerServing(context.units.energy(recipe.kcalPerServing)),
             style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -294,7 +297,7 @@ class _Summary extends StatelessWidget {
         if (macros.isNotEmpty)
           Text(l.cookbookPerServing(macros),
               style: const TextStyle(color: AppColors.subtle)),
-        Text(l.cookbookTotal(recipe.totalKcal.round(), recipe.totalGrams.round()),
+        Text(l.cookbookTotal(context.units.energy(recipe.totalKcal), context.units.weight(recipe.totalGrams)),
             style: const TextStyle(fontSize: 12, color: AppColors.subtle)),
       ]),
     );
@@ -327,15 +330,10 @@ class _IngredientTile extends StatelessWidget {
           ? Text(i.originalText!,
               style: const TextStyle(fontStyle: FontStyle.italic))
           : null,
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(i.grams > 0 ? l.gramsValue(i.grams.round()) : '—',
-              style: const TextStyle(fontWeight: FontWeight.w600)),
-          Text(l.kcalValue(i.totalKcal.round()),
-              style: const TextStyle(fontSize: 12, color: AppColors.subtle)),
-        ],
+      trailing: IngredientAmount(
+        i,
+        style: const TextStyle(fontWeight: FontWeight.w600),
+        extra: context.units.energy(i.totalKcal),
       ),
     );
   }

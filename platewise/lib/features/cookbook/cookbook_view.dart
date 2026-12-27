@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/units/unit_scope.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/cookbook_recipe.dart';
 import 'recipe_import_screen.dart';
@@ -227,7 +228,7 @@ class _RecipeCard extends ConsumerWidget {
                       style: const TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
                   Text(
-                    l.cookbookKcalPerServing(recipe.kcalPerServing.round()),
+                    l.cookbookKcalPerServing(context.units.energy(recipe.kcalPerServing)),
                     style: const TextStyle(
                         fontSize: 12,
                         color: AppColors.accent,

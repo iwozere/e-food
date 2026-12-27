@@ -167,18 +167,6 @@ abstract class AppLocalizations {
   /// **'View'**
   String get actionView;
 
-  /// No description provided for @unitKcal.
-  ///
-  /// In en, this message translates to:
-  /// **'kcal'**
-  String get unitKcal;
-
-  /// No description provided for @kcalValue.
-  ///
-  /// In en, this message translates to:
-  /// **'{kcal} kcal'**
-  String kcalValue(int kcal);
-
   /// No description provided for @commonError.
   ///
   /// In en, this message translates to:
@@ -350,14 +338,14 @@ abstract class AppLocalizations {
   /// No description provided for @ingredientWeight.
   ///
   /// In en, this message translates to:
-  /// **'Weight (g)'**
-  String get ingredientWeight;
+  /// **'Weight ({unit})'**
+  String ingredientWeight(String unit);
 
   /// No description provided for @ingredientKcalPer100g.
   ///
   /// In en, this message translates to:
-  /// **'kcal / 100g'**
-  String get ingredientKcalPer100g;
+  /// **'Energy ({unit})'**
+  String ingredientKcalPer100g(String unit);
 
   /// No description provided for @ingredientMacros.
   ///
@@ -382,12 +370,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fat (g)'**
   String get ingredientFat;
-
-  /// No description provided for @ingredientKcalTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'{kcal} kcal'**
-  String ingredientKcalTotal(int kcal);
 
   /// No description provided for @ingredientIncrease.
   ///
@@ -448,12 +430,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Logged today'**
   String get captureLoggedToday;
-
-  /// No description provided for @captureKcal.
-  ///
-  /// In en, this message translates to:
-  /// **'{kcal} kcal'**
-  String captureKcal(int kcal);
 
   /// No description provided for @captureMealLogged.
   ///
@@ -596,8 +572,8 @@ abstract class AppLocalizations {
   /// No description provided for @settingsGoalKcal.
   ///
   /// In en, this message translates to:
-  /// **'Goal (kcal)'**
-  String get settingsGoalKcal;
+  /// **'Goal ({unit})'**
+  String settingsGoalKcal(String unit);
 
   /// No description provided for @settingsAiModel.
   ///
@@ -800,8 +776,8 @@ abstract class AppLocalizations {
   /// No description provided for @historyDayTotal.
   ///
   /// In en, this message translates to:
-  /// **'{total} / {goal} kcal'**
-  String historyDayTotal(int total, int goal);
+  /// **'{total} / {goal}'**
+  String historyDayTotal(String total, String goal);
 
   /// No description provided for @historyDeleteTitle.
   ///
@@ -929,12 +905,6 @@ abstract class AppLocalizations {
   /// **'F'**
   String get macroAbbrevFat;
 
-  /// No description provided for @gramsValue.
-  ///
-  /// In en, this message translates to:
-  /// **'{g} g'**
-  String gramsValue(int g);
-
   /// No description provided for @mealDetailTitle.
   ///
   /// In en, this message translates to:
@@ -1028,8 +998,8 @@ abstract class AppLocalizations {
   /// No description provided for @mealDetailItemSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'{weight} g · {kcal} kcal/100g'**
-  String mealDetailItemSubtitle(int weight, int kcal);
+  /// **'{weight} · {density}'**
+  String mealDetailItemSubtitle(String weight, String density);
 
   /// No description provided for @mealDetailDishMeal.
   ///
@@ -1040,8 +1010,8 @@ abstract class AppLocalizations {
   /// No description provided for @mealDetailPortion.
   ///
   /// In en, this message translates to:
-  /// **'{g} g portion'**
-  String mealDetailPortion(int g);
+  /// **'{weight} portion'**
+  String mealDetailPortion(String weight);
 
   /// No description provided for @mealDetailGoToDish.
   ///
@@ -1160,8 +1130,8 @@ abstract class AppLocalizations {
   /// No description provided for @insightsApproxKcal.
   ///
   /// In en, this message translates to:
-  /// **'~{kcal} kcal'**
-  String insightsApproxKcal(int kcal);
+  /// **'~{energy}'**
+  String insightsApproxKcal(String energy);
 
   /// No description provided for @dishesTitle.
   ///
@@ -1172,8 +1142,8 @@ abstract class AppLocalizations {
   /// No description provided for @dishesCardSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'{kcal} kcal/100g · {g} g'**
-  String dishesCardSubtitle(int kcal, int g);
+  /// **'{density} · {weight}'**
+  String dishesCardSubtitle(String density, String weight);
 
   /// No description provided for @dishesDuplicate.
   ///
@@ -1217,12 +1187,6 @@ abstract class AppLocalizations {
   /// **'New cooked dish'**
   String get dishesNew;
 
-  /// No description provided for @dishKcalPer100g.
-  ///
-  /// In en, this message translates to:
-  /// **'{kcal} kcal/100g'**
-  String dishKcalPer100g(int kcal);
-
   /// No description provided for @dishDetailFallbackTitle.
   ///
   /// In en, this message translates to:
@@ -1238,8 +1202,8 @@ abstract class AppLocalizations {
   /// No description provided for @dishYield.
   ///
   /// In en, this message translates to:
-  /// **'Yield: {g} g'**
-  String dishYield(int g);
+  /// **'Yield: {weight}'**
+  String dishYield(String weight);
 
   /// No description provided for @dishLogPortion.
   ///
@@ -1304,8 +1268,8 @@ abstract class AppLocalizations {
   /// No description provided for @barcodeTotal.
   ///
   /// In en, this message translates to:
-  /// **'Total: {kcal} kcal'**
-  String barcodeTotal(int kcal);
+  /// **'Total: {energy}'**
+  String barcodeTotal(String energy);
 
   /// No description provided for @barcodeLogMeal.
   ///
@@ -1328,8 +1292,8 @@ abstract class AppLocalizations {
   /// No description provided for @barcodeLoggedSnack.
   ///
   /// In en, this message translates to:
-  /// **'{name} logged ({kcal} kcal)'**
-  String barcodeLoggedSnack(String name, int kcal);
+  /// **'{name} logged ({energy})'**
+  String barcodeLoggedSnack(String name, String energy);
 
   /// No description provided for @barcodeNutritionHeader.
   ///
@@ -1340,8 +1304,8 @@ abstract class AppLocalizations {
   /// No description provided for @barcodeEnergy.
   ///
   /// In en, this message translates to:
-  /// **'Energy (kcal)'**
-  String get barcodeEnergy;
+  /// **'Energy ({unit})'**
+  String barcodeEnergy(String unit);
 
   /// No description provided for @barcodeEnterManually.
   ///
@@ -1388,14 +1352,14 @@ abstract class AppLocalizations {
   /// No description provided for @barcodeKcalPer100.
   ///
   /// In en, this message translates to:
-  /// **'kcal per 100 g'**
-  String get barcodeKcalPer100;
+  /// **'{unit} per 100 g'**
+  String barcodeKcalPer100(String unit);
 
   /// No description provided for @barcodeZeroKcalWarning.
   ///
   /// In en, this message translates to:
-  /// **'Logged with 0 kcal — you can edit it later.'**
-  String get barcodeZeroKcalWarning;
+  /// **'Logged with 0 {unit} — you can edit it later.'**
+  String barcodeZeroKcalWarning(String unit);
 
   /// No description provided for @builderTitle.
   ///
@@ -1430,8 +1394,8 @@ abstract class AppLocalizations {
   /// No description provided for @builderTotalKcal.
   ///
   /// In en, this message translates to:
-  /// **'{kcal} kcal total'**
-  String builderTotalKcal(int kcal);
+  /// **'{energy} total'**
+  String builderTotalKcal(String energy);
 
   /// No description provided for @editorNameRequired.
   ///
@@ -1454,8 +1418,8 @@ abstract class AppLocalizations {
   /// No description provided for @editorYieldLabel.
   ///
   /// In en, this message translates to:
-  /// **'Yield (g) *'**
-  String get editorYieldLabel;
+  /// **'Yield ({unit}) *'**
+  String editorYieldLabel(String unit);
 
   /// No description provided for @editorYieldHint.
   ///
@@ -1496,20 +1460,20 @@ abstract class AppLocalizations {
   /// No description provided for @editorTotalKcal.
   ///
   /// In en, this message translates to:
-  /// **'Total: {kcal} kcal'**
-  String editorTotalKcal(int kcal);
+  /// **'Total: {energy}'**
+  String editorTotalKcal(String energy);
 
   /// No description provided for @editorPer100.
   ///
   /// In en, this message translates to:
-  /// **'Per 100g: {kcal} kcal'**
-  String editorPer100(int kcal);
+  /// **'Per {basis}: {energy}'**
+  String editorPer100(String basis, String energy);
 
   /// No description provided for @editorPer100Unknown.
   ///
   /// In en, this message translates to:
-  /// **'Per 100g: — kcal'**
-  String get editorPer100Unknown;
+  /// **'Per {basis}: — {unit}'**
+  String editorPer100Unknown(String basis, String unit);
 
   /// No description provided for @editorSearchHint.
   ///
@@ -1598,8 +1562,8 @@ abstract class AppLocalizations {
   /// No description provided for @cookThisExpectedYield.
   ///
   /// In en, this message translates to:
-  /// **'Last time ≈ {g} g. Please weigh it.'**
-  String cookThisExpectedYield(int g);
+  /// **'Last time ≈ {weight}. Please weigh it.'**
+  String cookThisExpectedYield(String weight);
 
   /// No description provided for @dishCookedFromRecipe.
   ///
@@ -1688,8 +1652,8 @@ abstract class AppLocalizations {
   /// No description provided for @cookbookKcalPerServing.
   ///
   /// In en, this message translates to:
-  /// **'{kcal} kcal / serving'**
-  String cookbookKcalPerServing(int kcal);
+  /// **'{energy} / serving'**
+  String cookbookKcalPerServing(String energy);
 
   /// No description provided for @cookbookServings.
   ///
@@ -1778,8 +1742,8 @@ abstract class AppLocalizations {
   /// No description provided for @cookbookTotal.
   ///
   /// In en, this message translates to:
-  /// **'Whole recipe: {kcal} kcal · {g} g raw'**
-  String cookbookTotal(int kcal, int g);
+  /// **'Whole recipe: {energy} · {weight} raw'**
+  String cookbookTotal(String energy, String weight);
 
   /// No description provided for @cookbookOptional.
   ///
@@ -2240,8 +2204,8 @@ abstract class AppLocalizations {
   /// No description provided for @fridgeItemGrams.
   ///
   /// In en, this message translates to:
-  /// **'Amount in g (optional)'**
-  String get fridgeItemGrams;
+  /// **'Amount in {unit} (optional)'**
+  String fridgeItemGrams(String unit);
 
   /// No description provided for @fridgeItemExpires.
   ///
@@ -2282,7 +2246,7 @@ abstract class AppLocalizations {
   /// No description provided for @fridgeQuickListHelp.
   ///
   /// In en, this message translates to:
-  /// **'Separate products with commas or new lines. Amounts in g, kg or ml are kept.'**
+  /// **'Separate products with commas or new lines. Amounts in g, kg, ml, oz or lb are kept.'**
   String get fridgeQuickListHelp;
 
   /// No description provided for @fridgeAddCount.
@@ -2402,14 +2366,14 @@ abstract class AppLocalizations {
   /// No description provided for @cookFindMaxKcal.
   ///
   /// In en, this message translates to:
-  /// **'Max. kcal per serving'**
-  String get cookFindMaxKcal;
+  /// **'Max. {unit} per serving'**
+  String cookFindMaxKcal(String unit);
 
   /// No description provided for @cookFindFitsToday.
   ///
   /// In en, this message translates to:
-  /// **'Fits today (≤ {kcal})'**
-  String cookFindFitsToday(int kcal);
+  /// **'Fits today (≤ {energy})'**
+  String cookFindFitsToday(String energy);
 
   /// No description provided for @cookFindAny.
   ///
@@ -2614,6 +2578,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update'**
   String get deductUpdate;
+
+  /// No description provided for @settingsSectionUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Units'**
+  String get settingsSectionUnits;
+
+  /// No description provided for @settingsUnitWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get settingsUnitWeight;
+
+  /// No description provided for @settingsUnitEnergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy'**
+  String get settingsUnitEnergy;
+
+  /// No description provided for @settingsUnitLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Utensil length'**
+  String get settingsUnitLength;
+
+  /// No description provided for @settingsUnitPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: {example}'**
+  String settingsUnitPreview(String example);
+
+  /// No description provided for @settingsKitchenMeasures.
+  ///
+  /// In en, this message translates to:
+  /// **'Kitchen measures'**
+  String get settingsKitchenMeasures;
+
+  /// No description provided for @settingsKitchenMeasuresHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces, spoons and cups for recipes and the fridge'**
+  String get settingsKitchenMeasuresHint;
+
+  /// No description provided for @measurePcs.
+  ///
+  /// In en, this message translates to:
+  /// **'pcs'**
+  String get measurePcs;
+
+  /// No description provided for @measureTsp.
+  ///
+  /// In en, this message translates to:
+  /// **'tsp'**
+  String get measureTsp;
+
+  /// No description provided for @measureTbsp.
+  ///
+  /// In en, this message translates to:
+  /// **'tbsp'**
+  String get measureTbsp;
+
+  /// No description provided for @measureCup.
+  ///
+  /// In en, this message translates to:
+  /// **'cup'**
+  String get measureCup;
+
+  /// No description provided for @measureMl.
+  ///
+  /// In en, this message translates to:
+  /// **'ml'**
+  String get measureMl;
+
+  /// No description provided for @measurePinch.
+  ///
+  /// In en, this message translates to:
+  /// **'pinch'**
+  String get measurePinch;
+
+  /// No description provided for @measureAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get measureAmount;
+
+  /// No description provided for @measureUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get measureUnit;
+
+  /// No description provided for @measureOneUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'1 {unit} ≈'**
+  String measureOneUnit(String unit);
+
+  /// No description provided for @measureTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {weight}'**
+  String measureTotal(String weight);
+
+  /// No description provided for @measureNeedsWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'How much does 1 {unit} weigh?'**
+  String measureNeedsWeight(String unit);
+
+  /// No description provided for @measureMissingOnSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter how much one measure weighs for: {names}'**
+  String measureMissingOnSave(String names);
 }
 
 class _AppLocalizationsDelegate

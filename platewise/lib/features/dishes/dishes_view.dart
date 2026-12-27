@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/units/unit_scope.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/cooked_dish.dart';
 
@@ -84,8 +85,7 @@ class _DishCard extends ConsumerWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    l.dishesCardSubtitle(
-                        dish.kcalPer100g.round(), dish.yieldG.round()),
+                    l.dishesCardSubtitle(context.units.energyDensity(dish.kcalPer100g), context.units.weight(dish.yieldG)),
                     style: const TextStyle(fontSize: 11, color: AppColors.subtle),
                   ),
                 ],

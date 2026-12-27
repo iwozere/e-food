@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/services/food_synonyms.dart';
 import '../../core/services/pantry_matching.dart';
 import '../../core/services/providers.dart';
+import '../../core/units/unit_scope.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/pantry_item.dart';
 import '../shared/ingredient_picker_sheet.dart';
@@ -142,7 +143,7 @@ class _FridgeAddScreenState extends ConsumerState<FridgeAddScreen> {
                 Chip(
                   label: Text(e.grams == null
                       ? e.name
-                      : '${e.name} · ${l.gramsValue(e.grams!.round())}'),
+                      : '${e.name} · ${context.units.weight(e.grams!)}'),
                   visualDensity: VisualDensity.compact,
                 ),
             ]),

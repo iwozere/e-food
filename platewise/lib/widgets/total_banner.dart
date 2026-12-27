@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_theme.dart';
-import '../l10n/app_localizations.dart';
+import '../core/units/unit_scope.dart';
 
-/// The big primary-coloured "NNNN kcal" banner shown at the top of the results
+/// The big primary-coloured "NNNN kcal" (or kJ) banner shown at the top of the results
 /// and meal-edit screens. Shared so the two stay visually identical.
 class TotalBanner extends StatelessWidget {
   final double totalKcal;
@@ -11,6 +11,7 @@ class TotalBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final units = context.units;
     return Container(
       width: double.infinity,
       color: AppColors.primary,
@@ -18,7 +19,7 @@ class TotalBanner extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            '${totalKcal.round()}',
+            units.energyValue(totalKcal),
             style: const TextStyle(
               color: AppColors.accent,
               fontSize: 56,
@@ -26,7 +27,7 @@ class TotalBanner extends StatelessWidget {
             ),
           ),
           Text(
-            AppLocalizations.of(context).unitKcal,
+            units.energyUnit,
             style: const TextStyle(color: Colors.white70, fontSize: 18),
           ),
         ],

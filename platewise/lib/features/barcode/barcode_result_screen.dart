@@ -8,6 +8,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/services/open_food_facts_service.dart';
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/units/unit_scope.dart';
+import '../../core/units/units.dart';
+import '../../core/util/decimal_input_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/cached_product.dart';
 import '../../models/enums.dart';
@@ -26,7 +29,8 @@ class BarcodeResultScreen extends ConsumerStatefulWidget {
       _BarcodeResultScreenState();
 }
 
-class _BarcodeResultScreenState extends ConsumerState<BarcodeResultScreen> {
+class _BarcodeResultScreenState extends ConsumerState<BarcodeResultScreen>
+    with UnitFields {
   CachedProduct? _product;
   bool _loading = true;
   String? _errorMsg;
@@ -43,7 +47,7 @@ class _BarcodeResultScreenState extends ConsumerState<BarcodeResultScreen> {
     super.initState();
     _nameCtrl = TextEditingController();
     _kcalCtrl = TextEditingController();
-    _amountCtrl = TextEditingController(text: '100');
+    _amountCtrl = TextEditingController();
     _mealType = Meal.detectTypeFromTime();
     _lookup();
   }
@@ -86,28 +90,40 @@ class _BarcodeResultScreenState extends ConsumerState<BarcodeResultScreen> {
       _loading = false;
       _amount = defaultAmount;
       _nameCtrl.text = product!.name;
-      _kcalCtrl.text = product.kcalPer100g.toStringAsFixed(0);
-      _amountCtrl.text = defaultAmount.toStringAsFixed(0);
+      _kcalPer100 = product.kcalPer100g;
+      fillUnitFields(units, first: false);
     });
   }
 
+  /// kcal per 100 g as typed (the label basis in every unit system); null
+  /// while the field doesn't hold a number.
+  double? _kcalPer100;
+
+  @override
+  void fillUnitFields(UnitFormatter units, {required bool first}) {
+    _kcalCtrl.text = _kcalPer100 == null ? '' : units.energyValue(_kcalPer100!);
+    _amountCtrl.text = units.weightValue(_amount);
+  }
+
   double get _totalKcal {
-    final kcal = double.tryParse(_kcalCtrl.text) ?? (_product?.kcalPer100g ?? 0);
+    final kcal = _kcalPer100 ?? (_product?.kcalPer100g ?? 0);
     return _amount / 100 * kcal;
   }
 
-  void _stepAmount(int delta) {
-    final newVal = (_amount + delta).clamp(0, 9999).toDouble();
+  /// One +/- tap: 10 g, or ½ oz in imperial.
+  void _stepAmount(int direction) {
+    final step = units.weightStep(grams: 10, ounces: 0.5);
+    final newVal = (_amount + direction * step).clamp(0, 9999).toDouble();
     setState(() {
       _amount = newVal;
-      _amountCtrl.text = newVal.toStringAsFixed(0);
+      _amountCtrl.text = units.weightValue(newVal);
     });
   }
 
   Future<void> _logMeal() async {
     final p = _product;
     if (p == null) return;
-    final kcalPer100 = double.tryParse(_kcalCtrl.text) ?? p.kcalPer100g;
+    final kcalPer100 = _kcalPer100 ?? p.kcalPer100g;
     final total = _amount / 100 * kcalPer100;
 
     String photoPath = '';
@@ -145,7 +161,7 @@ class _BarcodeResultScreenState extends ConsumerState<BarcodeResultScreen> {
     final l = AppLocalizations.of(context);
     context.go('/history');
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l.barcodeLoggedSnack(_nameCtrl.text, total.round()))),
+      SnackBar(content: Text(l.barcodeLoggedSnack(_nameCtrl.text, context.units.energy(total)))),
     );
   }
 
@@ -205,7 +221,11 @@ class _BarcodeResultScreenState extends ConsumerState<BarcodeResultScreen> {
           ]),
           const SizedBox(height: 16),
           // Nutrition table
-          _NutritionCard(product: p, kcalCtrl: _kcalCtrl, onKcalChanged: () => setState(() {})),
+          _NutritionCard(
+              product: p,
+              kcalCtrl: _kcalCtrl,
+              onKcalChanged: (v) =>
+                  setState(() => _kcalPer100 = units.parser.energy(v))),
           const SizedBox(height: 16),
           // Amount stepper
           Card(
@@ -221,7 +241,7 @@ class _BarcodeResultScreenState extends ConsumerState<BarcodeResultScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       IconButton(
-                        onPressed: () => _stepAmount(-10),
+                        onPressed: () => _stepAmount(-1),
                         icon: const Icon(Icons.remove_circle_outline),
                         color: AppColors.primary,
                       ),
@@ -230,18 +250,21 @@ class _BarcodeResultScreenState extends ConsumerState<BarcodeResultScreen> {
                         child: TextField(
                           controller: _amountCtrl,
                           textAlign: TextAlign.center,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                          keyboardType:
+                              const TextInputType.numberWithOptions(decimal: true),
+                          inputFormatters: const [DecimalInputFormatter()],
                           decoration: InputDecoration(
-                            suffixText: p.packSizeG != null ? 'ml/g' : 'g',
+                            suffixText: p.packSizeG != null && units.weightUnit == 'g'
+                                ? 'ml/g'
+                                : units.weightUnit,
                           ),
                           onChanged: (v) {
-                            setState(() => _amount = double.tryParse(v) ?? _amount);
+                            setState(() => _amount = units.parser.weight(v) ?? _amount);
                           },
                         ),
                       ),
                       IconButton(
-                        onPressed: () => _stepAmount(10),
+                        onPressed: () => _stepAmount(1),
                         icon: const Icon(Icons.add_circle_outline),
                         color: AppColors.primary,
                       ),
@@ -250,7 +273,7 @@ class _BarcodeResultScreenState extends ConsumerState<BarcodeResultScreen> {
                   const SizedBox(height: 8),
                   Center(
                     child: Text(
-                      l.barcodeTotal(_totalKcal.round()),
+                      l.barcodeTotal(units.energy(_totalKcal)),
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -281,7 +304,7 @@ class _BarcodeResultScreenState extends ConsumerState<BarcodeResultScreen> {
             const SizedBox(width: 12),
             OutlinedButton.icon(
               onPressed: () {
-                final kcalPer100 = double.tryParse(_kcalCtrl.text) ?? p.kcalPer100g;
+                final kcalPer100 = _kcalPer100 ?? p.kcalPer100g;
                 if (widget.pickMode) {
                   context.pop(<String, dynamic>{
                     'name': _nameCtrl.text.trim(),
@@ -315,7 +338,7 @@ class _BarcodeResultScreenState extends ConsumerState<BarcodeResultScreen> {
               width: double.infinity,
               child: OutlinedButton.icon(
                 onPressed: () {
-                  final kcalPer100 = double.tryParse(_kcalCtrl.text) ?? p.kcalPer100g;
+                  final kcalPer100 = _kcalPer100 ?? p.kcalPer100g;
                   context.push('/barcode-meal-builder', extra: <String, dynamic>{
                     'name': _nameCtrl.text.trim(),
                     'kcalPer100g': kcalPer100,
@@ -340,7 +363,7 @@ class _BarcodeResultScreenState extends ConsumerState<BarcodeResultScreen> {
 class _NutritionCard extends StatelessWidget {
   final CachedProduct product;
   final TextEditingController kcalCtrl;
-  final VoidCallback onKcalChanged;
+  final ValueChanged<String> onKcalChanged;
 
   const _NutritionCard({
     required this.product,
@@ -351,6 +374,7 @@ class _NutritionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final units = context.units;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -361,7 +385,7 @@ class _NutritionCard extends StatelessWidget {
                 style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             Row(children: [
-              Expanded(child: Text(l.barcodeEnergy)),
+              Expanded(child: Text(l.barcodeEnergy(units.energyUnit))),
               SizedBox(
                 width: 90,
                 child: TextField(
@@ -369,8 +393,8 @@ class _NutritionCard extends StatelessWidget {
                   keyboardType: TextInputType.number,
                   textAlign: TextAlign.right,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: const InputDecoration(suffixText: 'kcal'),
-                  onChanged: (_) => onKcalChanged(),
+                  decoration: InputDecoration(suffixText: units.energyUnit),
+                  onChanged: onKcalChanged,
                 ),
               ),
             ]),
@@ -414,14 +438,26 @@ class _NotFoundScreen extends ConsumerStatefulWidget {
   ConsumerState<_NotFoundScreen> createState() => _NotFoundScreenState();
 }
 
-class _NotFoundScreenState extends ConsumerState<_NotFoundScreen> {
+class _NotFoundScreenState extends ConsumerState<_NotFoundScreen>
+    with UnitFields {
   bool _showForm = false;
 
   // manual-entry form state
   final _nameCtrl = TextEditingController();
   final _kcalCtrl = TextEditingController();
-  final _amountCtrl = TextEditingController(text: '100');
+  final _amountCtrl = TextEditingController();
   double _amount = 100;
+
+  /// kcal per 100 g as typed; 0 while the field is empty.
+  double _kcalPer100 = 0;
+
+  @override
+  void fillUnitFields(UnitFormatter units, {required bool first}) {
+    if (!first) {
+      _kcalCtrl.text = _kcalPer100 > 0 ? units.energyValue(_kcalPer100) : '';
+    }
+    _amountCtrl.text = units.weightValue(_amount);
+  }
   MealType _mealType = Meal.detectTypeFromTime();
   bool _saving = false;
 
@@ -434,8 +470,7 @@ class _NotFoundScreenState extends ConsumerState<_NotFoundScreen> {
   }
 
   double get _totalKcal {
-    final k = double.tryParse(_kcalCtrl.text) ?? 0;
-    return _amount / 100 * k;
+    return _amount / 100 * _kcalPer100;
   }
 
   Future<void> _openContribute() async {
@@ -446,11 +481,13 @@ class _NotFoundScreenState extends ConsumerState<_NotFoundScreen> {
     }
   }
 
-  void _stepAmount(int delta) {
-    final v = (_amount + delta).clamp(0, 9999).toDouble();
+  /// One +/- tap: 10 g, or ½ oz in imperial.
+  void _stepAmount(int direction) {
+    final step = units.weightStep(grams: 10, ounces: 0.5);
+    final v = (_amount + direction * step).clamp(0, 9999).toDouble();
     setState(() {
       _amount = v;
-      _amountCtrl.text = v.toStringAsFixed(0);
+      _amountCtrl.text = units.weightValue(v);
     });
   }
 
@@ -462,7 +499,7 @@ class _NotFoundScreenState extends ConsumerState<_NotFoundScreen> {
       );
       return;
     }
-    final kcal = double.tryParse(_kcalCtrl.text) ?? 0;
+    final kcal = _kcalPer100;
     context.pop(<String, dynamic>{
       'name': name,
       'kcalPer100g': kcal,
@@ -479,11 +516,12 @@ class _NotFoundScreenState extends ConsumerState<_NotFoundScreen> {
       messenger.showSnackBar(SnackBar(content: Text(l.barcodeNameRequired)));
       return;
     }
-    final kcal = double.tryParse(_kcalCtrl.text) ?? 0;
+    final kcal = _kcalPer100;
     final total = _amount / 100 * kcal;
     // Warn (don't block) when logging a 0-kcal entry — likely an oversight.
     if (kcal == 0) {
-      messenger.showSnackBar(SnackBar(content: Text(l.barcodeZeroKcalWarning)));
+      messenger.showSnackBar(
+          SnackBar(content: Text(l.barcodeZeroKcalWarning(units.energyUnit))));
     }
     setState(() => _saving = true);
     try {
@@ -589,10 +627,11 @@ class _NotFoundScreenState extends ConsumerState<_NotFoundScreen> {
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           decoration: InputDecoration(
-            labelText: l.barcodeKcalPer100,
-            suffixText: 'kcal',
+            labelText: l.barcodeKcalPer100(units.energyUnit),
+            suffixText: units.energyUnit,
           ),
-          onChanged: (_) => setState(() {}),
+          onChanged: (v) =>
+              setState(() => _kcalPer100 = units.parser.energy(v) ?? 0),
         ),
         const SizedBox(height: 20),
         Text(l.barcodeHowMuch,
@@ -602,7 +641,7 @@ class _NotFoundScreenState extends ConsumerState<_NotFoundScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             IconButton(
-              onPressed: () => _stepAmount(-10),
+              onPressed: () => _stepAmount(-1),
               icon: const Icon(Icons.remove_circle_outline),
               color: AppColors.primary,
             ),
@@ -611,15 +650,16 @@ class _NotFoundScreenState extends ConsumerState<_NotFoundScreen> {
               child: TextField(
                 controller: _amountCtrl,
                 textAlign: TextAlign.center,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(suffixText: 'g'),
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: const [DecimalInputFormatter()],
+                decoration: InputDecoration(suffixText: units.weightUnit),
                 onChanged: (v) =>
-                    setState(() => _amount = double.tryParse(v) ?? _amount),
+                    setState(() => _amount = units.parser.weight(v) ?? _amount),
               ),
             ),
             IconButton(
-              onPressed: () => _stepAmount(10),
+              onPressed: () => _stepAmount(1),
               icon: const Icon(Icons.add_circle_outline),
               color: AppColors.primary,
             ),
@@ -628,7 +668,7 @@ class _NotFoundScreenState extends ConsumerState<_NotFoundScreen> {
         const SizedBox(height: 8),
         Center(
           child: Text(
-            l.barcodeTotal(_totalKcal.round()),
+            l.barcodeTotal(units.energy(_totalKcal)),
             style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,

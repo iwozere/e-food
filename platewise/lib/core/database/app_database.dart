@@ -17,7 +17,7 @@ class AppDatabase {
   static const int _usdaAssetVersion = 2; // v2: added protein/carbs/fat columns
   static const int _sfcdAssetVersion = 1;
 
-  static const int _mealsSchemaVersion = 12;
+  static const int _mealsSchemaVersion = 13;
 
   /// The current meals schema version, for upgrade tests.
   @visibleForTesting
@@ -271,6 +271,16 @@ class AppDatabase {
     'CREATE INDEX idx_pantry_match ON pantry_items(match_key)',
   ];
 
+  /// v13 (CR-08-C): kitchen measures. Grams stay the source of truth.
+  static const List<String> _v13Statements = [
+    'ALTER TABLE cookbook_ingredients ADD COLUMN display_unit TEXT',
+    'ALTER TABLE cookbook_ingredients ADD COLUMN display_amount REAL',
+    'ALTER TABLE cookbook_ingredients ADD COLUMN grams_per_unit REAL',
+    'ALTER TABLE pantry_items ADD COLUMN display_unit TEXT',
+    'ALTER TABLE pantry_items ADD COLUMN display_amount REAL',
+    'ALTER TABLE pantry_items ADD COLUMN grams_per_unit REAL',
+  ];
+
   /// Builds the full meals schema from scratch. [withFts] adds the FTS4 virtual
   /// table; it is false under sqflite_common_ffi (unit tests), whose SQLite
   /// build rarely includes FTS4. [upTo] builds an older version, for tests.
@@ -288,6 +298,7 @@ class AppDatabase {
       if (upTo >= 10) ..._v10Statements,
       if (upTo >= 11) ..._v11Statements,
       if (upTo >= 12) ..._v12Statements,
+      if (upTo >= 13) ..._v13Statements,
     ]) {
       await db.execute(stmt);
     }
@@ -390,6 +401,11 @@ class AppDatabase {
         await db.execute(stmt);
       }
     }
+    if (oldVersion < 13) {
+      for (final stmt in _v13Statements) {
+        await db.execute(stmt);
+      }
+    }
   }
 
   /// Opens an in-memory meals DB and wires it as the active singleton.
@@ -427,6 +443,11 @@ class AppDatabase {
   @visibleForTesting
   static Future<void> createV11Schema(Database db) =>
       _createSchema(db, withFts: false, upTo: 11);
+
+  /// Builds the schema as it was at version 12, for upgrade tests.
+  @visibleForTesting
+  static Future<void> createV12Schema(Database db) =>
+      _createSchema(db, withFts: false, upTo: 12);
 
   static Future<void> closeAll() async {
     await _meals?.close();

@@ -6,6 +6,7 @@ import '../../models/cookbook_ingredient.dart';
 import '../../models/cookbook_recipe.dart';
 import '../../models/dish_item.dart';
 import '../../models/pantry_item.dart';
+import '../units/units.dart';
 import 'food_synonyms.dart';
 
 /// Staples assumed to be at home unless the user changes the list.
@@ -122,7 +123,7 @@ typedef QuickListEntry = ({String name, double? grams});
 List<QuickListEntry> parseQuickList(String text) {
   final out = <QuickListEntry>[];
   final amount = RegExp(
-      r'(\d+(?:[.,]\d+)?)\s*(kg|g|gr|gramm?|grams?|ml|l)\b',
+      r'(\d+(?:[.,]\d+)?)\s*(kg|g|gr|gramm?|grams?|ml|l|oz|lbs?)\b',
       caseSensitive: false);
   // A comma between digits is a decimal separator ("1,5 kg"), not a break.
   for (final raw in text.split(RegExp(r'(?<!\d),|,(?!\d)|[;\n]'))) {
@@ -134,6 +135,8 @@ List<QuickListEntry> parseQuickList(String text) {
       final v = double.parse(m.group(1)!.replaceAll(',', '.'));
       grams = switch (m.group(2)!.toLowerCase()) {
         'kg' || 'l' => v * 1000,
+        'oz' => v * UnitFactors.gramsPerOunce,
+        'lb' || 'lbs' => v * UnitFactors.gramsPerOunce * UnitFactors.ouncesPerPound,
         _ => v,
       };
       part = part.replaceRange(m.start, m.end, ' ');

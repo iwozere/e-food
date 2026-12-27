@@ -1,3 +1,5 @@
+import '../core/units/kitchen_measures.dart';
+
 /// Where a fridge item is kept.
 enum PantryLocation {
   fridge,
@@ -37,6 +39,13 @@ class PantryItem {
   final DateTime addedAt;
   final DateTime updatedAt;
 
+  /// Kitchen measure the amount is shown in (CR-08-C), e.g. pcs at 50 g each.
+  /// [quantityG] stays the source of truth: the shown amount is always
+  /// `quantityG / gramsPerUnit`, so merges and the after-cooking update never
+  /// leave it stale.
+  final String? displayUnit;
+  final double? gramsPerUnit;
+
   const PantryItem({
     this.id,
     required this.name,
@@ -52,7 +61,16 @@ class PantryItem {
     this.expiresOn,
     required this.addedAt,
     required this.updatedAt,
+    this.displayUnit,
+    this.gramsPerUnit,
   });
+
+  /// The amount as a kitchen measure ("2 pcs"), or null to show grams.
+  KitchenMeasure? get measure {
+    final q = quantityG, gpu = gramsPerUnit;
+    if (q == null || gpu == null || gpu <= 0) return null;
+    return KitchenMeasure.fromStored(displayUnit, q / gpu, gpu);
+  }
 
   /// Whole days from [today] to the expiry date (0 = today, negative =
   /// expired), or null without a date.
@@ -84,6 +102,8 @@ class PantryItem {
     Object? expiresOn = _absent,
     DateTime? addedAt,
     DateTime? updatedAt,
+    Object? displayUnit = _absent,
+    Object? gramsPerUnit = _absent,
   }) => PantryItem(
     id: id == _absent ? this.id : id as int?,
     name: name ?? this.name,
@@ -105,6 +125,12 @@ class PantryItem {
     expiresOn: expiresOn == _absent ? this.expiresOn : expiresOn as DateTime?,
     addedAt: addedAt ?? this.addedAt,
     updatedAt: updatedAt ?? this.updatedAt,
+    displayUnit: displayUnit == _absent
+        ? this.displayUnit
+        : displayUnit as String?,
+    gramsPerUnit: gramsPerUnit == _absent
+        ? this.gramsPerUnit
+        : _toDouble(gramsPerUnit),
   );
 
   Map<String, dynamic> toMap() => {
@@ -122,6 +148,9 @@ class PantryItem {
     'expires_on': expiresOn?.millisecondsSinceEpoch,
     'added_at': addedAt.millisecondsSinceEpoch,
     'updated_at': updatedAt.millisecondsSinceEpoch,
+    'display_unit': measure == null ? null : displayUnit,
+    'display_amount': measure?.amount,
+    'grams_per_unit': measure == null ? null : gramsPerUnit,
   };
 
   factory PantryItem.fromMap(Map<String, dynamic> m) => PantryItem(
@@ -141,5 +170,7 @@ class PantryItem {
         : DateTime.fromMillisecondsSinceEpoch(m['expires_on'] as int),
     addedAt: DateTime.fromMillisecondsSinceEpoch(m['added_at'] as int),
     updatedAt: DateTime.fromMillisecondsSinceEpoch(m['updated_at'] as int),
+    displayUnit: m['display_unit'] as String?,
+    gramsPerUnit: (m['grams_per_unit'] as num?)?.toDouble(),
   );
 }
