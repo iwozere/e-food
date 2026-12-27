@@ -147,7 +147,7 @@ Order for a name (the model's English `item.name` / `nameEn`):
 Storage: `meal_items.usda_matched` stays (old rows). Add
 `meal_items.nutrition_source TEXT` (`'usda' | 'bls' | NULL`), schema **v14**,
 backfill `'usda'` where `usda_matched = 1`. Cookbook ingredients already have a
-`source` string → add `'bls'`. `FoodSource` enum gets `bls`; editor badge `BLS`.
+`source` string → add `'bls'`; editor badge `BLS`. (The `FoodSource` enum named here first was unused and was removed instead.)
 
 The results screen hint "not matched in database" becomes true for either source.
 

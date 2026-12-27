@@ -52,21 +52,3 @@ enum MealSource {
         _ => MealSource.camera,
       };
 }
-
-enum FoodSource {
-  manual,
-  openFoodFacts,
-  swissFcd;
-
-  String get dbValue => switch (this) {
-        FoodSource.openFoodFacts => 'off',
-        FoodSource.swissFcd => 'swiss_fcd',
-        _ => name,
-      };
-
-  static FoodSource parse(String s) => switch (s) {
-        'off' => FoodSource.openFoodFacts,
-        'swiss_fcd' => FoodSource.swissFcd,
-        _ => FoodSource.manual,
-      };
-}
