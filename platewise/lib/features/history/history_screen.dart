@@ -51,8 +51,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final mealsAsync = ref.watch(historyMealsProvider(filter));
     final dayTotalAsync = ref.watch(historyDayTotalProvider);
     final weeklyAsync = ref.watch(historyWeeklyKcalProvider);
-    final goal =
-        (ref.watch(dailyGoalProvider).value ?? 2000).toDouble();
+    final goal = (ref.watch(dailyGoalProvider).value ?? 2000).toDouble();
     final l = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
 
@@ -95,7 +94,12 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     checkmarkColor: AppColors.accent,
                     showCheckmark: false,
                   ),
-                  for (final type in ['breakfast', 'lunch', 'dinner', 'snack']) ...[
+                  for (final type in [
+                    'breakfast',
+                    'lunch',
+                    'dinner',
+                    'snack',
+                  ]) ...[
                     const SizedBox(width: 8),
                     FilterChip(
                       label: Text(mealTypeLabelFromDb(l, type)),
@@ -135,8 +139,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           ),
           Expanded(
             child: mealsAsync.when(
-              loading: () =>
-                  const Center(child: CircularProgressIndicator()),
+              loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, _) => Center(child: Text(l.commonError('$e'))),
               data: (meals) => meals.isEmpty
                   ? const _EmptyState()
@@ -195,15 +198,16 @@ class _WeeklyChart extends StatelessWidget {
               final isToday = i == 6;
               final d = days[i];
               final sel = selectedDay;
-              final isSelected = sel != null &&
+              final isSelected =
+                  sel != null &&
                   sel.year == d.year &&
                   sel.month == d.month &&
                   sel.day == d.day;
               final color = isSelected
                   ? AppColors.accent
                   : (isToday && sel == null)
-                      ? AppColors.accent.withValues(alpha: 0.75)
-                      : AppColors.primary.withValues(alpha: 0.5);
+                  ? AppColors.accent.withValues(alpha: 0.75)
+                  : AppColors.primary.withValues(alpha: 0.5);
               return BarChartGroupData(
                 x: i,
                 barRods: [
@@ -211,8 +215,9 @@ class _WeeklyChart extends StatelessWidget {
                     toY: kcals[i],
                     color: color,
                     width: 20,
-                    borderRadius:
-                        const BorderRadius.vertical(top: Radius.circular(4)),
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(4),
+                    ),
                   ),
                 ],
               );
@@ -229,7 +234,9 @@ class _WeeklyChart extends StatelessWidget {
                           show: true,
                           alignment: Alignment.topRight,
                           style: const TextStyle(
-                              fontSize: 9, color: AppColors.subtle),
+                            fontSize: 9,
+                            color: AppColors.subtle,
+                          ),
                           labelResolver: (_) => l.historyGoalLine,
                         ),
                       ),
@@ -247,20 +254,23 @@ class _WeeklyChart extends StatelessWidget {
                     return Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
-                        i == 6 ? l.historyToday : DateFormat('E', locale).format(days[i]),
+                        i == 6
+                            ? l.historyToday
+                            : DateFormat('E', locale).format(days[i]),
                         style: const TextStyle(
-                            fontSize: 10, color: AppColors.subtle),
+                          fontSize: 10,
+                          color: AppColors.subtle,
+                        ),
                       ),
                     );
                   },
                 ),
               ),
-              leftTitles:
-                  AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              topTitles:
-                  AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              rightTitles:
-                  AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              rightTitles: AxisTitles(
+                sideTitles: SideTitles(showTitles: false),
+              ),
             ),
             borderData: FlBorderData(show: false),
             gridData: FlGridData(show: false),
@@ -271,7 +281,8 @@ class _WeeklyChart extends StatelessWidget {
                   final i = response!.spot!.touchedBarGroup.x;
                   final tapped = days[i];
                   final sel = selectedDay;
-                  final alreadySelected = sel != null &&
+                  final alreadySelected =
+                      sel != null &&
                       sel.year == tapped.year &&
                       sel.month == tapped.month &&
                       sel.day == tapped.day;
@@ -294,8 +305,7 @@ class _DaySummaryBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final goal =
-        (ref.watch(dailyGoalProvider).value ?? 2000).toDouble();
+    final goal = (ref.watch(dailyGoalProvider).value ?? 2000).toDouble();
     final total = dayTotalAsync.value ?? 0.0;
     final fraction = (total / goal).clamp(0.0, 1.0);
     final overGoal = total > goal;
@@ -311,10 +321,15 @@ class _DaySummaryBar extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                DateFormat('EEEE, MMM d', locale).format(DateTime.now()),
-                style: const TextStyle(color: Colors.white70, fontSize: 13),
+              Flexible(
+                child: Text(
+                  DateFormat('EEEE, MMM d', locale).format(DateTime.now()),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                ),
               ),
+              const SizedBox(width: 8),
               Text(
                 l.historyDayTotal(total.round(), goal.round()),
                 style: TextStyle(
@@ -407,12 +422,15 @@ class _MealTile extends ConsumerWidget {
             content: Text(l.historyDeleteBody),
             actions: [
               TextButton(
-                  onPressed: () => Navigator.pop(dialogContext, false),
-                  child: Text(l.actionCancel)),
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: Text(l.actionCancel),
+              ),
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext, true),
-                child: Text(l.actionDelete,
-                    style: const TextStyle(color: AppColors.error)),
+                child: Text(
+                  l.actionDelete,
+                  style: const TextStyle(color: AppColors.error),
+                ),
               ),
             ],
           ),
@@ -423,8 +441,9 @@ class _MealTile extends ConsumerWidget {
         await ref.read(mealsRepositoryProvider).deleteMeal(meal.id!);
         onRefresh();
         if (context.mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(l.historyMealDeleted)));
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(l.historyMealDeleted)));
         }
       },
       child: GestureDetector(
@@ -434,22 +453,28 @@ class _MealTile extends ConsumerWidget {
               ? AppColors.background
               : AppColors.surface,
           onTap: () async {
-                await context.push('/history/${meal.id}');
-                if (context.mounted) onRefresh();
-              },
+            await context.push('/history/${meal.id}');
+            if (context.mounted) onRefresh();
+          },
           leading: _Thumbnail(path: meal.photoPath, source: meal.source),
           title: Text(
-            meal.pending
-                ? l.historyPending
-                : (meal.name ?? _autoName(l, meal)),
+            meal.pending ? l.historyPending : (meal.name ?? _autoName(l, meal)),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: meal.pending
                 ? const TextStyle(
-                    color: AppColors.subtle, fontStyle: FontStyle.italic)
+                    color: AppColors.subtle,
+                    fontStyle: FontStyle.italic,
+                  )
                 : null,
           ),
-          subtitle: Text(_subtitle(l, locale, meal)),
+          // The source badge sits here rather than under the kcal: three
+          // lines in the trailing column don't fit a two-line tile.
+          subtitle: Text(
+            _subtitle(l, locale, meal),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           trailing: meal.pending
               ? const Icon(Icons.schedule, color: AppColors.subtle, size: 20)
               : Column(
@@ -460,7 +485,9 @@ class _MealTile extends ConsumerWidget {
                       icon: Icon(
                         meal.starred ? Icons.star : Icons.star_border,
                         size: 16,
-                        color: meal.starred ? AppColors.accent : AppColors.subtle,
+                        color: meal.starred
+                            ? AppColors.accent
+                            : AppColors.subtle,
                       ),
                       onPressed: () async {
                         await ref
@@ -472,7 +499,6 @@ class _MealTile extends ConsumerWidget {
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                     ),
-                    const SizedBox(height: 2),
                     Text(
                       l.kcalValue(meal.totalKcal.round()),
                       style: const TextStyle(
@@ -480,7 +506,6 @@ class _MealTile extends ConsumerWidget {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    _SourceBadge(source: meal.source),
                   ],
                 ),
         ),
@@ -503,7 +528,10 @@ class _MealTile extends ConsumerWidget {
             ),
             ListTile(
               leading: const Icon(Icons.delete_outline, color: AppColors.error),
-              title: Text(l.actionDelete, style: const TextStyle(color: AppColors.error)),
+              title: Text(
+                l.actionDelete,
+                style: const TextStyle(color: AppColors.error),
+              ),
               onTap: () => Navigator.pop(context, 'delete'),
             ),
           ],
@@ -512,12 +540,15 @@ class _MealTile extends ConsumerWidget {
     );
     if (!context.mounted) return;
     if (action == 'copy') {
-      final newId = await ref.read(mealsRepositoryProvider).copyMealToToday(meal);
+      final newId = await ref
+          .read(mealsRepositoryProvider)
+          .copyMealToToday(meal);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-                l.historyCopiedToToday(meal.name ?? l.historyMealFallback)),
+              l.historyCopiedToToday(meal.name ?? l.historyMealFallback),
+            ),
             action: SnackBarAction(
               label: l.actionView,
               onPressed: () => context.push('/history/$newId'),
@@ -529,8 +560,9 @@ class _MealTile extends ConsumerWidget {
       await ref.read(mealsRepositoryProvider).deleteMeal(meal.id!);
       onRefresh();
       if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l.historyMealDeleted)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l.historyMealDeleted)));
       }
     }
   }
@@ -544,8 +576,12 @@ class _MealTile extends ConsumerWidget {
   String _subtitle(AppLocalizations l, String locale, Meal meal) {
     final time = DateFormat('MMM d, h:mm a', locale).format(meal.createdAt);
     if (meal.pending) return time;
-    final typeLabel = mealTypeLabel(l, meal.mealType);
-    return typeLabel.isEmpty ? time : '$typeLabel · $time';
+    final parts = [
+      ?_sourceBadge(l, meal.source),
+      mealTypeLabel(l, meal.mealType),
+      time,
+    ].where((p) => p.isNotEmpty);
+    return parts.join(' · ');
   }
 }
 
@@ -573,14 +609,12 @@ class _Thumbnail extends StatelessWidget {
           height: 56,
           color: AppColors.primary.withValues(alpha: 0.1),
           child: Center(
-            child: Text(
-              switch (source) {
-                MealSource.barcode => '🔖',
-                MealSource.recipePortion => '🍳',
-                MealSource.camera => '',
-              },
-              style: const TextStyle(fontSize: 24),
-            ),
+            child: Text(switch (source) {
+              MealSource.barcode => '🔖',
+              MealSource.recipePortion => '🍳',
+              MealSource.recipeServing => '📖',
+              MealSource.camera => '',
+            }, style: const TextStyle(fontSize: 24)),
           ),
         ),
       ),
@@ -588,23 +622,13 @@ class _Thumbnail extends StatelessWidget {
   }
 }
 
-class _SourceBadge extends StatelessWidget {
-  final MealSource source;
-  const _SourceBadge({required this.source});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final label = switch (source) {
-      MealSource.barcode => '🔖 ${l.sourceBarcode}',
-      MealSource.recipePortion => '🍳 ${l.sourceDish}',
-      MealSource.camera => null,
-    };
-    if (label == null) return const SizedBox.shrink();
-    return Text(label,
-        style: const TextStyle(fontSize: 10, color: AppColors.subtle));
-  }
-}
+/// Where a meal came from, for the row subtitle; null for camera meals.
+String? _sourceBadge(AppLocalizations l, MealSource source) => switch (source) {
+  MealSource.barcode => '🔖 ${l.sourceBarcode}',
+  MealSource.recipePortion => '🍳 ${l.sourceDish}',
+  MealSource.recipeServing => '📖 ${l.sourceRecipe}',
+  MealSource.camera => null,
+};
 
 class _EmptyState extends StatelessWidget {
   const _EmptyState();
@@ -618,11 +642,15 @@ class _EmptyState extends StatelessWidget {
         children: [
           const Icon(Icons.restaurant_menu, size: 64, color: AppColors.subtle),
           const SizedBox(height: 16),
-          Text(l.historyEmptyTitle,
-              style: const TextStyle(color: AppColors.subtle, fontSize: 16)),
+          Text(
+            l.historyEmptyTitle,
+            style: const TextStyle(color: AppColors.subtle, fontSize: 16),
+          ),
           const SizedBox(height: 8),
-          Text(l.historyEmptySubtitle,
-              style: const TextStyle(color: AppColors.subtle, fontSize: 13)),
+          Text(
+            l.historyEmptySubtitle,
+            style: const TextStyle(color: AppColors.subtle, fontSize: 13),
+          ),
         ],
       ),
     );

@@ -157,7 +157,7 @@ void main() {
     await old.close();
 
     final db = await AppDatabase.mealsDb;
-    expect(await db.getVersion(), 10);
+    expect(await db.getVersion(), AppDatabase.schemaVersion);
     final dish = (await CookedDishesRepository().getAllDishes()).single;
     expect(dish.name, 'Old dish');
     expect(dish.templateId, isNull);

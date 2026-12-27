@@ -130,7 +130,7 @@ void main() {
     await AppDatabase.closeAll();
 
     final db = await AppDatabase.mealsDb;
-    expect(await db.getVersion(), 10);
+    expect(await db.getVersion(), AppDatabase.schemaVersion);
     expect((await db.query('cached_products')).single['fetched_at'], 0);
     expect(await db.query('meals'), hasLength(1));
   });

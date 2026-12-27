@@ -4,10 +4,12 @@ import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../cookbook/cookbook_view.dart';
 import '../dishes/dishes_view.dart';
+import '../fridge/fridge_view.dart';
 
-enum KitchenTab { recipes, dishes }
+enum KitchenTab { recipes, dishes, fridge }
 
-/// Kitchen tab: recipes (templates) and cooked dishes (batches), CR-06-A.
+/// Kitchen tab: recipes (templates), cooked dishes (batches), CR-06-A, and
+/// the fridge, CR-07.
 class KitchenScreen extends StatefulWidget {
   final KitchenTab initialTab;
   const KitchenScreen({super.key, this.initialTab = KitchenTab.recipes});
@@ -49,6 +51,11 @@ class _KitchenScreenState extends State<KitchenScreen> {
                     value: KitchenTab.dishes,
                     label: Text(l.dishesTitle, overflow: TextOverflow.ellipsis),
                   ),
+                  ButtonSegment(
+                    value: KitchenTab.fridge,
+                    label: Text(l.kitchenSegmentFridge,
+                        overflow: TextOverflow.ellipsis),
+                  ),
                 ],
                 selected: {_tab},
                 showSelectedIcon: false,
@@ -65,16 +72,18 @@ class _KitchenScreenState extends State<KitchenScreen> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => _tab == KitchenTab.recipes
-            ? CookbookView.showCreateMenu(context)
-            : DishesView.createNew(context),
+        onPressed: () => switch (_tab) {
+          KitchenTab.recipes => CookbookView.showCreateMenu(context),
+          KitchenTab.dishes => DishesView.createNew(context),
+          KitchenTab.fridge => FridgeView.showAddMenu(context),
+        },
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         child: const Icon(Icons.add),
       ),
       body: IndexedStack(
         index: _tab.index,
-        children: const [CookbookView(), DishesView()],
+        children: const [CookbookView(), DishesView(), FridgeView()],
       ),
     );
   }

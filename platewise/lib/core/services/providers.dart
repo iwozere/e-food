@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../database/pantry_repository.dart';
 import '../database/meals_repository.dart';
 import '../database/products_repository.dart';
 import '../database/cookbook_repository.dart';
@@ -9,6 +10,7 @@ import '../database/cooked_dishes_repository.dart';
 import 'gemini_service.dart';
 import 'image_service.dart';
 import 'open_food_facts_service.dart';
+import 'pantry_ai_service.dart';
 import 'recipe_import_service.dart';
 import 'sfcd_service.dart';
 import 'usda_service.dart';
@@ -59,6 +61,9 @@ final recipeImportServiceProvider = Provider<RecipeImportService>((ref) {
   );
 });
 
+final pantryAiServiceProvider = Provider<PantryAiService>(
+    (ref) => PantryAiService(ref.watch(recipeImportServiceProvider)));
+
 final usdaServiceProvider = Provider<UsdaService>((_) => UsdaService());
 
 final mealsRepositoryProvider =
@@ -89,6 +94,14 @@ final cookbookRepositoryProvider =
 /// Emits after every CookbookRepository write (see [mealsChangesProvider]).
 final cookbookChangesProvider = StreamProvider<int>(
   (ref) => ref.watch(cookbookRepositoryProvider).changes,
+);
+
+final pantryRepositoryProvider =
+    Provider<PantryRepository>((_) => PantryRepository());
+
+/// Emits after every PantryRepository write (see [mealsChangesProvider]).
+final pantryChangesProvider = StreamProvider<int>(
+  (ref) => ref.watch(pantryRepositoryProvider).changes,
 );
 
 final offServiceProvider =

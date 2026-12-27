@@ -359,7 +359,8 @@ source ──▶ extract (JSON-LD / Gemini) ──▶ ImportedRecipe (raw lines)
 
 | Version | Change |
 |---|---|
-| v10 | `cookbook_recipes`, `cookbook_ingredients`, `cookbook_steps`; `recipes.template_id`, `recipes.cooked_at`; indexes. If CR-06-D ships together with B: also `meals.cookbook_recipe_id`. |
+| v10 | `cookbook_recipes`, `cookbook_ingredients`, `cookbook_steps`; `recipes.template_id`, `recipes.cooked_at`; `meals.cookbook_recipe_id`; indexes. |
+| v11 | `meals.servings` (CR-06-D Log a serving). |
 
 ## Files touched
 
@@ -423,8 +424,8 @@ normalise parsing (reuse the repair approach of `gemini_parse_test.dart`),
 | CR-06-A rename + Kitchen tab | **Done.** Models/repository/screens renamed (`CookedDish`, `DishItem`, `CookedDishesRepository`, `features/dishes/`), routes `/dishes/*` and `/kitchen?tab=recipes\|dishes`. Bottom-nav labels are now localised. |
 | CR-06-B recipe model, editor, detail, Cook this | **Done.** Schema v10, `CookbookRecipe` / `CookbookIngredient` / `CookbookStep`, `CookbookRepository`. Shared `features/shared/` widgets (ingredient picker with text search, barcode and manual entry; ingredient row; photo picker) are used by both editors. Barcode result offers "Add to…" (new cooked dish, new recipe, existing recipe). |
 | CR-06-C import | **Done** for URL (JSON-LD, Gemini fallback), photos (up to 4) and pasted text, with USDA enrichment. The review screen is the recipe editor opened on an unsaved draft: estimated rows are highlighted and each row has "search the database instead". |
-| CR-06-D | **Partly done:** learned yield ratio (used as the yield hint in "Cook this"), and the dish detail shows "Cooked {date} from the recipe" with a link. **Open:** "Log a serving" without cooking (column `meals.cookbook_recipe_id` already exists in v10), "Save dish as recipe", recipe link in Meal Detail. |
-| CR-06-E cook mode | Not started. |
+| CR-06-D | **Done.** "Log a serving" on Recipe Detail (0.5-serving steps) saves a `recipe_serving` meal that keeps the scaled ingredients as meal items, so it stays correct when the recipe is edited or deleted; `meals.servings` added in schema **v11**. Meal Detail shows the logged ingredients, the servings and "Go to recipe"; dish portions show "Cooked {date} from {recipe}". Cooked Dish Detail → ⋮ → "Save as recipe" asks for the batch's servings, creates the recipe (`source_kind = 'dish'`, learned yield from the dish) and links the dish. |
+| CR-06-E cook mode | **Done.** `/cookbook/:id/cook` from "Start cooking" (Recipe Detail) or the play button in the dish editor opened by "Cook this". Swipeable steps, ingredient checklist with scaled grams, screen kept on (`wakelock_plus`), timers with a chip row and a local notification (`flutter_local_notifications`). Steps have no timer field in the editor yet, so the duration is also read from the step text ("20 minutes", "25–30 Min.", "1 Std. 10 Min."). Last step → "Done — weigh the dish" → dish editor. |
 
 Deviations from the spec above:
 
@@ -432,10 +433,13 @@ Deviations from the spec above:
 - The learned yield ratio is an exponential moving average (weight 1/3), not a strict average of the last 5 cooks: same effect, no history table.
 - The barcode scanner's former `forRecipe` flag is now `pickMode`, because it means "return the product to the caller" (the meal builder uses it too).
 - `meals.cookbook_recipe_id` was added in v10 already (CR-06-D), so that phase needs no new migration.
+- Log a serving stores the scaled ingredients on the meal (as meal items) instead of reading the recipe at display time, and needs `meals.servings`, hence v11 (CR-07's fridge moves to v12, CR-08 to v13).
+- Timer alerts use inexact scheduling on Android: exact alarms need a permission the user must grant (or Play review for `USE_EXACT_ALARM`). While cook mode is open the in-app timer alerts on time and replaces the scheduled notification; in the background Android may deliver it a little late.
+- Android build: core library desugaring on and `compileSdk` at least 37, both required by `flutter_local_notifications`.
 - Cook this copies the recipe's photo to the dish, so photo reference counting on meal delete now also checks `cookbook_recipes`.
 
 Fixed along the way (existing bugs in the cooked-dish code): "Duplicate" failed because `CookedDish.copyWith(id: null)` kept the id; deleting a dish left its photo file behind (it is now removed when no meal, dish or recipe uses it); deleting an ingredient row in the editor showed stale values in the rows below; the editor's scale-chip row and summary bar could overflow on narrow screens.
 
-Tests: `cookbook_model_test.dart`, `cookbook_repository_test.dart` (including the v9→v10 upgrade), `recipe_import_test.dart` (JSON-LD fixtures, response parsing, import pipeline with a mock HTTP client), `kitchen_screens_test.dart` (screens rendered through the real router at phone width).
+Tests: `cookbook_model_test.dart`, `cookbook_repository_test.dart` (including the v9→v10 upgrade), `recipe_import_test.dart` (JSON-LD fixtures, response parsing, import pipeline with a mock HTTP client), `recipe_serving_test.dart` (logged servings, dish → recipe link, v10→v11 upgrade), `step_timer_test.dart`, `kitchen_screens_test.dart` (screens rendered through the real router at phone width, including Log a serving, Save as recipe and cook mode with a fake clock and fake notifications).
 
-Still to verify by hand on a device: import from a few real recipe sites, photo import with a real cookbook page, and the Cook this → weigh → log portion flow.
+Still to verify by hand on a device: timer notifications with the app in the background (Android and iOS), the screen staying on in cook mode, import from a few real recipe sites, photo import with a real cookbook page, and the Cook this → weigh → log portion flow.

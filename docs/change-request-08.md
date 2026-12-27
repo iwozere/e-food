@@ -99,7 +99,7 @@ Unaffected. Prompts receive cm and return grams/kcal. OFF values are stored in k
 Only active when `unit_kitchen_measures = on`. With it off, everything behaves as in
 CR-06/07 (grams only).
 
-#### C.1 — Schema (next free version after CR-07, expected v12)
+#### C.1 — Schema (next free version after CR-07: v13)
 
 ```sql
 ALTER TABLE cookbook_ingredients ADD COLUMN display_unit   TEXT;  -- pcs|tbsp|tsp|cup|ml|pinch|null(=weight)
@@ -148,7 +148,7 @@ display unit is cleared (falls back to weight display).
 | Version | Change |
 |---|---|
 | — | A/B: SharedPreferences only, no schema change |
-| v12 (expected) | C: `display_unit`, `display_amount`, `grams_per_unit` on `cookbook_ingredients` and `pantry_items` |
+| v13 | C: `display_unit`, `display_amount`, `grams_per_unit` on `cookbook_ingredients` and `pantry_items` |
 
 ## Dependencies
 

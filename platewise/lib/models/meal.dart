@@ -18,6 +18,9 @@ class Meal {
   final String? barcode;
   final int? dishId;
   final double? portionG;
+  // Recipe servings logged without cooking (MealSource.recipeServing).
+  final int? cookbookRecipeId;
+  final double? servings;
   // Denormalised per-meal macro totals (grams, nullable). Single source of
   // truth for aggregation; recomputed from items on write when items exist.
   final double? totalProteinG;
@@ -42,6 +45,8 @@ class Meal {
     this.barcode,
     this.dishId,
     this.portionG,
+    this.cookbookRecipeId,
+    this.servings,
     this.totalProteinG,
     this.totalCarbsG,
     this.totalFatG,
@@ -98,6 +103,8 @@ class Meal {
     Object? barcode = _absent,
     Object? dishId = _absent,
     Object? portionG = _absent,
+    Object? cookbookRecipeId = _absent,
+    Object? servings = _absent,
     Object? totalProteinG = _absent,
     Object? totalCarbsG = _absent,
     Object? totalFatG = _absent,
@@ -120,6 +127,10 @@ class Meal {
       barcode: barcode == _absent ? this.barcode : barcode as String?,
       dishId: dishId == _absent ? this.dishId : dishId as int?,
       portionG: portionG == _absent ? this.portionG : portionG as double?,
+      cookbookRecipeId: cookbookRecipeId == _absent
+          ? this.cookbookRecipeId
+          : cookbookRecipeId as int?,
+      servings: servings == _absent ? this.servings : servings as double?,
       totalProteinG: totalProteinG == _absent ? this.totalProteinG : totalProteinG as double?,
       totalCarbsG: totalCarbsG == _absent ? this.totalCarbsG : totalCarbsG as double?,
       totalFatG: totalFatG == _absent ? this.totalFatG : totalFatG as double?,
@@ -144,6 +155,8 @@ class Meal {
         'barcode': barcode,
         'recipe_id': dishId,
         'portion_g': portionG,
+        'cookbook_recipe_id': cookbookRecipeId,
+        'servings': servings,
         'total_protein_g': totalProteinG,
         'total_carbs_g': totalCarbsG,
         'total_fat_g': totalFatG,
@@ -169,6 +182,8 @@ class Meal {
         barcode: map['barcode'] as String?,
         dishId: map['recipe_id'] as int?,
         portionG: (map['portion_g'] as num?)?.toDouble(),
+        cookbookRecipeId: map['cookbook_recipe_id'] as int?,
+        servings: (map['servings'] as num?)?.toDouble(),
         totalProteinG: (map['total_protein_g'] as num?)?.toDouble(),
         totalCarbsG: (map['total_carbs_g'] as num?)?.toDouble(),
         totalFatG: (map['total_fat_g'] as num?)?.toDouble(),

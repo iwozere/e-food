@@ -18,6 +18,7 @@ import '../../core/database/app_database.dart';
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
+import 'kitchen_settings_section.dart';
 import '../../widgets/utensil_icons.dart';
 import '../history/history_providers.dart';
 
@@ -413,6 +414,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 16),
+          const KitchenSettingsSection(),
           const SizedBox(height: 16),
           _SectionHeader(l.settingsStorage),
           Card(

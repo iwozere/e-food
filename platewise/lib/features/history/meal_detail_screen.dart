@@ -8,6 +8,8 @@ import '../../core/services/gemini_service.dart';
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../cookbook/cookbook_detail_screen.dart' show cookbookRecipeProvider;
+import '../cookbook/log_serving_sheet.dart' show formatServings;
 import '../../models/analysis_result.dart';
 import '../../models/enums.dart';
 import '../../models/meal.dart';
@@ -128,7 +130,8 @@ class _MealDetailScreenState extends ConsumerState<MealDetailScreen> {
         leading: BackButton(onPressed: () => context.pop()),
         actions: [
           if (meal != null && !meal.pending) ...[
-            if (meal.source != MealSource.recipePortion)
+            if (meal.source != MealSource.recipePortion &&
+                meal.source != MealSource.recipeServing)
               IconButton(
                 icon: const Icon(Icons.edit_outlined),
                 tooltip: l.mealDetailEditMeal,
@@ -285,7 +288,14 @@ class _MealDetail extends StatelessWidget {
                     ),
                     if (meal.source == MealSource.barcode)
                       _InfoChip(label: '🔖 ${l.sourceBarcode}', color: AppColors.primary)
-                    else
+                    else if (meal.source == MealSource.recipeServing) ...[
+                      _InfoChip(label: '📖 ${l.sourceRecipe}', color: AppColors.primary),
+                      if (meal.servings != null)
+                        _InfoChip(
+                          label: l.mealDetailServings(formatServings(meal.servings!)),
+                          color: AppColors.primary,
+                        ),
+                    ] else
                       _InfoChip(
                         label: switch (meal.utensil) {
                           Utensil.fork => l.utensilFork,
@@ -325,7 +335,9 @@ class _MealDetail extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
             child: Text(
-              l.mealDetailIngredients,
+              meal.source == MealSource.recipeServing
+                  ? l.mealDetailIngredientsAsLogged
+                  : l.mealDetailIngredients,
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
           ),
@@ -359,6 +371,13 @@ class _MealDetail extends StatelessWidget {
             );
           },
         ),
+        if (meal.source == MealSource.recipeServing)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+              child: _RecipeLink(recipeId: meal.cookbookRecipeId),
+            ),
+          ),
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
@@ -444,6 +463,10 @@ class _DishPortionDetail extends ConsumerWidget {
                       color: AppColors.accent,
                     ),
                 ]),
+                if (dish?.templateId != null) ...[
+                  const SizedBox(height: 8),
+                  _CookedFromRecipe(dish: dish!),
+                ],
               ],
             ),
           ),
@@ -519,6 +542,64 @@ class _DishPortionDetail extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// "Go to recipe" under a logged serving. The meal keeps its own copy of the
+/// ingredients, so a deleted recipe only loses the link.
+class _RecipeLink extends ConsumerWidget {
+  final int? recipeId;
+  const _RecipeLink({required this.recipeId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final id = recipeId;
+    final recipe = id == null ? null : ref.watch(cookbookRecipeProvider(id));
+    if (recipe != null && recipe.isLoading) return const SizedBox.shrink();
+    if (recipe?.value == null) {
+      return Text(l.mealDetailRecipeDeleted,
+          style: const TextStyle(color: AppColors.subtle, fontSize: 13));
+    }
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        onPressed: () => context.push('/cookbook/$id'),
+        icon: const Icon(Icons.menu_book_outlined, size: 16),
+        label: Text(l.mealDetailGoToRecipe),
+      ),
+    );
+  }
+}
+
+/// "Cooked {date} from {recipe}" on a portion of a dish cooked from a recipe.
+class _CookedFromRecipe extends ConsumerWidget {
+  final CookedDish dish;
+  const _CookedFromRecipe({required this.dish});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final recipe = ref.watch(cookbookRecipeProvider(dish.templateId!)).value;
+    if (recipe == null) return const SizedBox.shrink();
+    final date = MaterialLocalizations.of(context)
+        .formatShortMonthDay(dish.cookedAt ?? dish.createdAt);
+    return InkWell(
+      onTap: () => context.push('/cookbook/${recipe.id}'),
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(children: [
+          const Icon(Icons.menu_book_outlined, size: 16, color: AppColors.primary),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(l.mealDetailCookedFromRecipe(date, recipe.name),
+                style: const TextStyle(
+                    color: AppColors.primary, fontWeight: FontWeight.w600)),
+          ),
+        ]),
+      ),
     );
   }
 }

@@ -9,6 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/cookbook_ingredient.dart';
 import '../../models/cookbook_recipe.dart';
 import 'cookbook_view.dart';
+import 'log_serving_sheet.dart';
 
 final cookbookRecipeProvider =
     FutureProvider.autoDispose.family<CookbookRecipe?, int>((ref, id) {
@@ -168,6 +169,29 @@ class _Body extends StatelessWidget {
                       context.push('/dishes/new', extra: {'fromRecipe': scaled}),
                   icon: const Icon(Icons.soup_kitchen_outlined),
                   label: Text(l.cookThisButton),
+                ),
+              ),
+              if (recipe.steps.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => context.push('/cookbook/${recipe.id}/cook',
+                        extra: {'recipe': scaled}),
+                    icon: const Icon(Icons.play_arrow_outlined),
+                    label: Text(l.cookStart),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  // The saved recipe, not the scaled view: the sheet asks how
+                  // many of its servings were eaten.
+                  onPressed: () => LogServingSheet.show(context, recipe),
+                  icon: const Icon(Icons.restaurant_outlined),
+                  label: Text(l.logServingButton),
                 ),
               ),
             ],

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/services/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../../models/cookbook_recipe.dart';
 import '../../models/cooked_dish.dart';
 import '../../models/dish_item.dart';
 import 'log_portion_sheet.dart';
@@ -59,6 +60,22 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
               onPressed: () => context.push('/dishes/$dishId/edit'),
               tooltip: l.mealDetailEditDish,
             ),
+          // A dish already linked to a recipe shows "Cooked … from the recipe"
+          // instead.
+          if (dishAsync.value case final dish?
+              when dish.templateId == null && dish.items.isNotEmpty)
+            PopupMenuButton<void>(
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  onTap: () => _saveAsRecipe(dish),
+                  child: ListTile(
+                    leading: const Icon(Icons.menu_book_outlined),
+                    title: Text(l.dishSaveAsRecipe),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
       body: dishAsync.when(
@@ -73,6 +90,20 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
               ),
       ),
     );
+  }
+
+  Future<void> _saveAsRecipe(CookedDish dish) async {
+    final servings = await _askServings(context);
+    if (servings == null || !mounted) return;
+    final l = AppLocalizations.of(context);
+    final recipeId = await ref
+        .read(cookbookRepositoryProvider)
+        .insertRecipe(CookbookRecipe.fromDish(dish, servings: servings));
+    await ref.read(dishesRepositoryProvider).setTemplate(dish.id!, recipeId);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l.dishSavedAsRecipe)));
+    context.push('/cookbook/$recipeId');
   }
 
   void _showLogSheet(BuildContext context, CookedDish dish) {
@@ -302,4 +333,51 @@ class _CookedFromLink extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Asks how many servings a whole batch made; null when cancelled.
+Future<int?> _askServings(BuildContext context) {
+  final l = AppLocalizations.of(context);
+  var servings = 4;
+  return showDialog<int>(
+    context: context,
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, setState) => AlertDialog(
+        title: Text(l.dishSaveAsRecipe),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(l.dishSaveAsRecipeQuestion),
+          const SizedBox(height: 16),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            IconButton.outlined(
+              onPressed:
+                  servings > 1 ? () => setState(() => servings--) : null,
+              icon: const Icon(Icons.remove),
+            ),
+            SizedBox(
+              width: 48,
+              child: Text('$servings',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: 20, fontWeight: FontWeight.bold)),
+            ),
+            IconButton.outlined(
+              onPressed:
+                  servings < 50 ? () => setState(() => servings++) : null,
+              icon: const Icon(Icons.add),
+            ),
+          ]),
+        ]),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l.actionCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, servings),
+            child: Text(l.actionSave),
+          ),
+        ],
+      ),
+    ),
+  );
 }

@@ -8,7 +8,13 @@ import '../../l10n/app_localizations.dart';
 
 class BarcodeScannerScreen extends StatefulWidget {
   final bool pickMode;
-  const BarcodeScannerScreen({super.key, this.pickMode = false});
+
+  /// Continuous mode (CR-07-B.3): each scan is handed to this callback and the
+  /// camera stays open; the returned text is shown as a toast. "Done" closes.
+  final Future<String> Function(String barcode)? onContinuousScan;
+
+  const BarcodeScannerScreen(
+      {super.key, this.pickMode = false, this.onContinuousScan});
 
   @override
   State<BarcodeScannerScreen> createState() => _BarcodeScannerScreenState();
@@ -17,6 +23,13 @@ class BarcodeScannerScreen extends StatefulWidget {
 class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
   final _controller = MobileScannerController();
   bool _handled = false;
+
+  // Continuous mode: the same code within 3 s is one scan, and a lookup runs
+  // before the next one is taken.
+  String? _lastCode;
+  DateTime? _lastAt;
+  bool _busy = false;
+  int _scanned = 0;
 
   @override
   void dispose() {
@@ -38,10 +51,43 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
       return;
     }
 
+    if (widget.onContinuousScan != null) {
+      _continuous(raw);
+      return;
+    }
+
     _handled = true;
     HapticFeedback.mediumImpact();
     _controller.stop();
     _navigateToResult(raw);
+  }
+
+  Future<void> _continuous(String code) async {
+    final now = DateTime.now();
+    if (_busy ||
+        (code == _lastCode &&
+            _lastAt != null &&
+            now.difference(_lastAt!) < const Duration(seconds: 3))) {
+      return;
+    }
+    _busy = true;
+    _lastCode = code;
+    _lastAt = now;
+    HapticFeedback.mediumImpact();
+    try {
+      final message = await widget.onContinuousScan!(code);
+      if (!mounted) return;
+      setState(() => _scanned++);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+            content: Text(message), duration: const Duration(seconds: 2)));
+    } finally {
+      _busy = false;
+      // Measured from the end of the lookup, so a slow lookup isn't followed
+      // by a second add of the same product still in view.
+      _lastAt = DateTime.now();
+    }
   }
 
   // Push (not pushReplacement) so the result can be forwarded back to whoever
@@ -65,6 +111,15 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
         foregroundColor: Colors.white,
         title: Text(l.captureScanBarcode),
         leading: BackButton(onPressed: () => context.pop()),
+        actions: [
+          if (widget.onContinuousScan != null)
+            TextButton(
+              onPressed: () => context.pop(),
+              child: Text(l.fridgeScanDone,
+                  style: const TextStyle(
+                      color: Colors.white, fontWeight: FontWeight.bold)),
+            ),
+        ],
       ),
       body: Stack(
         children: [
@@ -86,7 +141,9 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
           Align(
             alignment: const Alignment(0, 0.55),
             child: Text(
-              l.barcodeScanHint,
+              widget.onContinuousScan != null
+                  ? l.fridgeScanCount(_scanned)
+                  : l.barcodeScanHint,
               style: const TextStyle(color: Colors.white70, fontSize: 13),
             ),
           ),

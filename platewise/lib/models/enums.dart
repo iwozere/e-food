@@ -31,16 +31,23 @@ enum Utensil {
 enum MealSource {
   camera,
   barcode,
-  recipePortion;
+
+  /// A weighed portion of a cooked dish.
+  recipePortion,
+
+  /// Servings logged straight from a cookbook recipe, without cooking a dish.
+  recipeServing;
 
   /// The value written to / read from the `source` column.
   String get dbValue => switch (this) {
         MealSource.recipePortion => 'recipe_portion',
+        MealSource.recipeServing => 'recipe_serving',
         _ => name,
       };
 
   static MealSource parse(String s) => switch (s) {
         'recipe_portion' => MealSource.recipePortion,
+        'recipe_serving' => MealSource.recipeServing,
         'barcode' => MealSource.barcode,
         _ => MealSource.camera,
       };

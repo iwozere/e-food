@@ -1954,6 +1954,666 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Gemini couldn\'t read the recipe. Please try again.'**
   String get importErrorAi;
+
+  /// No description provided for @sourceRecipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe'**
+  String get sourceRecipe;
+
+  /// No description provided for @logServingButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a serving'**
+  String get logServingButton;
+
+  /// No description provided for @logServingQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How many servings did you eat?'**
+  String get logServingQuestion;
+
+  /// No description provided for @mealDetailServings.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} × serving'**
+  String mealDetailServings(String count);
+
+  /// No description provided for @mealDetailIngredientsAsLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredients (as logged)'**
+  String get mealDetailIngredientsAsLogged;
+
+  /// No description provided for @mealDetailGoToRecipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to recipe'**
+  String get mealDetailGoToRecipe;
+
+  /// No description provided for @mealDetailRecipeDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'The recipe has been deleted.'**
+  String get mealDetailRecipeDeleted;
+
+  /// No description provided for @mealDetailCookedFromRecipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooked {date} from {recipe}'**
+  String mealDetailCookedFromRecipe(String date, String recipe);
+
+  /// No description provided for @dishSaveAsRecipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as recipe'**
+  String get dishSaveAsRecipe;
+
+  /// No description provided for @dishSaveAsRecipeQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How many servings did this batch make?'**
+  String get dishSaveAsRecipeQuestion;
+
+  /// No description provided for @dishSavedAsRecipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as recipe'**
+  String get dishSavedAsRecipe;
+
+  /// No description provided for @cookStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start cooking'**
+  String get cookStart;
+
+  /// No description provided for @cookModeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Cook mode'**
+  String get cookModeTooltip;
+
+  /// No description provided for @cookStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {n} of {total}'**
+  String cookStepOf(int n, int total);
+
+  /// No description provided for @cookStartTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Start timer · {time}'**
+  String cookStartTimer(String time);
+
+  /// No description provided for @cookTimerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {n} · {time}'**
+  String cookTimerLabel(int n, String time);
+
+  /// No description provided for @cookTimerDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {n} · done!'**
+  String cookTimerDone(int n);
+
+  /// No description provided for @cookTimerStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop timer'**
+  String get cookTimerStop;
+
+  /// No description provided for @cookTimerNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{recipe}: timer done'**
+  String cookTimerNotificationTitle(String recipe);
+
+  /// No description provided for @cookTimerNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {n} is ready.'**
+  String cookTimerNotificationBody(int n);
+
+  /// No description provided for @cookTimerChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooking timers'**
+  String get cookTimerChannel;
+
+  /// No description provided for @cookBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get cookBack;
+
+  /// No description provided for @cookNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get cookNext;
+
+  /// No description provided for @cookDoneWeigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Done — weigh the dish'**
+  String get cookDoneWeigh;
+
+  /// No description provided for @cookNoSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'This recipe has no steps. Check the ingredients, then weigh the dish when it is ready.'**
+  String get cookNoSteps;
+
+  /// No description provided for @cookLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave cook mode?'**
+  String get cookLeaveTitle;
+
+  /// No description provided for @cookLeaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Running timers will be stopped.'**
+  String get cookLeaveBody;
+
+  /// No description provided for @cookLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get cookLeave;
+
+  /// No description provided for @kitchenSegmentFridge.
+  ///
+  /// In en, this message translates to:
+  /// **'Fridge'**
+  String get kitchenSegmentFridge;
+
+  /// No description provided for @fridgeEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fridge is empty'**
+  String get fridgeEmptyTitle;
+
+  /// No description provided for @fridgeEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add products by scanning a photo of your fridge, scanning barcodes or typing a list. Then see what you can cook.'**
+  String get fridgeEmptyBody;
+
+  /// No description provided for @fridgeLocationFridge.
+  ///
+  /// In en, this message translates to:
+  /// **'Fridge'**
+  String get fridgeLocationFridge;
+
+  /// No description provided for @fridgeLocationFreezer.
+  ///
+  /// In en, this message translates to:
+  /// **'Freezer'**
+  String get fridgeLocationFreezer;
+
+  /// No description provided for @fridgeLocationPantry.
+  ///
+  /// In en, this message translates to:
+  /// **'Pantry'**
+  String get fridgeLocationPantry;
+
+  /// No description provided for @fridgeSome.
+  ///
+  /// In en, this message translates to:
+  /// **'some'**
+  String get fridgeSome;
+
+  /// No description provided for @fridgeExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'expired'**
+  String get fridgeExpired;
+
+  /// No description provided for @fridgeExpiresToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get fridgeExpiresToday;
+
+  /// No description provided for @fridgeExpiresInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 day} other{{n} days}}'**
+  String fridgeExpiresInDays(int n);
+
+  /// No description provided for @fridgeWhatCanICook.
+  ///
+  /// In en, this message translates to:
+  /// **'What can I cook?'**
+  String get fridgeWhatCanICook;
+
+  /// No description provided for @fridgeScanPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan photo'**
+  String get fridgeScanPhoto;
+
+  /// No description provided for @fridgeScanBarcodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan barcodes'**
+  String get fridgeScanBarcodes;
+
+  /// No description provided for @fridgeTypeProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Type products'**
+  String get fridgeTypeProducts;
+
+  /// No description provided for @fridgeSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} selected'**
+  String fridgeSelected(int n);
+
+  /// No description provided for @fridgeMoveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to…'**
+  String get fridgeMoveTo;
+
+  /// No description provided for @fridgeFindRecipes.
+  ///
+  /// In en, this message translates to:
+  /// **'Find recipes'**
+  String get fridgeFindRecipes;
+
+  /// No description provided for @fridgeRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 product removed} other{{n} products removed}}'**
+  String fridgeRemoved(int n);
+
+  /// No description provided for @fridgeItemName.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get fridgeItemName;
+
+  /// No description provided for @fridgeItemGrams.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount in g (optional)'**
+  String get fridgeItemGrams;
+
+  /// No description provided for @fridgeItemExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Best before'**
+  String get fridgeItemExpires;
+
+  /// No description provided for @fridgeItemNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get fridgeItemNoDate;
+
+  /// No description provided for @fridgeEditItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit product'**
+  String get fridgeEditItem;
+
+  /// No description provided for @fridgeAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add products'**
+  String get fridgeAddTitle;
+
+  /// No description provided for @fridgeQuickListLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get fridgeQuickListLabel;
+
+  /// No description provided for @fridgeQuickListHint.
+  ///
+  /// In en, this message translates to:
+  /// **'eggs, 2 tomatoes, 500g minced meat, feta'**
+  String get fridgeQuickListHint;
+
+  /// No description provided for @fridgeQuickListHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate products with commas or new lines. Amounts in g, kg or ml are kept.'**
+  String get fridgeQuickListHelp;
+
+  /// No description provided for @fridgeAddCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{Add} =1{Add 1 product} other{Add {n} products}}'**
+  String fridgeAddCount(int n);
+
+  /// No description provided for @fridgeSearchDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the food database'**
+  String get fridgeSearchDatabase;
+
+  /// No description provided for @fridgeAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 product added} other{{n} products added}}'**
+  String fridgeAdded(int n);
+
+  /// No description provided for @fridgeAddTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to'**
+  String get fridgeAddTo;
+
+  /// No description provided for @fridgeScanAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added: {name}'**
+  String fridgeScanAdded(String name);
+
+  /// No description provided for @fridgeScanUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown product {code}'**
+  String fridgeScanUnknown(String code);
+
+  /// No description provided for @fridgeScanUnknownAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown product added. Rename it in the fridge list.'**
+  String get fridgeScanUnknownAdded;
+
+  /// No description provided for @fridgeScanCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{Scan products one after another} =1{1 product added} other{{n} products added}}'**
+  String fridgeScanCount(int n);
+
+  /// No description provided for @fridgeScanDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get fridgeScanDone;
+
+  /// No description provided for @fridgeScanPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan your fridge'**
+  String get fridgeScanPhotoTitle;
+
+  /// No description provided for @fridgeScanPhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Take up to 4 photos of your open fridge, a shelf or groceries on the table.'**
+  String get fridgeScanPhotoHint;
+
+  /// No description provided for @fridgeScanPhotoButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Find products'**
+  String get fridgeScanPhotoButton;
+
+  /// No description provided for @fridgeScanPhotoWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for food…'**
+  String get fridgeScanPhotoWorking;
+
+  /// No description provided for @fridgeScanNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No food recognised. Try a closer, well-lit photo.'**
+  String get fridgeScanNothing;
+
+  /// No description provided for @fridgeScanReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check what was found'**
+  String get fridgeScanReviewTitle;
+
+  /// No description provided for @fridgeAlreadyInFridge.
+  ///
+  /// In en, this message translates to:
+  /// **'already at home'**
+  String get fridgeAlreadyInFridge;
+
+  /// No description provided for @fridgeNeedsApiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo scan and new recipe ideas need a Gemini API key (Settings). Everything else works offline.'**
+  String get fridgeNeedsApiKey;
+
+  /// No description provided for @cookFindIngredientsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to leave a product out, long-press to make it a must-use.'**
+  String get cookFindIngredientsHint;
+
+  /// No description provided for @cookFindFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get cookFindFilters;
+
+  /// No description provided for @cookFindMaxKcal.
+  ///
+  /// In en, this message translates to:
+  /// **'Max. kcal per serving'**
+  String get cookFindMaxKcal;
+
+  /// No description provided for @cookFindFitsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Fits today (≤ {kcal})'**
+  String cookFindFitsToday(int kcal);
+
+  /// No description provided for @cookFindAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get cookFindAny;
+
+  /// No description provided for @cookFindMaxTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Max. time'**
+  String get cookFindMaxTime;
+
+  /// No description provided for @cookFindMealType.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal'**
+  String get cookFindMealType;
+
+  /// No description provided for @cookFindFromCookbook.
+  ///
+  /// In en, this message translates to:
+  /// **'From your cookbook'**
+  String get cookFindFromCookbook;
+
+  /// No description provided for @cookFindHaveOf.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {have} of {total}'**
+  String cookFindHaveOf(int have, int total);
+
+  /// No description provided for @cookFindLow.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (low)'**
+  String cookFindLow(String name);
+
+  /// No description provided for @cookFindMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing'**
+  String get cookFindMissing;
+
+  /// No description provided for @cookFindNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No recipe in your cookbook fits well yet.'**
+  String get cookFindNoMatches;
+
+  /// No description provided for @cookFindEmptyCookbook.
+  ///
+  /// In en, this message translates to:
+  /// **'Save or import recipes to see matches here.'**
+  String get cookFindEmptyCookbook;
+
+  /// No description provided for @cookFindNewIdeas.
+  ///
+  /// In en, this message translates to:
+  /// **'Get new ideas'**
+  String get cookFindNewIdeas;
+
+  /// No description provided for @cookFindNewIdeasHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Asks Gemini for 3–5 recipes that use your selection.'**
+  String get cookFindNewIdeasHint;
+
+  /// No description provided for @cookFindIdeas.
+  ///
+  /// In en, this message translates to:
+  /// **'New ideas'**
+  String get cookFindIdeas;
+
+  /// No description provided for @cookFindSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to cookbook'**
+  String get cookFindSave;
+
+  /// No description provided for @cookFindCookNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Cook now'**
+  String get cookFindCookNow;
+
+  /// No description provided for @cookFindNothingSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one product.'**
+  String get cookFindNothingSelected;
+
+  /// No description provided for @cookFindNoIdeas.
+  ///
+  /// In en, this message translates to:
+  /// **'No ideas came back. Try again with more products.'**
+  String get cookFindNoIdeas;
+
+  /// No description provided for @dietVegetarian.
+  ///
+  /// In en, this message translates to:
+  /// **'Vegetarian'**
+  String get dietVegetarian;
+
+  /// No description provided for @dietVegan.
+  ///
+  /// In en, this message translates to:
+  /// **'Vegan'**
+  String get dietVegan;
+
+  /// No description provided for @dietNoPork.
+  ///
+  /// In en, this message translates to:
+  /// **'No pork'**
+  String get dietNoPork;
+
+  /// No description provided for @dietGlutenFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Gluten-free'**
+  String get dietGlutenFree;
+
+  /// No description provided for @settingsSectionKitchen.
+  ///
+  /// In en, this message translates to:
+  /// **'Kitchen'**
+  String get settingsSectionKitchen;
+
+  /// No description provided for @settingsStaples.
+  ///
+  /// In en, this message translates to:
+  /// **'Staples I always have'**
+  String get settingsStaples;
+
+  /// No description provided for @settingsStaplesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These don\'t need to be in the fridge list; recipes using them still count as cookable.'**
+  String get settingsStaplesHint;
+
+  /// No description provided for @settingsAddStaple.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a staple'**
+  String get settingsAddStaple;
+
+  /// No description provided for @settingsDiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Diet for new recipe ideas'**
+  String get settingsDiet;
+
+  /// No description provided for @settingsAutoDeduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the fridge after cooking'**
+  String get settingsAutoDeduct;
+
+  /// No description provided for @deductTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update your fridge?'**
+  String get deductTitle;
+
+  /// No description provided for @deductBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These products went into the dish.'**
+  String get deductBody;
+
+  /// No description provided for @deductUsedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Used up'**
+  String get deductUsedUp;
+
+  /// No description provided for @deductStillSome.
+  ///
+  /// In en, this message translates to:
+  /// **'Still have some'**
+  String get deductStillSome;
+
+  /// No description provided for @deductLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get deductLeft;
+
+  /// No description provided for @deductDontAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t ask again'**
+  String get deductDontAsk;
+
+  /// No description provided for @deductSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get deductSkip;
+
+  /// No description provided for @deductUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get deductUpdate;
 }
 
 class _AppLocalizationsDelegate

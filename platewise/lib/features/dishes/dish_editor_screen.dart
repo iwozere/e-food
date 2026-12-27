@@ -10,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/cookbook_recipe.dart';
 import '../../models/cooked_dish.dart';
 import '../../models/dish_item.dart';
+import '../fridge/pantry_deduct_sheet.dart';
 import '../shared/ingredient_editor_row.dart';
 import '../shared/ingredient_picker_sheet.dart';
 import '../shared/photo_picker_field.dart';
@@ -139,7 +140,10 @@ class _DishEditorScreenState extends ConsumerState<DishEditorScreen> {
         }
         if (!mounted) return;
         if (recipe != null) {
-          // Straight on to logging the first portion of what was just cooked.
+          // Take what was used out of the fridge (CR-07-D), then straight on
+          // to logging the first portion of what was just cooked.
+          await offerPantryDeduction(context, ref, _items);
+          if (!mounted) return;
           context.pushReplacement('/dishes/$id', extra: {'logNow': true});
           return;
         }
@@ -237,6 +241,13 @@ class _DishEditorScreenState extends ConsumerState<DishEditorScreen> {
                 : l.mealDetailEditDish),
         leading: BackButton(onPressed: () => context.pop()),
         actions: [
+          if (widget.fromRecipe case final r? when r.steps.isNotEmpty)
+            IconButton(
+              tooltip: l.cookModeTooltip,
+              icon: const Icon(Icons.play_arrow_outlined),
+              onPressed: () => context.push('/cookbook/${r.id}/cook',
+                  extra: {'recipe': r, 'fromDishEditor': true}),
+            ),
           TextButton(
             onPressed: _saving ? null : _save,
             child: _saving

@@ -7,11 +7,16 @@ import '../../features/barcode/barcode_meal_builder_screen.dart';
 import '../../features/barcode/barcode_result_screen.dart';
 import '../../features/barcode/barcode_scanner_screen.dart';
 import '../../features/capture/capture_screen.dart';
+import '../../features/fridge/fridge_add_screen.dart';
+import '../../features/fridge/fridge_barcode_scan.dart';
+import '../../features/fridge/fridge_cook_screen.dart';
+import '../../features/fridge/fridge_scan_photo_screen.dart';
 import '../../features/history/history_screen.dart';
 import '../../features/history/meal_detail_screen.dart';
 import '../../features/history/meal_edit_screen.dart';
 import '../../features/dishes/dish_detail_screen.dart';
 import '../../features/dishes/dish_editor_screen.dart';
+import '../../features/cookmode/cook_mode_screen.dart';
 import '../../features/cookbook/cookbook_detail_screen.dart';
 import '../../features/cookbook/cookbook_editor_screen.dart';
 import '../../features/cookbook/recipe_import_screen.dart';
@@ -145,11 +150,44 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
+        // extra: {'recipe': scaled CookbookRecipe, 'fromDishEditor': bool};
+        // without it the saved recipe is loaded at its own servings.
+        path: '/cookbook/:id/cook',
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          final recipe = extra?['recipe'] as CookbookRecipe?;
+          final fromEditor = extra?['fromDishEditor'] as bool? ?? false;
+          return recipe != null
+              ? CookModeScreen(recipe: recipe, fromDishEditor: fromEditor)
+              : _CookModeLoader(
+                  recipeId: int.parse(state.pathParameters['id']!));
+        },
+      ),
+      GoRoute(
         path: '/cookbook/:id',
         builder: (context, state) {
           final id = int.parse(state.pathParameters['id']!);
           return CookbookDetailScreen(recipeId: id);
         },
+      ),
+      // ── Fridge (CR-07) ────────────────────────────────────────────────────
+      GoRoute(
+        path: '/fridge/add',
+        builder: (context, state) => const FridgeAddScreen(),
+      ),
+      GoRoute(
+        path: '/fridge/scan',
+        builder: (context, state) => const FridgeBarcodeScan(),
+      ),
+      GoRoute(
+        path: '/fridge/scan-photo',
+        builder: (context, state) => const FridgeScanPhotoScreen(),
+      ),
+      GoRoute(
+        // extra: Set<int> of fridge item ids chosen in the list.
+        path: '/fridge/cook',
+        builder: (context, state) =>
+            FridgeCookScreen(onlyIds: state.extra as Set<int>?),
       ),
       // ── Shell route (bottom nav) ──────────────────────────────────────────
       StatefulShellRoute.indexedStack(
@@ -166,9 +204,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(
               path: '/kitchen',
               builder: (_, state) => KitchenScreen(
-                initialTab: state.uri.queryParameters['tab'] == 'dishes'
-                    ? KitchenTab.dishes
-                    : KitchenTab.recipes,
+                initialTab: KitchenTab.values.firstWhere(
+                    (t) => t.name == state.uri.queryParameters['tab'],
+                    orElse: () => KitchenTab.recipes),
               ),
             ),
           ]),
@@ -323,6 +361,26 @@ class _CookbookEditorLoader extends ConsumerWidget {
               body: Center(
                   child: Text(AppLocalizations.of(context).cookbookNotFound)))
           : CookbookEditorScreen(initial: recipe),
+    );
+  }
+}
+
+class _CookModeLoader extends ConsumerWidget {
+  final int recipeId;
+  const _CookModeLoader({required this.recipeId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(cookbookRecipeProvider(recipeId));
+    return async.when(
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error: (e, _) => Scaffold(body: Center(child: Text('Error: $e'))),
+      data: (recipe) => recipe == null
+          ? Scaffold(
+              body: Center(
+                  child: Text(AppLocalizations.of(context).cookbookNotFound)))
+          : CookModeScreen(recipe: recipe),
     );
   }
 }

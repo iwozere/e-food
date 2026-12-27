@@ -4,6 +4,8 @@ import 'package:platewise/features/cookbook/cookbook_view.dart';
 import 'package:platewise/models/cookbook_ingredient.dart';
 import 'package:platewise/models/cookbook_recipe.dart';
 import 'package:platewise/models/cookbook_step.dart';
+import 'package:platewise/models/cooked_dish.dart';
+import 'package:platewise/models/dish_item.dart';
 
 final _t0 = DateTime(2026, 12, 1);
 
@@ -45,6 +47,57 @@ CookbookRecipe recipe({
 
 void main() {
   group('CookbookRecipe', () {
+    test('toMealItems scales to fractional servings and drops 0 g rows', () {
+      // 4 servings → 1.5 servings: ratio 0.375.
+      final items = recipe().toMealItems(1.5);
+      expect(items.map((i) => i.name), ['Lentils', 'Olive oil']);
+      expect(items[0].weightG, closeTo(150, 1e-9));
+      expect(items[0].totalKcal, closeTo(525, 1e-9));
+      expect(items[0].totalProteinG, closeTo(37.5, 1e-9));
+      expect(items[1].weightG, closeTo(15, 1e-9));
+      expect(items[1].usdaMatched, isTrue);
+      expect(items.map((i) => i.sortOrder), [0, 1]);
+      final total = items.fold<double>(0, (s, i) => s + i.totalKcal);
+      expect(total, closeTo(recipe().kcalPerServing * 1.5, 1e-9));
+    });
+
+    test('fromDish copies the ingredients and learns the yield', () {
+      final dish = CookedDish(
+        id: 7,
+        name: 'Stew',
+        yieldG: 900,
+        kcalPer100g: 100,
+        photoPath: '/p/stew.jpg',
+        notes: 'spicy',
+        createdAt: _t0,
+        updatedAt: _t0,
+        items: const [
+          DishItem(
+              name: 'Beef',
+              weightG: 600,
+              kcalPer100g: 150,
+              totalKcal: 900,
+              source: 'off',
+              barcode: '123',
+              proteinPer100g: 20),
+          DishItem(name: 'Onion', weightG: 400, kcalPer100g: 0, totalKcal: 0),
+        ],
+      );
+      final r = CookbookRecipe.fromDish(dish, servings: 3);
+      expect(r.id, isNull);
+      expect(r.name, 'Stew');
+      expect(r.servings, 3);
+      expect(r.sourceKind, RecipeSourceKind.dish);
+      expect(r.photoPath, '/p/stew.jpg');
+      expect(r.notes, 'spicy');
+      expect(r.learnedYieldRatio, closeTo(0.9, 1e-9));
+      expect(r.ingredients.map((i) => i.name), ['Beef', 'Onion']);
+      expect(r.ingredients.first.source, 'off');
+      expect(r.ingredients.first.barcode, '123');
+      expect(r.ingredients.first.proteinPer100g, 20);
+      expect(r.kcalPerServing, closeTo(300, 1e-9));
+    });
+
     test('kcal per serving is total over servings, no yield needed', () {
       final r = recipe();
       expect(r.totalKcal, closeTo(1400 + 353.6, 1e-9));

@@ -157,6 +157,23 @@ class MealsRepository {
           totalCarbsG: original.totalCarbsG,
           totalFatG: original.totalFatG,
         );
+      case MealSource.recipeServing:
+        copy = Meal(
+          createdAt: now,
+          photoPath: original.photoPath,
+          name: original.name,
+          totalKcal: original.totalKcal,
+          utensil: original.utensil,
+          modelUsed: original.modelUsed,
+          mealType: Meal.detectTypeFromTime(now),
+          source: MealSource.recipeServing,
+          cookbookRecipeId: original.cookbookRecipeId,
+          servings: original.servings,
+          totalProteinG: original.totalProteinG,
+          totalCarbsG: original.totalCarbsG,
+          totalFatG: original.totalFatG,
+          items: original.items.map((i) => i.copyWith(id: null, mealId: null)).toList(),
+        );
       case MealSource.camera:
         copy = Meal(
           createdAt: now,

@@ -49,6 +49,14 @@ class CookedDishesRepository {
     _bump();
   }
 
+  /// Links [dishId] to the recipe it was cooked from or saved as.
+  Future<void> setTemplate(int dishId, int templateId) async {
+    final db = await AppDatabase.mealsDb;
+    await db.update('recipes', {'template_id': templateId},
+        where: 'id = ?', whereArgs: [dishId]);
+    _bump();
+  }
+
   Future<void> deleteDish(int id) async {
     final db = await AppDatabase.mealsDb;
     // The photo to remove, or null when something else still uses it: logged

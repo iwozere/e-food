@@ -100,12 +100,12 @@ class RecipeImportService {
                   groupName: l.group,
                 ),
             ]
-          : await _enrich(await _normalise(ld, languageCode));
-      draft = _draft(ld, ingredients, RecipeSourceKind.url);
+          : await enrich(await _normalise(ld, languageCode));
+      draft = buildDraft(ld, ingredients, RecipeSourceKind.url);
     } else {
       final extracted = await _extract(
           text: htmlToText(html), images: const [], languageCode: languageCode);
-      draft = _draft(extracted.recipe!, await _enrich(extracted.ingredients),
+      draft = buildDraft(extracted.recipe!, await enrich(extracted.ingredients),
           RecipeSourceKind.url);
     }
 
@@ -128,7 +128,7 @@ class RecipeImportService {
         await _extract(images: bytes, languageCode: languageCode);
     final photo = await _images.saveForHistory(files.first,
         filename: '${const Uuid().v4()}.jpg');
-    return _draft(extracted.recipe!, await _enrich(extracted.ingredients),
+    return buildDraft(extracted.recipe!, await enrich(extracted.ingredients),
             RecipeSourceKind.photo)
         .copyWith(photoPath: photo);
   }
@@ -139,11 +139,11 @@ class RecipeImportService {
         text: text.length > 30000 ? text.substring(0, 30000) : text,
         images: const [],
         languageCode: languageCode);
-    return _draft(extracted.recipe!, await _enrich(extracted.ingredients),
+    return buildDraft(extracted.recipe!, await enrich(extracted.ingredients),
         RecipeSourceKind.text);
   }
 
-  CookbookRecipe _draft(
+  CookbookRecipe buildDraft(
       RawRecipe raw, List<CookbookIngredient> ingredients, String kind) {
     final now = DateTime.now();
     return CookbookRecipe(
@@ -168,7 +168,7 @@ class RecipeImportService {
     required List<Uint8List> images,
     required String languageCode,
   }) async {
-    final raw = await _callGemini(buildRecipeExtractRequest(
+    final raw = await callGemini(buildRecipeExtractRequest(
         text: text, images: images, languageCode: languageCode));
     final ExtractedRecipe extracted;
     try {
@@ -184,7 +184,7 @@ class RecipeImportService {
 
   Future<List<NormalisedIngredient>> _normalise(
       RawRecipe recipe, String languageCode) async {
-    final raw = await _callGemini(buildRecipeNormaliseRequest(
+    final raw = await callGemini(buildRecipeNormaliseRequest(
       lines: recipe.ingredientLines,
       recipeName: recipe.name,
       servings: recipe.servings,
@@ -197,7 +197,7 @@ class RecipeImportService {
     }
   }
 
-  Future<String> _callGemini(Map<String, dynamic> request) async {
+  Future<String> callGemini(Map<String, dynamic> request) async {
     final key = apiKey;
     if (key == null) throw const RecipeImportException(RecipeImportFailure.noApiKey);
     final http.Response res;
@@ -231,7 +231,10 @@ class RecipeImportService {
 
   /// Swaps the model's calorie guesses for USDA values where a match agrees
   /// with the model about what the food is (same rule as photo analysis).
-  Future<List<CookbookIngredient>> _enrich(
+  /// A photo shrunk and encoded for a Gemini request.
+  Future<Uint8List> prepareImage(File f) => _images.resizeForApi(f);
+
+  Future<List<CookbookIngredient>> enrich(
       List<NormalisedIngredient> items) async {
     final out = <CookbookIngredient>[];
     for (final i in items) {

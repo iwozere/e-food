@@ -1,6 +1,8 @@
 import 'cookbook_ingredient.dart';
 import 'cookbook_step.dart';
+import 'cooked_dish.dart';
 import 'dish_item.dart';
+import 'meal_item.dart';
 
 /// Where a cookbook recipe came from.
 abstract final class RecipeSourceKind {
@@ -129,6 +131,62 @@ class CookbookRecipe {
               fatPer100g: i.fatPer100g,
             ),
       ];
+
+  /// [servings] servings as meal rows ("Log a serving"): the ingredients
+  /// scaled from the recipe's own servings, without the ones with no weight.
+  /// Fractional servings are allowed (0.5 steps in the UI).
+  List<MealItem> toMealItems(double servings) {
+    final ratio = this.servings > 0 ? servings / this.servings : 0.0;
+    return [
+      for (final (n, i) in ingredients.where((i) => i.grams > 0).indexed)
+        MealItem(
+          name: i.name,
+          weightG: i.grams * ratio,
+          kcalPer100g: i.kcalPer100g,
+          totalKcal: i.totalKcal * ratio,
+          sortOrder: n,
+          usdaMatched: i.source == 'usda',
+          proteinPer100g: i.proteinPer100g,
+          carbsPer100g: i.carbsPer100g,
+          fatPer100g: i.fatPer100g,
+        ),
+    ];
+  }
+
+  /// A new recipe made from a cooked dish ("Save as recipe"), whose whole
+  /// batch made [servings] servings.
+  factory CookbookRecipe.fromDish(CookedDish dish, {required int servings}) {
+    final now = DateTime.now();
+    return CookbookRecipe(
+      name: dish.name,
+      servings: servings,
+      photoPath: dish.photoPath,
+      sourceKind: RecipeSourceKind.dish,
+      notes: dish.notes,
+      learnedYieldRatio: _yieldRatio(dish),
+      createdAt: now,
+      updatedAt: now,
+      ingredients: [
+        for (final (n, i) in dish.items.indexed)
+          CookbookIngredient(
+            name: i.name,
+            grams: i.weightG,
+            kcalPer100g: i.kcalPer100g,
+            proteinPer100g: i.proteinPer100g,
+            carbsPer100g: i.carbsPer100g,
+            fatPer100g: i.fatPer100g,
+            source: i.source,
+            barcode: i.barcode,
+            sortOrder: n,
+          ),
+      ],
+    );
+  }
+
+  static double? _yieldRatio(CookedDish dish) {
+    final raw = dish.items.fold<double>(0, (s, i) => s + i.weightG);
+    return raw > 0 && dish.yieldG > 0 ? dish.yieldG / raw : null;
+  }
 
   static List<String> parseTags(String? raw) => raw == null || raw.trim().isEmpty
       ? const []

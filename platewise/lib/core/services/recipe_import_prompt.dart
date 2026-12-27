@@ -273,12 +273,14 @@ String? _nonEmpty(String s) => s.isEmpty ? null : s;
 String get geminiRecipeEndpoint =>
     'https://generativelanguage.googleapis.com/v1beta/models/$geminiModel:generateContent';
 
-String _languageName(String code) => switch (code) {
+String geminiLanguageName(String code) => switch (code) {
       'de' => 'German',
       _ => 'English',
     };
 
-const _ingredientRules = '''
+/// Ingredient rules shared by the recipe prompts; `{LANG}` is the display
+/// language.
+const ingredientRules = '''
 For every ingredient:
 - "original_text": the line exactly as written.
 - "group": its section heading (e.g. "Sauce", "Teig"), or null.
@@ -288,7 +290,7 @@ For every ingredient:
 - "kcal_per_100g", "protein_per_100g", "carbs_per_100g", "fat_per_100g": typical values for the ingredient as bought (raw), per 100 g.
 - "optional": true for "optional", "to taste", "for garnish" or "for serving" items.''';
 
-const _ingredientItemSchema = {
+const ingredientItemSchema = {
   'type': 'OBJECT',
   'properties': {
     'original_text': {'type': 'STRING'},
@@ -329,7 +331,7 @@ const recipeExtractSchema = {
       'type': 'ARRAY',
       'items': {'type': 'STRING'},
     },
-    'ingredients': {'type': 'ARRAY', 'items': _ingredientItemSchema},
+    'ingredients': {'type': 'ARRAY', 'items': ingredientItemSchema},
     'steps': {
       'type': 'ARRAY',
       'items': {'type': 'STRING'},
@@ -342,12 +344,12 @@ const recipeExtractSchema = {
 const recipeNormaliseSchema = {
   'type': 'OBJECT',
   'properties': {
-    'ingredients': {'type': 'ARRAY', 'items': _ingredientItemSchema},
+    'ingredients': {'type': 'ARRAY', 'items': ingredientItemSchema},
   },
   'required': ['ingredients'],
 };
 
-Map<String, dynamic> _generationConfig(Map<String, dynamic> schema) => {
+Map<String, dynamic> geminiJsonConfig(Map<String, dynamic> schema) => {
       'maxOutputTokens': 8192,
       'thinkingConfig': {'thinkingLevel': 'low'},
       'responseMimeType': 'application/json',
@@ -360,7 +362,7 @@ Map<String, dynamic> buildRecipeExtractRequest({
   List<Uint8List> images = const [],
   required String languageCode,
 }) {
-  final lang = _languageName(languageCode);
+  final lang = geminiLanguageName(languageCode);
   final prompt = '''
 You read cooking recipes. Extract the recipe from the ${images.isEmpty ? 'text below' : 'image(s)'} into JSON.
 
@@ -371,7 +373,7 @@ You read cooking recipes. Extract the recipe from the ${images.isEmpty ? 'text b
 - "tags": up to 5 short lowercase tags in $lang (meal type, cuisine, diet), e.g. "dinner", "vegetarian".
 - "steps": the instructions as separate steps, in the original language, without numbering.
 
-${_ingredientRules.replaceAll('{LANG}', lang)}
+${ingredientRules.replaceAll('{LANG}', lang)}
 ${text == null ? '' : '\n--- RECIPE TEXT ---\n$text'}''';
   return {
     'contents': [
@@ -388,7 +390,7 @@ ${text == null ? '' : '\n--- RECIPE TEXT ---\n$text'}''';
         ]
       }
     ],
-    'generationConfig': _generationConfig(recipeExtractSchema),
+    'generationConfig': geminiJsonConfig(recipeExtractSchema),
   };
 }
 
@@ -399,14 +401,14 @@ Map<String, dynamic> buildRecipeNormaliseRequest({
   int? servings,
   required String languageCode,
 }) {
-  final lang = _languageName(languageCode);
+  final lang = geminiLanguageName(languageCode);
   final listed = [
     for (final l in lines) '- ${l.group == null ? '' : '[${l.group}] '}${l.text}',
   ].join('\n');
   final prompt = '''
 These are the ingredient lines of the recipe "$recipeName"${servings == null ? '' : ' ($servings servings)'}. Return one entry per line, in the same order. A heading in [brackets] is the line's group.
 
-${_ingredientRules.replaceAll('{LANG}', lang)}
+${ingredientRules.replaceAll('{LANG}', lang)}
 
 $listed''';
   return {
@@ -417,7 +419,7 @@ $listed''';
         ]
       }
     ],
-    'generationConfig': _generationConfig(recipeNormaliseSchema),
+    'generationConfig': geminiJsonConfig(recipeNormaliseSchema),
   };
 }
 
@@ -430,7 +432,7 @@ class RecipeParseException implements Exception {
   String toString() => 'RecipeParseException: $message';
 }
 
-Map<String, dynamic> _decodeObject(String raw) {
+Map<String, dynamic> decodeGeminiObject(String raw) {
   final cleaned = raw
       .replaceAll(RegExp(r'```json\s*'), '')
       .replaceAll(RegExp(r'```\s*'), '')
@@ -492,7 +494,7 @@ class ExtractedRecipe {
 }
 
 ExtractedRecipe parseRecipeExtractResponse(String raw) {
-  final j = _decodeObject(raw);
+  final j = decodeGeminiObject(raw);
   final ingredients = parseNormalisedIngredients(j['ingredients']);
   final name = (j['name'] as Object?)?.toString().trim() ?? '';
   if (j['contains_recipe'] == false || ingredients.isEmpty) {
@@ -523,4 +525,4 @@ ExtractedRecipe parseRecipeExtractResponse(String raw) {
 }
 
 List<NormalisedIngredient> parseRecipeNormaliseResponse(String raw) =>
-    parseNormalisedIngredients(_decodeObject(raw)['ingredients']);
+    parseNormalisedIngredients(decodeGeminiObject(raw)['ingredients']);

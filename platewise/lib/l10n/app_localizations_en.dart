@@ -1095,4 +1095,417 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get importErrorAi =>
       'Gemini couldn\'t read the recipe. Please try again.';
+
+  @override
+  String get sourceRecipe => 'Recipe';
+
+  @override
+  String get logServingButton => 'Log a serving';
+
+  @override
+  String get logServingQuestion => 'How many servings did you eat?';
+
+  @override
+  String mealDetailServings(String count) {
+    return '$count × serving';
+  }
+
+  @override
+  String get mealDetailIngredientsAsLogged => 'Ingredients (as logged)';
+
+  @override
+  String get mealDetailGoToRecipe => 'Go to recipe';
+
+  @override
+  String get mealDetailRecipeDeleted => 'The recipe has been deleted.';
+
+  @override
+  String mealDetailCookedFromRecipe(String date, String recipe) {
+    return 'Cooked $date from $recipe';
+  }
+
+  @override
+  String get dishSaveAsRecipe => 'Save as recipe';
+
+  @override
+  String get dishSaveAsRecipeQuestion =>
+      'How many servings did this batch make?';
+
+  @override
+  String get dishSavedAsRecipe => 'Saved as recipe';
+
+  @override
+  String get cookStart => 'Start cooking';
+
+  @override
+  String get cookModeTooltip => 'Cook mode';
+
+  @override
+  String cookStepOf(int n, int total) {
+    return 'Step $n of $total';
+  }
+
+  @override
+  String cookStartTimer(String time) {
+    return 'Start timer · $time';
+  }
+
+  @override
+  String cookTimerLabel(int n, String time) {
+    return 'Step $n · $time';
+  }
+
+  @override
+  String cookTimerDone(int n) {
+    return 'Step $n · done!';
+  }
+
+  @override
+  String get cookTimerStop => 'Stop timer';
+
+  @override
+  String cookTimerNotificationTitle(String recipe) {
+    return '$recipe: timer done';
+  }
+
+  @override
+  String cookTimerNotificationBody(int n) {
+    return 'Step $n is ready.';
+  }
+
+  @override
+  String get cookTimerChannel => 'Cooking timers';
+
+  @override
+  String get cookBack => 'Back';
+
+  @override
+  String get cookNext => 'Next';
+
+  @override
+  String get cookDoneWeigh => 'Done — weigh the dish';
+
+  @override
+  String get cookNoSteps =>
+      'This recipe has no steps. Check the ingredients, then weigh the dish when it is ready.';
+
+  @override
+  String get cookLeaveTitle => 'Leave cook mode?';
+
+  @override
+  String get cookLeaveBody => 'Running timers will be stopped.';
+
+  @override
+  String get cookLeave => 'Leave';
+
+  @override
+  String get kitchenSegmentFridge => 'Fridge';
+
+  @override
+  String get fridgeEmptyTitle => 'Your fridge is empty';
+
+  @override
+  String get fridgeEmptyBody =>
+      'Add products by scanning a photo of your fridge, scanning barcodes or typing a list. Then see what you can cook.';
+
+  @override
+  String get fridgeLocationFridge => 'Fridge';
+
+  @override
+  String get fridgeLocationFreezer => 'Freezer';
+
+  @override
+  String get fridgeLocationPantry => 'Pantry';
+
+  @override
+  String get fridgeSome => 'some';
+
+  @override
+  String get fridgeExpired => 'expired';
+
+  @override
+  String get fridgeExpiresToday => 'today';
+
+  @override
+  String fridgeExpiresInDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fridgeWhatCanICook => 'What can I cook?';
+
+  @override
+  String get fridgeScanPhoto => 'Scan photo';
+
+  @override
+  String get fridgeScanBarcodes => 'Scan barcodes';
+
+  @override
+  String get fridgeTypeProducts => 'Type products';
+
+  @override
+  String fridgeSelected(int n) {
+    return '$n selected';
+  }
+
+  @override
+  String get fridgeMoveTo => 'Move to…';
+
+  @override
+  String get fridgeFindRecipes => 'Find recipes';
+
+  @override
+  String fridgeRemoved(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n products removed',
+      one: '1 product removed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fridgeItemName => 'Product';
+
+  @override
+  String get fridgeItemGrams => 'Amount in g (optional)';
+
+  @override
+  String get fridgeItemExpires => 'Best before';
+
+  @override
+  String get fridgeItemNoDate => 'No date';
+
+  @override
+  String get fridgeEditItem => 'Edit product';
+
+  @override
+  String get fridgeAddTitle => 'Add products';
+
+  @override
+  String get fridgeQuickListLabel => 'Products';
+
+  @override
+  String get fridgeQuickListHint => 'eggs, 2 tomatoes, 500g minced meat, feta';
+
+  @override
+  String get fridgeQuickListHelp =>
+      'Separate products with commas or new lines. Amounts in g, kg or ml are kept.';
+
+  @override
+  String fridgeAddCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Add $n products',
+      one: 'Add 1 product',
+      zero: 'Add',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fridgeSearchDatabase => 'Search the food database';
+
+  @override
+  String fridgeAdded(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n products added',
+      one: '1 product added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fridgeAddTo => 'Add to';
+
+  @override
+  String fridgeScanAdded(String name) {
+    return 'Added: $name';
+  }
+
+  @override
+  String fridgeScanUnknown(String code) {
+    return 'Unknown product $code';
+  }
+
+  @override
+  String get fridgeScanUnknownAdded =>
+      'Unknown product added. Rename it in the fridge list.';
+
+  @override
+  String fridgeScanCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n products added',
+      one: '1 product added',
+      zero: 'Scan products one after another',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fridgeScanDone => 'Done';
+
+  @override
+  String get fridgeScanPhotoTitle => 'Scan your fridge';
+
+  @override
+  String get fridgeScanPhotoHint =>
+      'Take up to 4 photos of your open fridge, a shelf or groceries on the table.';
+
+  @override
+  String get fridgeScanPhotoButton => 'Find products';
+
+  @override
+  String get fridgeScanPhotoWorking => 'Looking for food…';
+
+  @override
+  String get fridgeScanNothing =>
+      'No food recognised. Try a closer, well-lit photo.';
+
+  @override
+  String get fridgeScanReviewTitle => 'Check what was found';
+
+  @override
+  String get fridgeAlreadyInFridge => 'already at home';
+
+  @override
+  String get fridgeNeedsApiKey =>
+      'Photo scan and new recipe ideas need a Gemini API key (Settings). Everything else works offline.';
+
+  @override
+  String get cookFindIngredientsHint =>
+      'Tap to leave a product out, long-press to make it a must-use.';
+
+  @override
+  String get cookFindFilters => 'Filters';
+
+  @override
+  String get cookFindMaxKcal => 'Max. kcal per serving';
+
+  @override
+  String cookFindFitsToday(int kcal) {
+    return 'Fits today (≤ $kcal)';
+  }
+
+  @override
+  String get cookFindAny => 'Any';
+
+  @override
+  String get cookFindMaxTime => 'Max. time';
+
+  @override
+  String get cookFindMealType => 'Meal';
+
+  @override
+  String get cookFindFromCookbook => 'From your cookbook';
+
+  @override
+  String cookFindHaveOf(int have, int total) {
+    return 'You have $have of $total';
+  }
+
+  @override
+  String cookFindLow(String name) {
+    return '$name (low)';
+  }
+
+  @override
+  String get cookFindMissing => 'Missing';
+
+  @override
+  String get cookFindNoMatches => 'No recipe in your cookbook fits well yet.';
+
+  @override
+  String get cookFindEmptyCookbook =>
+      'Save or import recipes to see matches here.';
+
+  @override
+  String get cookFindNewIdeas => 'Get new ideas';
+
+  @override
+  String get cookFindNewIdeasHint =>
+      'Asks Gemini for 3–5 recipes that use your selection.';
+
+  @override
+  String get cookFindIdeas => 'New ideas';
+
+  @override
+  String get cookFindSave => 'Save to cookbook';
+
+  @override
+  String get cookFindCookNow => 'Cook now';
+
+  @override
+  String get cookFindNothingSelected => 'Select at least one product.';
+
+  @override
+  String get cookFindNoIdeas =>
+      'No ideas came back. Try again with more products.';
+
+  @override
+  String get dietVegetarian => 'Vegetarian';
+
+  @override
+  String get dietVegan => 'Vegan';
+
+  @override
+  String get dietNoPork => 'No pork';
+
+  @override
+  String get dietGlutenFree => 'Gluten-free';
+
+  @override
+  String get settingsSectionKitchen => 'Kitchen';
+
+  @override
+  String get settingsStaples => 'Staples I always have';
+
+  @override
+  String get settingsStaplesHint =>
+      'These don\'t need to be in the fridge list; recipes using them still count as cookable.';
+
+  @override
+  String get settingsAddStaple => 'Add a staple';
+
+  @override
+  String get settingsDiet => 'Diet for new recipe ideas';
+
+  @override
+  String get settingsAutoDeduct => 'Update the fridge after cooking';
+
+  @override
+  String get deductTitle => 'Update your fridge?';
+
+  @override
+  String get deductBody => 'These products went into the dish.';
+
+  @override
+  String get deductUsedUp => 'Used up';
+
+  @override
+  String get deductStillSome => 'Still have some';
+
+  @override
+  String get deductLeft => 'Left';
+
+  @override
+  String get deductDontAsk => 'Don\'t ask again';
+
+  @override
+  String get deductSkip => 'Skip';
+
+  @override
+  String get deductUpdate => 'Update';
 }

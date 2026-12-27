@@ -17,7 +17,11 @@ class AppDatabase {
   static const int _usdaAssetVersion = 2; // v2: added protein/carbs/fat columns
   static const int _sfcdAssetVersion = 1;
 
-  static const int _mealsSchemaVersion = 10;
+  static const int _mealsSchemaVersion = 12;
+
+  /// The current meals schema version, for upgrade tests.
+  @visibleForTesting
+  static const int schemaVersion = _mealsSchemaVersion;
 
   /// File name of the meals database in the documents directory.
   static const String dbFileName = 'platewise.db';
@@ -239,11 +243,39 @@ class AppDatabase {
     'CREATE INDEX idx_dishes_template ON recipes(template_id)',
   ];
 
+  /// v11 (CR-06-D): servings logged straight from a recipe ("Log a serving").
+  static const List<String> _v11Statements = [
+    'ALTER TABLE meals ADD COLUMN servings REAL',
+  ];
+
+  /// v12 (CR-07): the fridge inventory.
+  static const List<String> _v12Statements = [
+    '''
+      CREATE TABLE pantry_items (
+        id               INTEGER PRIMARY KEY AUTOINCREMENT,
+        name             TEXT NOT NULL,
+        match_key        TEXT NOT NULL,
+        quantity_g       REAL,
+        location         TEXT NOT NULL DEFAULT 'fridge',
+        source           TEXT NOT NULL,
+        barcode          TEXT,
+        kcal_per_100g    REAL,
+        protein_per_100g REAL,
+        carbs_per_100g   REAL,
+        fat_per_100g     REAL,
+        expires_on       INTEGER,
+        added_at         INTEGER NOT NULL,
+        updated_at       INTEGER NOT NULL
+      )
+    ''',
+    'CREATE INDEX idx_pantry_match ON pantry_items(match_key)',
+  ];
+
   /// Builds the full meals schema from scratch. [withFts] adds the FTS4 virtual
   /// table; it is false under sqflite_common_ffi (unit tests), whose SQLite
-  /// build rarely includes FTS4.
+  /// build rarely includes FTS4. [upTo] builds an older version, for tests.
   static Future<void> _createSchema(Database db,
-      {required bool withFts, bool withV10 = true}) async {
+      {required bool withFts, int upTo = _mealsSchemaVersion}) async {
     await db.execute(_ddlMeals);
     await db.execute(_ddlMealItems);
     await db.execute(_ddlCachedProducts);
@@ -252,10 +284,12 @@ class AppDatabase {
     for (final idx in _ddlIndexes) {
       await db.execute(idx);
     }
-    if (withV10) {
-      for (final stmt in _v10Statements) {
-        await db.execute(stmt);
-      }
+    for (final stmt in [
+      if (upTo >= 10) ..._v10Statements,
+      if (upTo >= 11) ..._v11Statements,
+      if (upTo >= 12) ..._v12Statements,
+    ]) {
+      await db.execute(stmt);
     }
     if (withFts) {
       await db.execute('CREATE VIRTUAL TABLE meals_fts USING fts4(name, notes)');
@@ -346,6 +380,16 @@ class AppDatabase {
         await db.execute(stmt);
       }
     }
+    if (oldVersion < 11) {
+      for (final stmt in _v11Statements) {
+        await db.execute(stmt);
+      }
+    }
+    if (oldVersion < 12) {
+      for (final stmt in _v12Statements) {
+        await db.execute(stmt);
+      }
+    }
   }
 
   /// Opens an in-memory meals DB and wires it as the active singleton.
@@ -372,7 +416,17 @@ class AppDatabase {
   /// data only), so tests can exercise upgrades from a real old file.
   @visibleForTesting
   static Future<void> createV9Schema(Database db) =>
-      _createSchema(db, withFts: false, withV10: false);
+      _createSchema(db, withFts: false, upTo: 9);
+
+  /// Builds the schema as it was at version 10, for upgrade tests.
+  @visibleForTesting
+  static Future<void> createV10Schema(Database db) =>
+      _createSchema(db, withFts: false, upTo: 10);
+
+  /// Builds the schema as it was at version 11, for upgrade tests.
+  @visibleForTesting
+  static Future<void> createV11Schema(Database db) =>
+      _createSchema(db, withFts: false, upTo: 11);
 
   static Future<void> closeAll() async {
     await _meals?.close();
