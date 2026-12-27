@@ -19,6 +19,8 @@ refresh it from a script when the MRI publishes a new version; show attribution;
 keep SFCD next to BLS in the picker; show the app version so a screenshot tells
 which build the user runs.
 
+Implementation status: CR-11-A and CR-11-F done (2026-12-27); B–E open.
+
 Sub-requests:
 
 - **CR-11-A** — Build script and bundled `bls.db` · raised 2026-12-27
@@ -61,7 +63,7 @@ Sub-requests:
 | API | none; download only |
 | Cadence | "regularly updated", no fixed schedule |
 
-Trimmed to the five values above, the SQLite file is **~1 MB** (USDA is 1.3 MB).
+Trimmed to the five values above, the SQLite file is **~1.6 MB** with both name indexes (USDA is 1.3 MB).
 
 **No recipes.** Dish values are computed from MRI's internal recipes, but ingredient
 lists and steps are not published. BLS improves calorie numbers; it is not a

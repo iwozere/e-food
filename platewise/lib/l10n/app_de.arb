@@ -454,5 +454,6 @@
   "helpOpenInBrowser": "Im Browser öffnen",
   "helpLoadError": "Die Hilfeseiten konnten nicht geöffnet werden.",
   "settingsHelp": "Hilfe",
-  "settingsHelpHint": "So funktionieren die Bildschirme, Datenschutz und FAQ"
+  "settingsHelpHint": "So funktionieren die Bildschirme, Datenschutz und FAQ",
+  "settingsVersionCopied": "Version kopiert"
 }

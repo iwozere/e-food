@@ -2728,6 +2728,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How each screen works, privacy and FAQ'**
   String get settingsHelpHint;
+
+  /// Snackbar after long-pressing the version line at the bottom of Settings
+  ///
+  /// In en, this message translates to:
+  /// **'Version copied'**
+  String get settingsVersionCopied;
 }
 
 class _AppLocalizationsDelegate

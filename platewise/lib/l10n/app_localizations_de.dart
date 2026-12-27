@@ -1598,4 +1598,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsHelpHint =>
       'So funktionieren die Bildschirme, Datenschutz und FAQ';
+
+  @override
+  String get settingsVersionCopied => 'Version kopiert';
 }

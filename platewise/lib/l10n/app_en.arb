@@ -550,5 +550,9 @@
   "helpOpenInBrowser": "Open in browser",
   "helpLoadError": "Couldn't open the help pages.",
   "settingsHelp": "Help",
-  "settingsHelpHint": "How each screen works, privacy and FAQ"
+  "settingsHelpHint": "How each screen works, privacy and FAQ",
+  "settingsVersionCopied": "Version copied",
+  "@settingsVersionCopied": {
+    "description": "Snackbar after long-pressing the version line at the bottom of Settings"
+  }
 }

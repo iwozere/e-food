@@ -108,7 +108,7 @@ Full-screen routes (no bottom nav)
 
 ## ADR-007: Swiss Food Composition Database (SFCD) bundled as an asset
 
-**Decision:** Bundle the SFCD as `assets/db/sfcd.db`, built at dev time via `tool/build_sfcd.py`. The file is not committed to git.
+**Decision:** Bundle the SFCD as `assets/db/sfcd.db`, built at dev time via `tool/build_sfcd.py`. The built file is committed, so a clean checkout builds without running the script.
 
 **Rationale:** The SFCD (~1190 food items, German-language) gives the recipe editor an offline ingredient autocomplete. Network access for ingredient search would hurt UX when creating recipes offline.
 
@@ -210,3 +210,16 @@ Because the application ID changed, Platewise is a separate app to the OS. Data 
 Photo paths are stored as absolute paths, which break when a backup is restored into another sandbox or when iOS moves the app container. `AppDatabase.rebasePhotoPaths` runs on every open and rewrites any path containing `/meal_photos/` that does not start with the current documents directory. New tables with photo paths must be added to that helper.
 
 **Why not relative paths?** Every reader (`Image.file`, delete reference counting, re-analysis) would need to resolve them. Rebasing gives the same robustness with one function and no data migration.
+
+---
+
+## ADR-015: German nutrient database (BLS 4.0) bundled next to USDA and SFCD
+
+**Decision:** Bundle the Bundeslebensmittelschlüssel (BLS) 4.0 from the Max Rubner-Institut as `assets/db/bls.db` (~1.6 MB, 7,140 foods), built by `tool/build_bls.py` and committed. Only names (de/en) and kcal, protein, carbs, fat and fibre per 100 g are kept. A `meta` table records the source version, file date, SHA-256 and citation. Spec: `docs/change-request-11.md`.
+
+**Rationale:** USDA SR Legacy is mostly single ingredients and English; BLS adds ~2,050 recipe-calculated dishes (groups X and Y) and German names. It has been open data under CC BY 4.0 since December 2025 (https://www.blsdb.de/download): commercial use and redistribution of an adapted subset are allowed with attribution, which the app shows in Settings > Data sources.
+
+**Why not an API?** There is none, and the app works offline. The update check (CR-11-E) only opens an issue: a new BLS version can rename columns or change values, so a rebuild needs the change report and an eval run.
+
+**SFCD stays.** The ingredient picker searches both; dropping SFCD can be decided later.
+

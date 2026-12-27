@@ -26,7 +26,7 @@ CI (`.github/workflows/flutter-ci.yml`) runs analyze and test on every push to
 | UI | Flutter (Material 3, `material_ui`), go_router with a 5-tab `StatefulShellRoute` |
 | State | flutter_riverpod 3 |
 | Storage | sqflite, `platewise.db`, schema v13 (FTS4 for history search) |
-| Nutrition data | Bundled SQLite: USDA SR Legacy (`assets/db/usda_nutrition.db`), Swiss Food Composition Database (`assets/db/sfcd.db`) |
+| Nutrition data | Bundled SQLite: USDA SR Legacy (`assets/db/usda_nutrition.db`), Swiss Food Composition Database (`assets/db/sfcd.db`), German BLS 4.0 (`assets/db/bls.db`) |
 | AI | Gemini REST API with JSON response schemas (meal photos, recipe import, fridge scan, recipe ideas) |
 | Barcodes | mobile_scanner + Open Food Facts (cached 30 days) |
 | Secrets | flutter_secure_storage for the Gemini key |
@@ -39,7 +39,7 @@ CI (`.github/workflows/flutter-ci.yml`) runs analyze and test on every push to
 lib/
   core/
     database/   app_database.dart (schema + migrations), one repository per area
-    services/   Gemini, recipe import, fridge AI, USDA/SFCD lookups, images, backup
+    services/   Gemini, recipe import, fridge AI, USDA/SFCD/BLS lookups, images, backup
     units/      unit preferences, formatting and parsing (display only)
     router/     routes and the tab shell
   features/     one folder per area: capture, results, barcode, cookbook, cookmode,
@@ -93,6 +93,7 @@ in the change request that introduced it.
 |---|---|
 | Rebuild the USDA database | `python scripts/build_usda_db.py` |
 | Rebuild the SFCD database | `python tool/build_sfcd.py` (needs `openpyxl`) |
+| Rebuild the BLS database | `python tool/build_bls.py` (needs `openpyxl`; see `docs/release-and-assets.md`) |
 | Regenerate the app icon | `python scripts/build_app_icon.py`, then `dart run flutter_launcher_icons` |
 | Accuracy evaluation | see `tool/eval/README.md` |
 | Help screenshots and clips | see `tool/help_capture/README.md` |

@@ -12,6 +12,7 @@ import 'image_service.dart';
 import 'open_food_facts_service.dart';
 import 'pantry_ai_service.dart';
 import 'recipe_import_service.dart';
+import 'bls_service.dart';
 import 'sfcd_service.dart';
 import 'usda_service.dart';
 
@@ -108,6 +109,8 @@ final offServiceProvider =
     Provider<OpenFoodFactsService>((_) => OpenFoodFactsService());
 
 final sfcdServiceProvider = Provider<SfcdService>((_) => SfcdService());
+
+final blsServiceProvider = Provider<BlsService>((_) => BlsService());
 
 final dailyGoalProvider = FutureProvider<int>((ref) async {
   final prefs = await SharedPreferences.getInstance();

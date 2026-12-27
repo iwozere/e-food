@@ -9,6 +9,7 @@ class AppDatabase {
   static Database? _meals;
   static Database? _usda;
   static Database? _sfcd;
+  static Database? _bls;
 
   /// Bump these whenever a bundled read-only asset DB is rebuilt so that an
   /// existing (stale) copy in the documents directory is overwritten on next
@@ -16,6 +17,7 @@ class AppDatabase {
   /// because the destination file already exists.
   static const int _usdaAssetVersion = 2; // v2: added protein/carbs/fat columns
   static const int _sfcdAssetVersion = 1;
+  static const int _blsAssetVersion = 1; // BLS 4.0 (CR-11)
 
   static const int _mealsSchemaVersion = 13;
 
@@ -456,6 +458,8 @@ class AppDatabase {
     _usda = null;
     await _sfcd?.close();
     _sfcd = null;
+    await _bls?.close();
+    _bls = null;
     hasFts = true;
   }
 
@@ -500,6 +504,22 @@ class AppDatabase {
       await _copyAssetIfStale('assets/db/sfcd.db', dest, _sfcdAssetVersion);
       _sfcd = await openDatabase(dest, readOnly: true);
       return _sfcd;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Returns the cached BLS (German nutrient database) connection, copying the
+  /// bundled asset on first call. Returns null if the asset is missing, so
+  /// callers fall back the same way as for SFCD.
+  static Future<Database?> openBlsDb() async {
+    if (_bls != null) return _bls;
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      final dest = p.join(dir.path, 'bls.db');
+      await _copyAssetIfStale('assets/db/bls.db', dest, _blsAssetVersion);
+      _bls = await openDatabase(dest, readOnly: true);
+      return _bls;
     } catch (_) {
       return null;
     }
