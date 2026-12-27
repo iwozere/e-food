@@ -293,17 +293,20 @@ class _BarcodeResultScreenState extends ConsumerState<BarcodeResultScreen>
             onChanged: (t) => setState(() => _mealType = t),
           ),
           const SizedBox(height: 24),
-          // Actions
-          Row(children: [
-            Expanded(
-              child: FilledButton.icon(
-                onPressed: _logMeal,
-                icon: const Icon(Icons.check),
-                label: Text(l.barcodeLogMeal),
-              ),
+          // Actions, stacked full width: side by side, German labels
+          // ("Diese Mahlzeit erfassen", "Hinzufügen zu…") wrapped to 3 lines.
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: _logMeal,
+              icon: const Icon(Icons.check),
+              label: Text(l.barcodeLogMeal),
             ),
-            const SizedBox(width: 12),
-            OutlinedButton.icon(
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
               onPressed: () {
                 final kcalPer100 = _kcalPer100 ?? p.kcalPer100g;
                 if (widget.pickMode) {
@@ -332,7 +335,7 @@ class _BarcodeResultScreenState extends ConsumerState<BarcodeResultScreen>
               icon: const Icon(Icons.menu_book),
               label: Text(widget.pickMode ? l.barcodeAddToDish : l.barcodeAddTo),
             ),
-          ]),
+          ),
           if (!widget.pickMode) ...[
             const SizedBox(height: 8),
             SizedBox(
