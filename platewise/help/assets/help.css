@@ -1,0 +1,193 @@
+/* Platewise help (CR-10). One stylesheet for the website and the in-app
+   viewer. No external fonts or resources: the pages must work offline. */
+
+:root {
+  --green: #1b4332;
+  --green-soft: #2d6a4f;
+  --amber: #f4a523;
+  --bg: #fff8f0;
+  --card: #ffffff;
+  --text: #1f2a24;
+  --muted: #5c6b63;
+  --line: #e8e0d6;
+  --tip-bg: #fff3dc;
+  --shadow: 0 1px 3px rgb(0 0 0 / 0.08), 0 6px 20px rgb(0 0 0 / 0.06);
+  color-scheme: light;
+}
+
+/* Website: follow the system unless help.js set a theme. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --green: #95d5b2;
+    --green-soft: #74c69d;
+    --bg: #121714;
+    --card: #1b221e;
+    --text: #e6ece8;
+    --muted: #a3b1a9;
+    --line: #2c3631;
+    --tip-bg: #2e2717;
+    --shadow: none;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --green: #95d5b2;
+  --green-soft: #74c69d;
+  --bg: #121714;
+  --card: #1b221e;
+  --text: #e6ece8;
+  --muted: #a3b1a9;
+  --line: #2c3631;
+  --tip-bg: #2e2717;
+  --shadow: none;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+a { color: var(--green-soft); }
+
+.masthead {
+  background: #1b4332;
+  color: #fff;
+  padding: 28px 20px 24px;
+}
+.masthead .inner, main, footer { max-width: 760px; margin: 0 auto; }
+.masthead h1 { margin: 0 0 4px; font-size: 1.7rem; letter-spacing: -0.01em; }
+.masthead p { margin: 0; opacity: 0.85; }
+.masthead .lang { float: right; font-size: 0.9rem; }
+.masthead .lang a { color: #fff; opacity: 0.85; }
+.masthead .lang a[aria-current] { opacity: 1; font-weight: 600; text-decoration: none; }
+
+main { padding: 8px 16px 32px; }
+
+ul.toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+ul.toc a {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+ul.toc a:hover, ul.toc a:focus-visible { border-color: var(--green-soft); }
+
+section {
+  background: var(--card);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  padding: 20px 20px 12px;
+  margin: 20px 0;
+  scroll-margin-top: 12px;
+  overflow: hidden; /* contains the floated figure */
+}
+section h2 {
+  margin: 0 0 8px;
+  font-size: 1.3rem;
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+section h2 .icon { font-size: 1.2rem; }
+section h3 { margin: 18px 0 6px; font-size: 1.05rem; }
+section p, section li { max-width: 62ch; }
+section ol, section ul { padding-left: 1.3em; }
+section li { margin: 4px 0; }
+
+.ui {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+figure {
+  float: right;
+  clear: right;
+  width: 220px;
+  margin: 4px 0 12px 20px;
+  text-align: center;
+}
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  background: var(--bg);
+}
+figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+
+/* Narrow screens (the app): figures go full width above the steps. */
+@media (max-width: 560px) {
+  figure { float: none; width: min(280px, 80%); margin: 8px auto 16px; }
+}
+
+/* Clips with a poster: help.js swaps the poster for the loop on demand when
+   the reader prefers reduced motion. */
+figure .play {
+  margin-top: 8px;
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--green-soft);
+  background: transparent;
+  color: var(--green-soft);
+}
+
+.tip {
+  clear: both;
+  background: var(--tip-bg);
+  border-left: 4px solid var(--amber);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 12px 0;
+}
+.tip strong:first-child { margin-right: 4px; }
+
+details { border-top: 1px solid var(--line); padding: 10px 0; }
+details:first-of-type { border-top: 0; }
+summary { cursor: pointer; font-weight: 600; }
+details p { margin: 8px 0 0; }
+
+footer {
+  padding: 8px 16px 40px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* Language picker page (website only). */
+.picker { text-align: center; padding: 40px 16px; }
+.picker a {
+  display: inline-block;
+  margin: 8px;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+}

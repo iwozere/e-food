@@ -544,5 +544,11 @@
   "measureNeedsWeight": "How much does 1 {unit} weigh?",
   "@measureNeedsWeight": {"placeholders": {"unit": {"type": "String"}}},
   "measureMissingOnSave": "Enter how much one measure weighs for: {names}",
-  "@measureMissingOnSave": {"placeholders": {"names": {"type": "String"}}}
+  "@measureMissingOnSave": {"placeholders": {"names": {"type": "String"}}},
+  "helpTitle": "Help",
+  "helpTooltip": "Help for this screen",
+  "helpOpenInBrowser": "Open in browser",
+  "helpLoadError": "Couldn't open the help pages.",
+  "settingsHelp": "Help",
+  "settingsHelpHint": "How each screen works, privacy and FAQ"
 }

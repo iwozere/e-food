@@ -54,6 +54,9 @@ dependencies:
   wakelock_plus: ^1.8.2
   flutter_local_notifications: ^23.2.0
   timezone: ^0.11.2
+  # Offline help pages bundled from help/ (CR-10)
+  webview_flutter: ^4.14.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -69,6 +72,13 @@ flutter:
     - assets/db/usda_nutrition.db
     - assets/db/sfcd.db
     - assets/data/kitchen_measures.json
+    # Help pages (CR-10). help/index.html is for the website only.
+    - help/en/
+    - help/de/
+    - help/assets/
+    - help/media/
+    - help/media/en/
+    - help/media/de/
 
 # App launcher icon (regenerate masters via scripts/build_app_icon.py, then run
 # `dart run flutter_launcher_icons`).

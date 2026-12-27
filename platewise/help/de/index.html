@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platewise Hilfe</title>
+<meta name="description" content="So nutzt du Platewise: Kalorien per Foto schätzen, Barcodes, Rezepte, gekochte Gerichte, Kühlschrank, Verlauf und Einstellungen.">
+<link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="inner">
+    <div class="lang"><a href="../en/index.html">English</a> · <a href="index.html" aria-current="page">Deutsch</a></div>
+    <h1>Platewise Hilfe</h1>
+    <p>So funktionieren die Bildschirme, und das passiert mit deinen Daten.</p>
+  </div>
+</header>
+
+<main>
+
+<nav aria-label="Themen">
+  <ul class="toc">
+    <li><a href="#start">Erste Schritte</a></li>
+    <li><a href="#capture">Foto-Schätzung</a></li>
+    <li><a href="#barcode">Barcode</a></li>
+    <li><a href="#kitchen">Küche</a></li>
+    <li><a href="#cookbook">Rezepte</a></li>
+    <li><a href="#cookmode">Kochmodus</a></li>
+    <li><a href="#dishes">Gekochte Gerichte</a></li>
+    <li><a href="#fridge">Kühlschrank</a></li>
+    <li><a href="#history">Verlauf</a></li>
+    <li><a href="#insights">Statistiken</a></li>
+    <li><a href="#settings">Einstellungen</a></li>
+    <li><a href="#units">Einheiten</a></li>
+    <li><a href="#privacy">Datenschutz</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+</nav>
+
+<section id="start">
+  <h2><span class="icon" aria-hidden="true">👋</span>Erste Schritte</h2>
+  <p>Platewise schätzt die Kalorien auf deinem Teller anhand eines Fotos. Eine Gabel, ein Messer
+  oder ein Löffel neben dem Teller dient als Maßstab: Weil die App die Länge kennt, kann sie die
+  Portionsgröße beurteilen.</p>
+  <p>Unten hat die App fünf Reiter:</p>
+  <ul>
+    <li><span class="ui">Erfassen</span>: die Kamera. Fotografiere eine Mahlzeit oder scanne einen Barcode.</li>
+    <li><span class="ui">Küche</span>: deine Rezepte, gekochten Gerichte und der Kühlschrank.</li>
+    <li><span class="ui">Verlauf</span>: alles, was du erfasst hast, Tag für Tag.</li>
+    <li><span class="ui">Statistiken</span>: Durchschnitte, Serien und deine häufigsten Mahlzeiten.</li>
+    <li><span class="ui">Einstellungen</span>: Besteck, Tagesziel, KI-Schlüssel, Einheiten, Backup.</li>
+  </ul>
+  <h3>Los geht's</h3>
+  <ol>
+    <li>Hol dir einen kostenlosen Gemini-API-Schlüssel: Öffne <span class="ui">Einstellungen</span> →
+      <span class="ui">KI-Modell</span> und folge dem Link zu <span class="ui">Google AI Studio</span>.
+      Eine Kreditkarte brauchst du nicht.</li>
+    <li>Füge den Schlüssel ein und tippe auf <span class="ui">Schlüssel speichern</span>. Die App prüft ihn sofort.</li>
+    <li>Wähle unter <span class="ui">Einstellungen</span> → <span class="ui">Aufnahme</span> dein übliches
+      Besteck und prüfe seine Länge.</li>
+  </ol>
+  <p class="tip"><strong>Tipp:</strong> Die Schaltfläche <span class="ui">?</span> oben auf jedem
+  Bildschirm öffnet diese Hilfe beim passenden Thema.</p>
+</section>
+
+<section id="capture">
+  <h2><span class="icon" aria-hidden="true">📷</span>Foto-Schätzung</h2>
+  <figure>
+    <img src="../media/de/capture.png" width="360" height="780" loading="lazy"
+      alt="Kamerabildschirm mit Besteck-Auswahl, Auslöser und einer Leiste mit den letzten Mahlzeiten.">
+    <figcaption>Der Reiter Erfassen</figcaption>
+  </figure>
+  <ol>
+    <li>Leg das Besteck flach neben den Teller, vollständig im Bild.</li>
+    <li>Prüfe die Besteck-Auswahl über dem Auslöser (<span class="ui">Gabel</span>,
+      <span class="ui">Messer</span> oder <span class="ui">Löffel</span>).</li>
+    <li>Tippe auf den Auslöser oder wähle über die Galerie ein vorhandenes Foto.</li>
+    <li>Warte ein paar Sekunden, während Gemini das Foto analysiert.</li>
+  </ol>
+  <h3>Das Ergebnis prüfen</h3>
+  <figure>
+    <img src="../media/de/results.png" width="360" height="780" loading="lazy"
+      alt="Ergebnisbildschirm mit einer Karte pro Lebensmittel, mit Gewicht und Kalorien.">
+    <figcaption>Analyse-Ergebnis</figcaption>
+  </figure>
+  <p>Jedes Lebensmittel bekommt eine Karte mit Gewicht und Energie. Du kannst:</p>
+  <ul>
+    <li>das Gewicht mit <span class="ui">−</span>/<span class="ui">+</span> (in 10-g-Schritten) ändern oder eintippen;</li>
+    <li>eine Zutat umbenennen oder ihre Energie pro 100 g und die Makros korrigieren;</li>
+    <li>eine Zutat entfernen oder mit <span class="ui">Zutat hinzufügen</span> ergänzen;</li>
+    <li>den Mahlzeittyp wählen und eine Notiz hinzufügen.</li>
+  </ul>
+  <p>Tippe auf <span class="ui">Mahlzeit speichern</span>, um sie zu erfassen.</p>
+  <p>Die <span class="ui">Maßstab-Konfidenz</span> zeigt, wie gut das Besteck gemessen werden konnte.
+  Ist sie <span class="ui">Niedrig</span>, können die Portionen danebenliegen: Tippe auf
+  <span class="ui">Erneut aufnehmen</span> und fotografiere das ganze Besteck flach liegend.</p>
+  <p class="tip"><strong>Tipp:</strong> Die Leiste über dem Auslöser zeigt deine letzten Mahlzeiten.
+  Tippe auf eine, um sie ohne Foto für heute erneut zu erfassen.</p>
+  <h3>Keine Verbindung?</h3>
+  <p>Ist Gemini nicht erreichbar, wähle <span class="ui">Für später speichern</span>. Das Foto
+  erscheint im <a href="#history">Verlauf</a> als <em>ausstehend</em>; öffne es und tippe auf
+  <span class="ui">Jetzt analysieren</span>, sobald du wieder online bist.</p>
+</section>
+
+<section id="barcode">
+  <h2><span class="icon" aria-hidden="true">🏷️</span>Barcode</h2>
+  <figure>
+    <img src="../media/de/barcode.png" width="360" height="780" loading="lazy"
+      alt="Produktbildschirm nach einem Barcode-Scan, mit Mengenfeld und Nährwerten pro 100 g.">
+    <figcaption>Ein gescanntes Produkt</figcaption>
+  </figure>
+  <ol>
+    <li>Tippe im Reiter <span class="ui">Erfassen</span> oben rechts auf die Barcode-Schaltfläche.</li>
+    <li>Richte die Kamera auf den Barcode der Verpackung.</li>
+    <li>Das Produkt wird in Open Food Facts gesucht. Gib an: <span class="ui">Wie viel hattest du?</span></li>
+    <li>Tippe auf <span class="ui">Diese Mahlzeit erfassen</span>.</li>
+  </ol>
+  <p>Weitere Möglichkeiten auf dem Produktbildschirm:</p>
+  <ul>
+    <li><span class="ui">Weitere Zutaten hinzufügen</span> öffnet <span class="ui">Mahlzeit zusammenstellen</span>:
+      Scanne oder ergänze mehrere Produkte und erfasse sie zusammen als eine Mahlzeit.</li>
+    <li><span class="ui">Hinzufügen zu…</span> legt das Produkt in ein <a href="#dishes">gekochtes Gericht</a>
+      oder ein vorhandenes <a href="#cookbook">Rezept</a>.</li>
+  </ul>
+  <p>Ist ein Produkt unbekannt, tippe auf <span class="ui">Manuell eingeben</span> und übernimm die
+  Werte vom Etikett. Du kannst es auch für alle bei Open Food Facts eintragen.</p>
+</section>
+
+<section id="kitchen">
+  <h2><span class="icon" aria-hidden="true">🍳</span>Küche</h2>
+  <p>Der Reiter Küche hat drei Bereiche, die du oben umschaltest:</p>
+  <ul>
+    <li><a href="#cookbook"><span class="ui">Rezepte</span></a>: Gerichte, die du kochen willst, pro Portion.</li>
+    <li><a href="#dishes"><span class="ui">Gekochte Gerichte</span></a>: etwas, das du wirklich gekocht und
+      gewogen hast, etwa ein Topf Suppe. Davon erfasst du Portionen nach Gewicht.</li>
+    <li><a href="#fridge"><span class="ui">Kühlschrank</span></a>: was du zu Hause hast und was du daraus kochen kannst.</li>
+  </ul>
+  <p>Die Schaltfläche <span class="ui">+</span> fügt dem gerade gezeigten Bereich etwas hinzu.</p>
+  <p class="tip"><strong>Rezept oder gekochtes Gericht?</strong> Ein Rezept ist der Plan: Zutaten für
+  eine Anzahl Portionen. Wenn du es kochst, macht <span class="ui">Jetzt kochen</span> daraus ein
+  gekochtes Gericht mit den echten Mengen und dem Gewicht des fertigen Essens.</p>
+</section>
+
+<section id="cookbook">
+  <h2><span class="icon" aria-hidden="true">📖</span>Rezepte</h2>
+  <figure>
+    <img src="../media/de/recipe.png" width="360" height="780" loading="lazy"
+      alt="Rezeptbildschirm mit Portionsauswahl, Zutatenliste und den Schaltflächen Jetzt kochen, Kochen starten und Portion eintragen.">
+    <figcaption>Ein Rezept</figcaption>
+  </figure>
+  <h3>Rezepte hinzufügen</h3>
+  <p>Tippe im Bereich Rezepte auf <span class="ui">+</span> und wähle:</p>
+  <ul>
+    <li><span class="ui">Neues Rezept</span>: selbst eingeben. Wähle Zutaten aus der Lebensmittel-Datenbank,
+      dann sind die Kalorien gleich da.</li>
+    <li><span class="ui">Aus Link importieren</span>: die Adresse einer Rezeptseite einfügen.</li>
+    <li><span class="ui">Aus Foto importieren</span>: ein oder mehrere Fotos von Kochbuchseiten, Karten oder Screenshots.</li>
+    <li><span class="ui">Rezepttext einfügen</span>: aus einer Nachricht, einer Notiz oder einer Webseite.</li>
+  </ul>
+  <p>Importe werden in Gramm umgerechnet und mit der Lebensmittel-Datenbank abgeglichen. Danach
+  siehst du <span class="ui">Importiertes Rezept prüfen</span>: Zutaten mit von der KI geschätzten
+  Kalorien sind hervorgehoben, damit du sie korrigieren oder stattdessen in der Datenbank suchen kannst.</p>
+  <h3>Ein Rezept nutzen</h3>
+  <ul>
+    <li>Ändere die Portionen mit <span class="ui">−</span>/<span class="ui">+</span>; alle Mengen passen sich an.</li>
+    <li><span class="ui">Portion eintragen</span>: du hast es gegessen, ohne zu wiegen, zum Beispiel bei Freunden.</li>
+    <li><span class="ui">Kochen starten</span>: öffnet den <a href="#cookmode">Kochmodus</a>.</li>
+    <li><span class="ui">Jetzt kochen</span>: du hast es gekocht und willst das Ergebnis wiegen. Passe die
+      Mengen an das an, was du wirklich verwendet hast; so entsteht ein <a href="#dishes">gekochtes Gericht</a>.</li>
+  </ul>
+  <p>Die Suche findet Rezepte nach Name oder Zutat. <span class="ui">Sortieren</span> ordnet nach letzter
+  Änderung, Name oder Kalorien pro Portion. Markiere Favoriten mit dem Stern; sie stehen oben.</p>
+</section>
+
+<section id="cookmode">
+  <h2><span class="icon" aria-hidden="true">⏲️</span>Kochmodus</h2>
+  <figure>
+    <img src="../media/de/cookmode.png" width="360" height="780" loading="lazy"
+      alt="Kochmodus mit einem Rezeptschritt in großer Schrift und einer Timer-Schaltfläche.">
+    <figcaption>Ein Schritt nach dem anderen</figcaption>
+  </figure>
+  <p>Der Kochmodus zeigt einen Schritt nach dem anderen in großer Schrift und hält den Bildschirm an.</p>
+  <ul>
+    <li>Wische oder nutze <span class="ui">Zurück</span> und <span class="ui">Weiter</span>.</li>
+    <li>Nennt ein Schritt eine Zeit, tippe auf <span class="ui">Timer starten</span>. Mehrere Timer können
+      gleichzeitig laufen; ist einer fertig, bekommst du eine Benachrichtigung, auch bei gesperrtem Handy.</li>
+    <li>Die Listen-Schaltfläche oben zeigt die Zutaten.</li>
+    <li>Beim letzten Schritt öffnet <span class="ui">Fertig – Gericht wiegen</span> den Bildschirm
+      <span class="ui">Jetzt kochen</span>: Passe die Mengen an und gib das Gewicht des fertigen Essens ein.
+      So wird es als <a href="#dishes">gekochtes Gericht</a> gespeichert.</li>
+  </ul>
+  <p>Führst du eine <a href="#fridge">Kühlschrank-Liste</a>, fragt die App danach, welche Produkte du aufgebraucht hast.</p>
+</section>
+
+<section id="dishes">
+  <h2><span class="icon" aria-hidden="true">🍲</span>Gekochte Gerichte</h2>
+  <figure>
+    <img src="../media/de/dish.png" width="360" height="780" loading="lazy"
+      alt="Bildschirm eines gekochten Gerichts mit Ertrag, Kalorien pro 100 g und der Schaltfläche Portion erfassen.">
+    <figcaption>Ein gekochtes Gericht</figcaption>
+  </figure>
+  <p>Ein gekochtes Gericht ist für alles, was du in größerer Menge kochst und über mehrere Mahlzeiten isst.</p>
+  <ol>
+    <li>Tippe im Bereich Gekochte Gerichte auf <span class="ui">+</span> oder bei einem Rezept auf
+      <span class="ui">Jetzt kochen</span>.</li>
+    <li>Füge die Zutaten mit ihrem Rohgewicht hinzu.</li>
+    <li>Wenn es fertig ist, wiege das ganze Gericht (ohne Topf) und trage es als
+      <span class="ui">Ertrag</span> ein.</li>
+    <li>Die App berechnet die Energie pro 100 g des gekochten Essens.</li>
+  </ol>
+  <p>Jedes Mal, wenn du davon isst, öffne das Gericht, tippe auf <span class="ui">Portion erfassen</span>
+  und gib an, wie viel du genommen hast. Am genauesten ist es, den Teller zu wiegen.</p>
+  <p>Im Menü eines Gerichts findest du <span class="ui">Als Rezept speichern</span>, um es später wieder
+  zu kochen. Langes Drücken auf ein Gericht in der Liste bietet <span class="ui">Duplizieren</span>.</p>
+</section>
+
+<section id="fridge">
+  <h2><span class="icon" aria-hidden="true">🧊</span>Kühlschrank</h2>
+  <figure>
+    <img src="../media/de/fridge.png" width="360" height="780" loading="lazy"
+      alt="Kühlschrank-Liste, gruppiert nach Kühlschrank, Tiefkühler und Vorrat, mit Mindesthaltbarkeitsdaten.">
+    <figcaption>Was du zu Hause hast</figcaption>
+  </figure>
+  <h3>Produkte hinzufügen</h3>
+  <p>Tippe im Bereich Kühlschrank auf <span class="ui">+</span> und wähle:</p>
+  <ul>
+    <li><span class="ui">Foto scannen</span>: bis zu 4 Fotos vom offenen Kühlschrank, einem Regal oder
+      Einkäufen auf dem Tisch. Du prüfst die Liste, bevor etwas hinzugefügt wird.</li>
+    <li><span class="ui">Barcodes scannen</span>: Produkte nacheinander scannen.</li>
+    <li><span class="ui">Produkte eingeben</span>: zum Beispiel <em>Eier, 2 Tomaten, 500g Hackfleisch, Feta</em>.</li>
+  </ul>
+  <h3>Die Liste verwalten</h3>
+  <ul>
+    <li>Tippe auf ein Produkt, um Menge, Ort oder Mindesthaltbarkeit zu ändern.</li>
+    <li>Wische nach links, um es zu entfernen.</li>
+    <li>Drücke lange, um mehrere auszuwählen, dann <span class="ui">Verschieben nach…</span> oder gemeinsam entfernen.</li>
+  </ul>
+  <h3>Was kann ich kochen?</h3>
+  <figure>
+    <img src="../media/de/fridge-cook.png" width="360" height="780" loading="lazy"
+      alt="Rezeptsuche mit Rezepten aus deinem Kochbuch und wie viele ihrer Zutaten du hast.">
+    <figcaption>Rezepte, die zu deinem Kühlschrank passen</figcaption>
+  </figure>
+  <ol>
+    <li>Tippe auf <span class="ui">Was kann ich kochen?</span> oder wähle Produkte aus und tippe auf
+      <span class="ui">Rezepte finden</span>.</li>
+    <li>Tippe auf ein Produkt, um es wegzulassen; drücke lange, damit es auf jeden Fall verwendet wird.</li>
+    <li><span class="ui">Filter</span> begrenzen Kalorien pro Portion (oder was heute noch <em>passt</em>),
+      Zeit und Mahlzeit.</li>
+    <li><span class="ui">Aus deinem Kochbuch</span> zeigt, wie viele Zutaten du für jedes Rezept hast.</li>
+    <li><span class="ui">Neue Ideen holen</span> fragt Gemini nach 3–5 neuen Rezepten mit deiner Auswahl.
+      Speichere die, die dir gefallen, in deinem Kochbuch.</li>
+  </ol>
+  <p class="tip"><strong>Tipp:</strong> Trage Salz, Öl und andere Grundzutaten unter
+  <a href="#settings">Einstellungen</a> → <span class="ui">Küche</span> als <em>immer im Haus</em> ein.
+  Sie gelten als vorhanden, ohne auf der Liste zu stehen.</p>
+</section>
+
+<section id="history">
+  <h2><span class="icon" aria-hidden="true">🗓️</span>Verlauf</h2>
+  <figure>
+    <img src="../media/de/history.png" width="360" height="780" loading="lazy"
+      alt="Verlauf mit Wochen-Balkendiagramm, Ziellinie und Mahlzeiten nach Tagen gruppiert.">
+    <figcaption>Mahlzeiten-Verlauf</figcaption>
+  </figure>
+  <p>Das Diagramm zeigt die letzten Tage im Vergleich zu deinem Tagesziel. Darunter stehen die
+  Mahlzeiten nach Tagen, mit Tagessumme.</p>
+  <ul>
+    <li>Tippe auf eine Mahlzeit, um ihre Zutaten zu sehen; mit <span class="ui">Mahlzeit bearbeiten</span> korrigierst du sie.</li>
+    <li>Tippe auf den Stern, um Favoriten zu markieren; der Filter <span class="ui">Favoriten</span> zeigt nur diese.</li>
+    <li>Drücke lange auf eine Mahlzeit für <span class="ui">Auf heute kopieren</span>, praktisch für Mahlzeiten, die du oft isst.</li>
+    <li>Wische nach links, um eine Mahlzeit zu löschen.</li>
+    <li>Die Suche findet Mahlzeiten nach Namen.</li>
+  </ul>
+  <p>Als <em>ausstehend</em> markierte Mahlzeiten wurden ohne Analyse gespeichert. Öffne eine und tippe
+  auf <span class="ui">Jetzt analysieren</span>.</p>
+</section>
+
+<section id="insights">
+  <h2><span class="icon" aria-hidden="true">📊</span>Statistiken</h2>
+  <figure>
+    <img src="../media/de/insights.png" width="360" height="780" loading="lazy"
+      alt="Statistiken mit aktueller Serie, durchschnittlicher Tageszufuhr und Makros.">
+    <figcaption>Statistiken</figcaption>
+  </figure>
+  <ul>
+    <li><span class="ui">Aktuelle Serie</span>: Tage in Folge mit mindestens einer erfassten Mahlzeit.</li>
+    <li><span class="ui">Durchschnittliche Tageszufuhr</span> der letzten 7 oder 30 Tage.</li>
+    <li><span class="ui">Durchschnittliche Tages-Makros</span>: Eiweiß, Kohlenhydrate und Fett.</li>
+    <li><span class="ui">Diese Woche</span>: erfasste Tage und Tage über dem Ziel.</li>
+    <li><span class="ui">Am häufigsten erfasst</span>.</li>
+  </ul>
+</section>
+
+<section id="settings">
+  <h2><span class="icon" aria-hidden="true">⚙️</span>Einstellungen</h2>
+  <figure>
+    <img src="../media/de/settings.png" width="360" height="780" loading="lazy"
+      alt="Einstellungen mit Besteck-Auswahl, Tagesziel und dem Bereich KI-Modell.">
+    <figcaption>Einstellungen</figcaption>
+  </figure>
+  <ul>
+    <li><span class="ui">Aufnahme</span>: mit welchem Besteck die Kamera startet und wie lang jedes ist.
+      Miss dein eigenes Besteck einmal nach, das verbessert die Schätzung.</li>
+    <li><span class="ui">Tägliches Kalorienziel</span>: für Verlauf und Statistiken.</li>
+    <li><span class="ui">KI-Modell</span>: dein Gemini-API-Schlüssel.</li>
+    <li><a href="#units"><span class="ui">Einheiten</span></a>: Gramm oder Unzen, kcal oder kJ, cm oder Zoll,
+      Küchenmaße.</li>
+    <li><span class="ui">Küche</span>: Zutaten, die du immer im Haus hast, deine Ernährungsweise für neue
+      Rezeptideen und ob der Kühlschrank nach dem Kochen aktualisiert wird.</li>
+    <li><span class="ui">Speicher</span>: <span class="ui">Als CSV exportieren</span>,
+      <span class="ui">Backup erstellen</span>, <span class="ui">Aus Backup wiederherstellen</span> und
+      <span class="ui">Gesamten Verlauf löschen</span>.</li>
+  </ul>
+  <p class="tip"><strong>Backups:</strong> Ein Backup enthält alle Mahlzeiten, Fotos, Rezepte und den
+  Kühlschrank. Bewahre es sicher auf, zum Beispiel in deinem Cloud-Speicher. Beim Wiederherstellen
+  wird alles ersetzt, was gerade in der App ist.</p>
+</section>
+
+<section id="units">
+  <h2><span class="icon" aria-hidden="true">⚖️</span>Einheiten</h2>
+  <figure>
+    <img src="../media/de/units.png" width="360" height="780" loading="lazy"
+      alt="Einheiten-Einstellungen mit Schaltern für Gewicht, Energie und Besteck-Länge sowie der Option Küchenmaße.">
+    <figcaption>Einheiten</figcaption>
+  </figure>
+  <ul>
+    <li><span class="ui">Gewicht</span>: Gramm und Kilogramm oder Unzen und Pfund.</li>
+    <li><span class="ui">Energie</span>: kcal oder kJ.</li>
+    <li><span class="ui">Besteck-Länge</span>: cm oder Zoll.</li>
+  </ul>
+  <p>Einheiten ändern nur, wie Zahlen angezeigt und eingegeben werden. Deine Daten bleiben gleich,
+  du kannst also jederzeit wechseln.</p>
+  <h3>Küchenmaße</h3>
+  <p>Sind <span class="ui">Küchenmaße</span> eingeschaltet, können Rezeptzutaten und Kühlschrank-Produkte
+  Stück, Teelöffel, Esslöffel, Tassen, ml oder eine Prise verwenden, zum Beispiel <em>3 Stk. Eier</em>.
+  Die App zeigt das Gewicht daneben (<em>≈ 150 g</em>) und rechnet die Kalorien mit dem Gewicht. Bei
+  ungewöhnlichen Produkten fragt sie einmal, wie viel eine Einheit wiegt.</p>
+</section>
+
+<section id="privacy">
+  <h2><span class="icon" aria-hidden="true">🔒</span>Datenschutz</h2>
+  <p>Platewise hat kein Konto und keinen eigenen Server. Deine Mahlzeiten, Fotos, Rezepte und der
+  Kühlschrank werden nur auf deinem Handy gespeichert.</p>
+  <p>Daten verlassen das Handy nur für diese Funktionen:</p>
+  <ul>
+    <li><strong>Google Gemini</strong>, mit deinem eigenen API-Schlüssel: Mahlzeit-Fotos, die du analysierst,
+      Rezeptfotos, -texte und -seiten, die du importierst, Kühlschrank-Fotos und die Produkte, die du
+      für neue Rezeptideen auswählst.</li>
+    <li><strong>Open Food Facts</strong>: die Barcode-Nummer, wenn du ein Produkt scannst.</li>
+    <li><strong>Rezept-Webseiten</strong>: die Seite, die du importierst, wird von dieser Seite geladen.</li>
+  </ul>
+  <p>Die Lebensmittel-Datenbank für die Kalorien ist in die App eingebaut und funktioniert offline.
+  Dein API-Schlüssel liegt im sicheren Speicher des Handys. Backups und CSV-Exporte sind Dateien, die
+  du selbst erstellst und weitergibst.</p>
+</section>
+
+<section id="faq">
+  <h2><span class="icon" aria-hidden="true">💬</span>FAQ</h2>
+  <details>
+    <summary>Die App meldet, der API-Schlüssel fehle oder sei ungültig.</summary>
+    <p>Öffne Einstellungen → KI-Modell, füge den Schlüssel aus Google AI Studio erneut ein und tippe
+    auf Schlüssel speichern. Schlüssel beginnen mit <em>AIza</em>.</p>
+  </details>
+  <details>
+    <summary>Die Schätzung liegt weit daneben.</summary>
+    <p>Achte darauf, dass das Besteck flach und vollständig im Bild liegt und die Auswahl das
+    richtige Besteck zeigt. Miss dein Besteck nach und trage die Länge unter Einstellungen → Aufnahme
+    ein. Gewichte kannst du auf dem Ergebnisbildschirm immer korrigieren.</p>
+  </details>
+  <details>
+    <summary>Funktioniert die App offline?</summary>
+    <p>Ja, außer Foto-Analyse, Rezept-Import, Kühlschrank-Fotoscan, neuen Rezeptideen und
+    Barcode-Suche. Fotos kannst du speichern und später analysieren.</p>
+  </details>
+  <details>
+    <summary>Kamera oder Scanner zeigen ein schwarzes Bild.</summary>
+    <p>Erlaube Platewise in den Einstellungen deines Handys den Kamerazugriff und öffne die App erneut.</p>
+  </details>
+  <details>
+    <summary>„Anfragelimit erreicht“ oder „Gemini ist gerade nicht verfügbar“.</summary>
+    <p>Die kostenlose Gemini-Stufe erlaubt nur eine begrenzte Zahl von Anfragen pro Minute. Warte
+    einen Moment oder speichere das Foto für später.</p>
+  </details>
+  <details>
+    <summary>Wie bringe ich meine Daten auf ein neues Handy?</summary>
+    <p>Erstelle unter Einstellungen → Speicher ein Backup, kopiere die Datei auf das neue Handy,
+    installiere Platewise und wähle Aus Backup wiederherstellen.</p>
+  </details>
+</section>
+
+</main>
+
+<footer>Platewise · <a href="#start">Nach oben</a></footer>
+
+<script src="../assets/help.js"></script>
+</body>
+</html>

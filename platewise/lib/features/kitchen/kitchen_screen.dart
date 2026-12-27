@@ -5,6 +5,8 @@ import '../../l10n/app_localizations.dart';
 import '../cookbook/cookbook_view.dart';
 import '../dishes/dishes_view.dart';
 import '../fridge/fridge_view.dart';
+import '../help/help_button.dart';
+import '../help/help_section.dart';
 
 enum KitchenTab { recipes, dishes, fridge }
 
@@ -34,6 +36,13 @@ class _KitchenScreenState extends State<KitchenScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l.kitchenTitle),
+        actions: [
+          HelpButton(switch (_tab) {
+            KitchenTab.recipes => HelpSection.cookbook,
+            KitchenTab.dishes => HelpSection.dishes,
+            KitchenTab.fridge => HelpSection.fridge,
+          }),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(56),
           child: Padding(

@@ -1,0 +1,39 @@
+name: Help pages
+
+# Publishes platewise/help to GitHub Pages (CR-10). The same files are bundled
+# into the app. Repo setting needed once: Settings → Pages → Source: GitHub Actions.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'platewise/help/**'
+      - '.github/workflows/help-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: platewise/help
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

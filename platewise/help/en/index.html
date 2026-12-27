@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platewise Help</title>
+<meta name="description" content="How to use Platewise: photo calorie estimates, barcodes, recipes, cooked dishes, the fridge, history and settings.">
+<link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="inner">
+    <div class="lang"><a href="index.html" aria-current="page">English</a> · <a href="../de/index.html">Deutsch</a></div>
+    <h1>Platewise Help</h1>
+    <p>How each screen works, and what happens to your data.</p>
+  </div>
+</header>
+
+<main>
+
+<nav aria-label="Topics">
+  <ul class="toc">
+    <li><a href="#start">Getting started</a></li>
+    <li><a href="#capture">Photo estimate</a></li>
+    <li><a href="#barcode">Barcode</a></li>
+    <li><a href="#kitchen">Kitchen</a></li>
+    <li><a href="#cookbook">Recipes</a></li>
+    <li><a href="#cookmode">Cook mode</a></li>
+    <li><a href="#dishes">Cooked dishes</a></li>
+    <li><a href="#fridge">Fridge</a></li>
+    <li><a href="#history">History</a></li>
+    <li><a href="#insights">Insights</a></li>
+    <li><a href="#settings">Settings</a></li>
+    <li><a href="#units">Units</a></li>
+    <li><a href="#privacy">Privacy</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+</nav>
+
+<section id="start">
+  <h2><span class="icon" aria-hidden="true">👋</span>Getting started</h2>
+  <p>Platewise estimates the calories on your plate from a photo. A fork, knife or
+  spoon next to the plate works as a ruler: because the app knows how long it is,
+  it can judge how big the portions are.</p>
+  <p>The app has five tabs at the bottom:</p>
+  <ul>
+    <li><span class="ui">Log</span>: the camera. Photograph a meal or scan a barcode.</li>
+    <li><span class="ui">Kitchen</span>: your recipes, cooked dishes and the fridge.</li>
+    <li><span class="ui">History</span>: everything you have logged, day by day.</li>
+    <li><span class="ui">Insights</span>: averages, streaks and your most logged meals.</li>
+    <li><span class="ui">Settings</span>: utensil, daily goal, AI key, units, backup.</li>
+  </ul>
+  <h3>First steps</h3>
+  <ol>
+    <li>Get a free Gemini API key: open <span class="ui">Settings</span> → <span class="ui">AI Model</span>
+      and follow the <span class="ui">Google AI Studio</span> link. No credit card is needed.</li>
+    <li>Paste the key and tap <span class="ui">Save key</span>. The app checks it right away.</li>
+    <li>In <span class="ui">Settings</span> → <span class="ui">Capture</span>, pick the utensil you
+      usually use and check its length.</li>
+  </ol>
+  <p class="tip"><strong>Tip:</strong> the <span class="ui">?</span> button at the top of each screen
+  opens this help at the matching topic.</p>
+</section>
+
+<section id="capture">
+  <h2><span class="icon" aria-hidden="true">📷</span>Photo estimate</h2>
+  <figure>
+    <img src="../media/en/capture.png" width="360" height="780" loading="lazy"
+      alt="Camera screen with the utensil switch, the shutter button and a strip of recent meals.">
+    <figcaption>The Log tab</figcaption>
+  </figure>
+  <ol>
+    <li>Put your utensil flat next to the plate, fully in the picture.</li>
+    <li>Check the utensil switch above the shutter (<span class="ui">Fork</span>,
+      <span class="ui">Knife</span> or <span class="ui">Spoon</span>).</li>
+    <li>Tap the shutter, or use the gallery button to pick a photo you already took.</li>
+    <li>Wait a few seconds while Gemini analyses the photo.</li>
+  </ol>
+  <h3>Checking the result</h3>
+  <figure>
+    <img src="../media/en/results.png" width="360" height="780" loading="lazy"
+      alt="Results screen with one card per food item, showing its weight and calories.">
+    <figcaption>Analysis results</figcaption>
+  </figure>
+  <p>Each food item gets a card with its weight and energy. You can:</p>
+  <ul>
+    <li>change the weight with <span class="ui">−</span>/<span class="ui">+</span> (10 g steps) or type it;</li>
+    <li>rename an item, or correct its energy per 100 g and its macros;</li>
+    <li>remove an item, or add a missing one with <span class="ui">Add item</span>;</li>
+    <li>choose the meal type and add a note.</li>
+  </ul>
+  <p>Tap <span class="ui">Save meal</span> to log it.</p>
+  <p><span class="ui">Scale confidence</span> says how well the utensil could be measured.
+  If it is <span class="ui">Low</span>, portion sizes may be off: tap <span class="ui">Retake</span>
+  and photograph the whole utensil lying flat.</p>
+  <p class="tip"><strong>Tip:</strong> the strip above the shutter shows your recent meals.
+  Tap one to log it again today without a photo.</p>
+  <h3>No connection?</h3>
+  <p>If Gemini can't be reached, choose <span class="ui">Save for later</span>. The photo
+  appears in <a href="#history">History</a> as <em>pending</em>; open it and tap
+  <span class="ui">Analyze now</span> when you are back online.</p>
+</section>
+
+<section id="barcode">
+  <h2><span class="icon" aria-hidden="true">🏷️</span>Barcode</h2>
+  <figure>
+    <img src="../media/en/barcode.png" width="360" height="780" loading="lazy"
+      alt="Product screen after a barcode scan, with the amount field and the nutrition per 100 g.">
+    <figcaption>A scanned product</figcaption>
+  </figure>
+  <ol>
+    <li>On the <span class="ui">Log</span> tab, tap the barcode button at the top right.</li>
+    <li>Point the camera at the barcode on the package.</li>
+    <li>The product is looked up in Open Food Facts. Enter <span class="ui">How much did you have?</span></li>
+    <li>Tap <span class="ui">Log this meal</span>.</li>
+  </ol>
+  <p>Other options on the product screen:</p>
+  <ul>
+    <li><span class="ui">Add more items</span> starts <span class="ui">Build meal</span>: scan or add
+      several products and log them together as one meal.</li>
+    <li><span class="ui">Add to…</span> puts the product into a <a href="#dishes">cooked dish</a>
+      or an existing <a href="#cookbook">recipe</a>.</li>
+  </ul>
+  <p>If a product is unknown, tap <span class="ui">Enter manually</span> and type the values
+  from the label. You can also add it to Open Food Facts for everyone.</p>
+</section>
+
+<section id="kitchen">
+  <h2><span class="icon" aria-hidden="true">🍳</span>Kitchen</h2>
+  <p>The Kitchen tab has three parts, chosen with the switch at the top:</p>
+  <ul>
+    <li><a href="#cookbook"><span class="ui">Recipes</span></a>: dishes you plan to cook, per serving.</li>
+    <li><a href="#dishes"><span class="ui">Cooked dishes</span></a>: a batch you actually cooked and weighed,
+      such as a pot of soup. You log portions from it by weight.</li>
+    <li><a href="#fridge"><span class="ui">Fridge</span></a>: what you have at home, and what you can cook from it.</li>
+  </ul>
+  <p>The <span class="ui">+</span> button adds something to the part you are looking at.</p>
+  <p class="tip"><strong>Recipe or cooked dish?</strong> A recipe is the plan: ingredients for a
+  number of servings. When you cook it, <span class="ui">Cook this</span> turns it into a cooked
+  dish with the real amounts and the weight of the finished food.</p>
+</section>
+
+<section id="cookbook">
+  <h2><span class="icon" aria-hidden="true">📖</span>Recipes</h2>
+  <figure>
+    <img src="../media/en/recipe.png" width="360" height="780" loading="lazy"
+      alt="Recipe screen with the servings stepper, the ingredient list and the buttons Cook this, Start cooking and Log a serving.">
+    <figcaption>A recipe</figcaption>
+  </figure>
+  <h3>Adding recipes</h3>
+  <p>Tap <span class="ui">+</span> on the Recipes tab and choose:</p>
+  <ul>
+    <li><span class="ui">New recipe</span>: type it yourself. Pick ingredients from the food database
+      so calories are filled in.</li>
+    <li><span class="ui">Import from link</span>: paste the address of a recipe page.</li>
+    <li><span class="ui">Import from photo</span>: one or more photos of cookbook pages, cards or screenshots.</li>
+    <li><span class="ui">Paste recipe text</span>: from a message, a note or a website.</li>
+  </ul>
+  <p>Imports are converted to grams and checked against the food database. You then see
+  <span class="ui">Check imported recipe</span>: ingredients with AI-estimated calories are
+  highlighted, so you can correct them or search the database instead.</p>
+  <h3>Using a recipe</h3>
+  <ul>
+    <li>Change the number of servings with <span class="ui">−</span>/<span class="ui">+</span>; all amounts scale.</li>
+    <li><span class="ui">Log a serving</span>: you ate it without weighing, for example at a friend's.</li>
+    <li><span class="ui">Start cooking</span>: opens <a href="#cookmode">cook mode</a>.</li>
+    <li><span class="ui">Cook this</span>: you cooked it and want to weigh the result. Adjust the
+      amounts to what you really used; this creates a <a href="#dishes">cooked dish</a>.</li>
+  </ul>
+  <p>Search finds recipes by name or ingredient. <span class="ui">Sort</span> orders them by
+  last change, name or calories per serving. Mark favourites with the star; they are listed first.</p>
+</section>
+
+<section id="cookmode">
+  <h2><span class="icon" aria-hidden="true">⏲️</span>Cook mode</h2>
+  <figure>
+    <img src="../media/en/cookmode.png" width="360" height="780" loading="lazy"
+      alt="Cook mode showing one recipe step in large text with a timer button.">
+    <figcaption>One step at a time</figcaption>
+  </figure>
+  <p>Cook mode shows one step at a time in large text and keeps the screen on.</p>
+  <ul>
+    <li>Swipe, or use <span class="ui">Back</span> and <span class="ui">Next</span>.</li>
+    <li>If a step mentions a time, tap <span class="ui">Start timer</span>. Several timers can run at
+      once; you get a notification when one is done, even with the phone locked.</li>
+    <li>The list button at the top shows the ingredients.</li>
+    <li>On the last step, <span class="ui">Done — weigh the dish</span> opens <span class="ui">Cook this</span>:
+      adjust the amounts to what you used and enter the weight of the finished food. This saves it as a
+      <a href="#dishes">cooked dish</a>.</li>
+  </ul>
+  <p>If you keep a <a href="#fridge">fridge list</a>, the app then asks which products you used up.</p>
+</section>
+
+<section id="dishes">
+  <h2><span class="icon" aria-hidden="true">🍲</span>Cooked dishes</h2>
+  <figure>
+    <img src="../media/en/dish.png" width="360" height="780" loading="lazy"
+      alt="Cooked dish screen with its yield, calories per 100 g and the Log a portion button.">
+    <figcaption>A cooked dish</figcaption>
+  </figure>
+  <p>Use a cooked dish for anything you make in a batch and eat over several meals.</p>
+  <ol>
+    <li>Tap <span class="ui">+</span> on the Cooked dishes tab, or <span class="ui">Cook this</span> on a recipe.</li>
+    <li>Add the ingredients with their raw weights.</li>
+    <li>When it is done, weigh the whole dish (without the pot) and enter it as
+      <span class="ui">Yield</span>.</li>
+    <li>The app works out the energy per 100 g of the cooked food.</li>
+  </ol>
+  <p>Each time you eat some, open the dish, tap <span class="ui">Log a portion</span> and enter
+  how much you took. Weighing your plate is the most accurate way.</p>
+  <p>The menu on a dish offers <span class="ui">Save as recipe</span>, to cook it again later.
+  A long press on a dish in the list lets you <span class="ui">Duplicate</span> it.</p>
+</section>
+
+<section id="fridge">
+  <h2><span class="icon" aria-hidden="true">🧊</span>Fridge</h2>
+  <figure>
+    <img src="../media/en/fridge.png" width="360" height="780" loading="lazy"
+      alt="Fridge list grouped into Fridge, Freezer and Pantry, with best-before dates.">
+    <figcaption>What you have at home</figcaption>
+  </figure>
+  <h3>Adding products</h3>
+  <p>Tap <span class="ui">+</span> on the Fridge tab and choose:</p>
+  <ul>
+    <li><span class="ui">Scan photo</span>: up to 4 photos of your open fridge, a shelf or
+      groceries on the table. You check the list before anything is added.</li>
+    <li><span class="ui">Scan barcodes</span>: scan products one after another.</li>
+    <li><span class="ui">Type products</span>: for example <em>eggs, 2 tomatoes, 500g minced meat, feta</em>.</li>
+  </ul>
+  <h3>Managing the list</h3>
+  <ul>
+    <li>Tap a product to change its amount, place or best-before date.</li>
+    <li>Swipe left to remove it.</li>
+    <li>Long-press to select several, then <span class="ui">Move to…</span> or remove them together.</li>
+  </ul>
+  <h3>What can I cook?</h3>
+  <figure>
+    <img src="../media/en/fridge-cook.png" width="360" height="780" loading="lazy"
+      alt="Recipe finder listing recipes from your cookbook with how many of their ingredients you have.">
+    <figcaption>Recipes that fit your fridge</figcaption>
+  </figure>
+  <ol>
+    <li>Tap <span class="ui">What can I cook?</span>, or select products and tap <span class="ui">Find recipes</span>.</li>
+    <li>Tap a product to leave it out; long-press to make it a must-use.</li>
+    <li><span class="ui">Filters</span> limit calories per serving (or what still <em>fits today</em>),
+      time and meal.</li>
+    <li><span class="ui">From your cookbook</span> shows how many ingredients you have for each recipe.</li>
+    <li><span class="ui">Get new ideas</span> asks Gemini for 3–5 new recipes using your selection.
+      Save the ones you like to your cookbook.</li>
+  </ol>
+  <p class="tip"><strong>Tip:</strong> add salt, oil and other basics as <em>staples</em> in
+  <a href="#settings">Settings</a> → <span class="ui">Kitchen</span>. They count as available without
+  being on the list.</p>
+</section>
+
+<section id="history">
+  <h2><span class="icon" aria-hidden="true">🗓️</span>History</h2>
+  <figure>
+    <img src="../media/en/history.png" width="360" height="780" loading="lazy"
+      alt="History with a weekly bar chart, a goal line and meals grouped by day.">
+    <figcaption>Meal history</figcaption>
+  </figure>
+  <p>The chart shows the last days against your daily goal. Below it, meals are grouped by day
+  with a day total.</p>
+  <ul>
+    <li>Tap a meal to see its ingredients; <span class="ui">Edit meal</span> lets you correct it.</li>
+    <li>Tap the star to keep favourites; the <span class="ui">Starred</span> filter shows only those.</li>
+    <li>Long-press a meal for <span class="ui">Copy to today</span>, handy for meals you eat often.</li>
+    <li>Swipe left to delete a meal.</li>
+    <li>Search finds meals by name.</li>
+  </ul>
+  <p>Meals marked <em>Pending</em> were saved without analysis. Open one and tap
+  <span class="ui">Analyze now</span>.</p>
+</section>
+
+<section id="insights">
+  <h2><span class="icon" aria-hidden="true">📊</span>Insights</h2>
+  <figure>
+    <img src="../media/en/insights.png" width="360" height="780" loading="lazy"
+      alt="Insights with the current streak, average daily intake and macros.">
+    <figcaption>Insights</figcaption>
+  </figure>
+  <ul>
+    <li><span class="ui">Current streak</span>: days in a row with at least one logged meal.</li>
+    <li><span class="ui">Average daily intake</span> for the last 7 or 30 days.</li>
+    <li><span class="ui">Average daily macros</span>: protein, carbs and fat.</li>
+    <li><span class="ui">This week</span>: days logged and days over your goal.</li>
+    <li><span class="ui">Most logged meals</span>.</li>
+  </ul>
+</section>
+
+<section id="settings">
+  <h2><span class="icon" aria-hidden="true">⚙️</span>Settings</h2>
+  <figure>
+    <img src="../media/en/settings.png" width="360" height="780" loading="lazy"
+      alt="Settings with the utensil choice, the daily goal and the AI model section.">
+    <figcaption>Settings</figcaption>
+  </figure>
+  <ul>
+    <li><span class="ui">Capture</span>: the utensil the camera starts with, and the length of each.
+      Measure your own cutlery once for better estimates.</li>
+    <li><span class="ui">Daily calorie goal</span>: used by History and Insights.</li>
+    <li><span class="ui">AI Model</span>: your Gemini API key.</li>
+    <li><a href="#units"><span class="ui">Units</span></a>: grams or ounces, kcal or kJ, cm or inches,
+      kitchen measures.</li>
+    <li><span class="ui">Kitchen</span>: staples you always have, your diet for new recipe ideas,
+      and whether to update the fridge after cooking.</li>
+    <li><span class="ui">Storage</span>: <span class="ui">Export to CSV</span>,
+      <span class="ui">Create backup</span>, <span class="ui">Restore from backup</span> and
+      <span class="ui">Clear all history</span>.</li>
+  </ul>
+  <p class="tip"><strong>Backups:</strong> a backup holds all your meals, photos, recipes and the
+  fridge. Keep it somewhere safe, for example your cloud drive. Restoring replaces everything
+  currently in the app.</p>
+</section>
+
+<section id="units">
+  <h2><span class="icon" aria-hidden="true">⚖️</span>Units</h2>
+  <figure>
+    <img src="../media/en/units.png" width="360" height="780" loading="lazy"
+      alt="Units settings with switches for weight, energy and utensil length, and the kitchen measures option.">
+    <figcaption>Units</figcaption>
+  </figure>
+  <ul>
+    <li><span class="ui">Weight</span>: grams and kilograms, or ounces and pounds.</li>
+    <li><span class="ui">Energy</span>: kcal or kJ.</li>
+    <li><span class="ui">Utensil length</span>: cm or inches.</li>
+  </ul>
+  <p>Units only change how numbers are shown and typed. Your data stays the same, so you can
+  switch at any time.</p>
+  <h3>Kitchen measures</h3>
+  <p>With <span class="ui">Kitchen measures</span> on, recipe ingredients and fridge products can use
+  pieces, teaspoons, tablespoons, cups, ml or a pinch, for example <em>3 pcs eggs</em>. The app
+  shows the weight next to it (<em>≈ 150 g</em>) and uses the weight for calories. For an
+  unusual product it asks once how much one measure weighs.</p>
+</section>
+
+<section id="privacy">
+  <h2><span class="icon" aria-hidden="true">🔒</span>Privacy</h2>
+  <p>Platewise has no account and no server of its own. Your meals, photos, recipes and fridge
+  are stored only on your phone.</p>
+  <p>Data leaves the phone only for these features:</p>
+  <ul>
+    <li><strong>Google Gemini</strong>, using your own API key: meal photos you analyse, recipe
+      photos, text and pages you import, fridge photos, and the products you select when you ask
+      for new recipe ideas.</li>
+    <li><strong>Open Food Facts</strong>: the barcode number when you scan a product.</li>
+    <li><strong>Recipe websites</strong>: the page you import is loaded from that site.</li>
+  </ul>
+  <p>The food database used for calories is built into the app and works offline. Your API key
+  is kept in the phone's secure storage. Backups and CSV exports are files you create and share
+  yourself.</p>
+</section>
+
+<section id="faq">
+  <h2><span class="icon" aria-hidden="true">💬</span>FAQ</h2>
+  <details>
+    <summary>It says the API key is missing or invalid.</summary>
+    <p>Open Settings → AI Model, paste the key from Google AI Studio again and tap Save key.
+    Keys start with <em>AIza</em>.</p>
+  </details>
+  <details>
+    <summary>The estimate is far off.</summary>
+    <p>Check that the utensil lies flat and is fully in the picture, and that the switch shows
+    the right utensil. Measure your cutlery and enter its length in Settings → Capture. You can
+    always correct weights on the results screen.</p>
+  </details>
+  <details>
+    <summary>Does the app work offline?</summary>
+    <p>Yes, except for photo analysis, recipe import, fridge photo scans, new recipe ideas and
+    barcode lookups. Photos can be saved and analysed later.</p>
+  </details>
+  <details>
+    <summary>The camera or scanner shows a black screen.</summary>
+    <p>Allow camera access for Platewise in your phone's settings, then reopen the app.</p>
+  </details>
+  <details>
+    <summary>“Rate limit reached” or “Gemini is unavailable”.</summary>
+    <p>The free Gemini tier allows a limited number of requests per minute. Wait a moment, or
+    save the photo for later.</p>
+  </details>
+  <details>
+    <summary>How do I move my data to a new phone?</summary>
+    <p>Create a backup in Settings → Storage, copy the file to the new phone, install Platewise
+    and choose Restore from backup.</p>
+  </details>
+</section>
+
+</main>
+
+<footer>Platewise · <a href="#start">Back to top</a></footer>
+
+<script src="../assets/help.js"></script>
+</body>
+</html>

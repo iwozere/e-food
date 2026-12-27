@@ -13,6 +13,8 @@ import '../../models/enums.dart';
 import '../../models/meal.dart';
 import '../../widgets/meal_type_label.dart';
 import 'history_providers.dart';
+import '../help/help_button.dart';
+import '../help/help_section.dart';
 
 class HistoryScreen extends ConsumerStatefulWidget {
   const HistoryScreen({super.key});
@@ -57,7 +59,10 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final locale = Localizations.localeOf(context).toLanguageTag();
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.historyTitle)),
+      appBar: AppBar(
+        title: Text(l.historyTitle),
+        actions: const [HelpButton(HelpSection.history)],
+      ),
       floatingActionButton: null,
       body: Column(
         children: [

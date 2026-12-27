@@ -1579,4 +1579,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String measureMissingOnSave(String names) {
     return 'Gewicht pro Einheit fehlt bei: $names';
   }
+
+  @override
+  String get helpTitle => 'Hilfe';
+
+  @override
+  String get helpTooltip => 'Hilfe zu diesem Bildschirm';
+
+  @override
+  String get helpOpenInBrowser => 'Im Browser öffnen';
+
+  @override
+  String get helpLoadError => 'Die Hilfeseiten konnten nicht geöffnet werden.';
+
+  @override
+  String get settingsHelp => 'Hilfe';
+
+  @override
+  String get settingsHelpHint =>
+      'So funktionieren die Bildschirme, Datenschutz und FAQ';
 }

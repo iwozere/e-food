@@ -12,6 +12,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/units/unit_prefs_provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/cookbook_recipe.dart';
+import '../help/help_button.dart';
+import '../help/help_section.dart';
 
 enum ImportMode { url, photo, text }
 
@@ -155,6 +157,7 @@ class _RecipeImportScreenState extends ConsumerState<RecipeImportScreen> {
           ImportMode.text => l.cookbookImportText,
         }),
         leading: BackButton(onPressed: () => context.pop()),
+        actions: const [HelpButton(HelpSection.cookbook)],
       ),
       body: AbsorbPointer(
         absorbing: _busy,

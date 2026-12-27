@@ -1567,4 +1567,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String measureMissingOnSave(String names) {
     return 'Enter how much one measure weighs for: $names';
   }
+
+  @override
+  String get helpTitle => 'Help';
+
+  @override
+  String get helpTooltip => 'Help for this screen';
+
+  @override
+  String get helpOpenInBrowser => 'Open in browser';
+
+  @override
+  String get helpLoadError => 'Couldn\'t open the help pages.';
+
+  @override
+  String get settingsHelp => 'Help';
+
+  @override
+  String get settingsHelpHint => 'How each screen works, privacy and FAQ';
 }

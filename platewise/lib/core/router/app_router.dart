@@ -11,6 +11,8 @@ import '../../features/fridge/fridge_add_screen.dart';
 import '../../features/fridge/fridge_barcode_scan.dart';
 import '../../features/fridge/fridge_cook_screen.dart';
 import '../../features/fridge/fridge_scan_photo_screen.dart';
+import '../../features/help/help_screen.dart';
+import '../../features/help/help_section.dart';
 import '../../features/history/history_screen.dart';
 import '../../features/history/meal_detail_screen.dart';
 import '../../features/history/meal_edit_screen.dart';
@@ -188,6 +190,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/fridge/cook',
         builder: (context, state) =>
             FridgeCookScreen(onlyIds: state.extra as Set<int>?),
+      ),
+      GoRoute(
+        // ?section=<HelpSection name> opens the page at that topic.
+        path: '/help',
+        builder: (context, state) => HelpScreen(
+          section: HelpSection.values
+              .asNameMap()[state.uri.queryParameters['section']],
+        ),
       ),
       // ── Shell route (bottom nav) ──────────────────────────────────────────
       StatefulShellRoute.indexedStack(

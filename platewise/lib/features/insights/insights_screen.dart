@@ -6,6 +6,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/units/unit_scope.dart';
 import '../../core/units/units.dart';
 import '../../l10n/app_localizations.dart';
+import '../help/help_button.dart';
+import '../help/help_section.dart';
 
 final _streakProvider = FutureProvider.autoDispose<int>(
   (ref) => ref.read(mealsRepositoryProvider).getCurrentStreak(),
@@ -59,7 +61,10 @@ class InsightsScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.insightsTitle)),
+      appBar: AppBar(
+        title: Text(l.insightsTitle),
+        actions: const [HelpButton(HelpSection.insights)],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

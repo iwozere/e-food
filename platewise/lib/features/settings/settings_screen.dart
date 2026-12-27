@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:share_plus/share_plus.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/services/backup_service.dart';
@@ -24,6 +25,8 @@ import 'kitchen_settings_section.dart';
 import 'units_settings_section.dart';
 import '../../widgets/utensil_icons.dart';
 import '../history/history_providers.dart';
+import '../help/help_button.dart';
+import '../help/help_section.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -291,10 +294,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
 
     final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l.settingsTitle)),
+      appBar: AppBar(
+        title: Text(l.settingsTitle),
+        actions: const [HelpButton(HelpSection.settings)],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.help_outline, color: AppColors.primary),
+              title: Text(l.settingsHelp),
+              subtitle: Text(l.settingsHelpHint),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/help'),
+            ),
+          ),
+          const SizedBox(height: 16),
           _SectionHeader(l.settingsSectionCapture),
           Card(
             child: RadioGroup<String>(

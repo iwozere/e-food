@@ -56,9 +56,9 @@ platewise/help/
 | `capture` | Photo estimate: taking the photo, utensil, results, correcting ingredients, logging |
 | `barcode` | Barcode scan, product result, barcode meal builder |
 | `kitchen` | Overview of the Kitchen tab |
-| `dishes` | Cooked dishes: create, weigh the pot, log a portion |
 | `cookbook` | Recipes: manual entry, import from URL / photo / text, scaling servings |
 | `cookmode` | Cook mode: steps, timers, screen stays on, logging servings |
+| `dishes` | Cooked dishes: create, weigh the pot, log a portion |
 | `fridge` | Fridge: add by hand, barcode, photo scan; recipe finder |
 | `history` | Log/History: day view, editing and deleting entries |
 | `insights` | Insights: charts, daily goal |
@@ -255,4 +255,31 @@ images in A.
 
 ## Implementation status
 
-Not started.
+2026-12-27: **CR-10-A done** (not yet committed when written). CR-10-B not started.
+
+- Pages: `platewise/help/{en,de}/index.html`, `assets/help.css`, `assets/help.js`,
+  website-only `index.html` with language redirect. 14 sections in both languages.
+- Viewer: `lib/features/help/` (`HelpSection`, `HelpScreen`/`HelpWebView`,
+  `HelpButton`), route `/help?section=`. Help buttons on Log (camera), Kitchen
+  (section follows the tab), History, Insights, Settings, cook mode, recipe
+  import and fridge photo scan; a Help tile at the top of Settings.
+- Pages workflow: `.github/workflows/help-pages.yml`.
+- Tests: `test/help_pages_test.dart` (sections in sync, links, files, image
+  attributes, no network references, media budget, pubspec assets, entry points).
+
+Deviations:
+
+- **Stills are rendered, not captured with adb.** `tool/help_capture/stills_test.dart`
+  (`flutter test tool/help_capture/stills_test.dart`) renders 12 screens per
+  language from the real app with invented demo data, Roboto and Material icons,
+  at 540 × 1170 px. No device, no personal data, reproducible. The camera view is
+  a drawn plate (`demo_viewfinder.dart`), the recipe photo a drawn pan. Needs one
+  small seam in the app: `viewfinderOverrideProvider` in `capture_screen.dart`.
+  - Limitation: the test engine has no font fallback, so the 🔥 in Insights and
+    the → in the Settings API key hint render as empty boxes. Recordings in B use
+    a real device and don't have this.
+- **Help is always light inside the app**, because the app has no dark theme.
+  The website follows the system setting.
+- Topic order: recipes and cook mode come before cooked dishes, matching the
+  Kitchen tab's order.
+- Media total: about 2 MB (PNG) for both languages.

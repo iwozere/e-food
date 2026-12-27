@@ -2692,6 +2692,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter how much one measure weighs for: {names}'**
   String measureMissingOnSave(String names);
+
+  /// No description provided for @helpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get helpTitle;
+
+  /// No description provided for @helpTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Help for this screen'**
+  String get helpTooltip;
+
+  /// No description provided for @helpOpenInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in browser'**
+  String get helpOpenInBrowser;
+
+  /// No description provided for @helpLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the help pages.'**
+  String get helpLoadError;
+
+  /// No description provided for @settingsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get settingsHelp;
+
+  /// No description provided for @settingsHelpHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How each screen works, privacy and FAQ'**
+  String get settingsHelpHint;
 }
 
 class _AppLocalizationsDelegate

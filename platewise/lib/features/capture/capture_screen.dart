@@ -16,6 +16,12 @@ import '../../models/enums.dart';
 import '../../models/meal.dart';
 import '../../widgets/utensil_icons.dart';
 import 'capture_controller.dart';
+import '../help/help_button.dart';
+import '../help/help_section.dart';
+
+/// Replaces the camera viewfinder when set. The help screenshots
+/// (tool/help_capture) use it, because the camera plugin isn't there.
+final viewfinderOverrideProvider = Provider<Widget?>((_) => null);
 
 class CaptureScreen extends ConsumerStatefulWidget {
   const CaptureScreen({super.key});
@@ -38,7 +44,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _initCamera();
+    if (ref.read(viewfinderOverrideProvider) == null) _initCamera();
     _loadDefaultUtensil();
     WidgetsBinding.instance
         .addPostFrameCallback((_) => _maybeShowPrivacyDisclosure());
@@ -82,7 +88,8 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
       final old = _controller;
       if (mounted) setState(() => _controller = null);
       old?.dispose();
-    } else if (state == AppLifecycleState.resumed) {
+    } else if (state == AppLifecycleState.resumed &&
+        ref.read(viewfinderOverrideProvider) == null) {
       _initCamera();
     }
   }
@@ -318,6 +325,8 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
   }
 
   Widget _buildViewfinder() {
+    final override = ref.read(viewfinderOverrideProvider);
+    if (override != null) return override;
     if (_errorMessage != null) {
       return Center(
         child: Padding(
@@ -342,11 +351,18 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _InstructionBanner(),
-                IconButton(
-                  icon: const Icon(Icons.qr_code_scanner, color: Colors.white),
-                  tooltip: AppLocalizations.of(context).captureScanBarcode,
-                  onPressed: () => context.push('/scan'),
+                Flexible(child: _InstructionBanner()),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.qr_code_scanner,
+                          color: Colors.white),
+                      tooltip: AppLocalizations.of(context).captureScanBarcode,
+                      onPressed: () => context.push('/scan'),
+                    ),
+                    const HelpButton(HelpSection.capture, color: Colors.white),
+                  ],
                 ),
               ],
             ),

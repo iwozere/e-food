@@ -448,5 +448,11 @@
   "measureOneUnit": "1 {unit} ≈",
   "measureTotal": "≈ {weight}",
   "measureNeedsWeight": "Wie viel wiegt 1 {unit}?",
-  "measureMissingOnSave": "Gewicht pro Einheit fehlt bei: {names}"
+  "measureMissingOnSave": "Gewicht pro Einheit fehlt bei: {names}",
+  "helpTitle": "Hilfe",
+  "helpTooltip": "Hilfe zu diesem Bildschirm",
+  "helpOpenInBrowser": "Im Browser öffnen",
+  "helpLoadError": "Die Hilfeseiten konnten nicht geöffnet werden.",
+  "settingsHelp": "Hilfe",
+  "settingsHelpHint": "So funktionieren die Bildschirme, Datenschutz und FAQ"
 }

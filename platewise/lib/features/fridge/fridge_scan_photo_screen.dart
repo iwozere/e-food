@@ -17,6 +17,8 @@ import '../../core/util/decimal_input_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/pantry_item.dart';
 import 'fridge_view.dart';
+import '../help/help_button.dart';
+import '../help/help_section.dart';
 
 /// A detected product on the review list.
 class _Row {
@@ -152,6 +154,7 @@ class _FridgeScanPhotoScreenState extends ConsumerState<FridgeScanPhotoScreen> {
             ? l.fridgeScanPhotoTitle
             : l.fridgeScanReviewTitle),
         leading: BackButton(onPressed: () => context.pop()),
+        actions: const [HelpButton(HelpSection.fridge)],
       ),
       body: !hasKey
           ? Center(

@@ -11,6 +11,8 @@ import '../../l10n/app_localizations.dart';
 import '../../models/cookbook_recipe.dart';
 import '../shared/ingredient_amount.dart';
 import 'step_timer.dart';
+import '../help/help_button.dart';
+import '../help/help_section.dart';
 
 /// Wall clock for cook-mode timers; tests replace it.
 final cookModeClockProvider = Provider<DateTime Function()>((_) => DateTime.now);
@@ -237,6 +239,7 @@ class _CookModeScreenState extends ConsumerState<CookModeScreen> {
               icon: const Icon(Icons.checklist),
               onPressed: _showIngredients,
             ),
+            const HelpButton(HelpSection.cookmode),
           ],
         ),
         body: SafeArea(

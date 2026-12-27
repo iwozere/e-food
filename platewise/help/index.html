@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platewise Help</title>
+<link rel="stylesheet" href="assets/help.css">
+<script>
+  // Website only: open the help in the browser's language. The links below
+  // stay for readers who want the other one.
+  (function () {
+    var lang = (navigator.language || "en").toLowerCase();
+    location.replace((lang.indexOf("de") === 0 ? "de" : "en") + "/index.html" + location.hash);
+  })();
+</script>
+</head>
+<body>
+<header class="masthead">
+  <div class="inner">
+    <h1>Platewise Help</h1>
+    <p>Choose a language · Sprache wählen</p>
+  </div>
+</header>
+<main class="picker">
+  <a href="en/index.html" hreflang="en">English</a>
+  <a href="de/index.html" hreflang="de">Deutsch</a>
+</main>
+</body>
+</html>
