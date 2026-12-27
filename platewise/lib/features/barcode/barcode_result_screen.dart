@@ -246,7 +246,8 @@ class _BarcodeResultScreenState extends ConsumerState<BarcodeResultScreen>
                         color: AppColors.primary,
                       ),
                       SizedBox(
-                        width: 90,
+                        // Fits a 4-digit amount next to "ml/g".
+                        width: 130,
                         child: TextField(
                           controller: _amountCtrl,
                           textAlign: TextAlign.center,
@@ -646,7 +647,7 @@ class _NotFoundScreenState extends ConsumerState<_NotFoundScreen>
               color: AppColors.primary,
             ),
             SizedBox(
-              width: 90,
+              width: 130,
               child: TextField(
                 controller: _amountCtrl,
                 textAlign: TextAlign.center,

@@ -357,6 +357,15 @@ class MealsRepository {
     return (result.first['total'] as num?)?.toDouble() ?? 0.0;
   }
 
+  /// Start of a window of [days] calendar days that ends today: midnight
+  /// [days] − 1 days ago. A rolling [days] × 24 h window would touch
+  /// [days] + 1 calendar days and could count 8 days in "7".
+  static int _windowStart(int days) {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day - (days - 1))
+        .millisecondsSinceEpoch;
+  }
+
   /// Returns kcal totals for the last 7 days, index 0 = 6 days ago, index 6 = today.
   Future<List<double>> getWeeklyKcal() async {
     final db = await AppDatabase.mealsDb;
@@ -461,8 +470,7 @@ class MealsRepository {
 
   Future<double> getAvgDailyKcal({int days = 30}) async {
     final db = await AppDatabase.mealsDb;
-    final cutoff =
-        DateTime.now().subtract(Duration(days: days)).millisecondsSinceEpoch;
+    final cutoff = _windowStart(days);
     final result = await db.rawQuery(
       "SELECT AVG(daily_total) as avg FROM ("
       "  SELECT SUM(total_kcal) as daily_total FROM meals"
@@ -479,8 +487,7 @@ class MealsRepository {
   Future<({double? protein, double? carbs, double? fat})> getAvgDailyMacros(
       {int days = 7}) async {
     final db = await AppDatabase.mealsDb;
-    final cutoff =
-        DateTime.now().subtract(Duration(days: days)).millisecondsSinceEpoch;
+    final cutoff = _windowStart(days);
     final result = await db.rawQuery(
       "SELECT AVG(p) as avg_p, AVG(c) as avg_c, AVG(f) as avg_f FROM ("
       "  SELECT SUM(total_protein_g) as p, SUM(total_carbs_g) as c, SUM(total_fat_g) as f"
@@ -546,8 +553,7 @@ class MealsRepository {
 
   Future<int> getDaysOverGoal({required double goalKcal, int days = 7}) async {
     final db = await AppDatabase.mealsDb;
-    final cutoff =
-        DateTime.now().subtract(Duration(days: days)).millisecondsSinceEpoch;
+    final cutoff = _windowStart(days);
     final result = await db.rawQuery(
       "SELECT COUNT(*) as cnt FROM ("
       "  SELECT SUM(total_kcal) as daily_total FROM meals"
@@ -562,8 +568,7 @@ class MealsRepository {
 
   Future<int> getDaysWithMeals({int days = 7}) async {
     final db = await AppDatabase.mealsDb;
-    final cutoff =
-        DateTime.now().subtract(Duration(days: days)).millisecondsSinceEpoch;
+    final cutoff = _windowStart(days);
     final result = await db.rawQuery(
       "SELECT COUNT(DISTINCT strftime('%Y-%m-%d', datetime(created_at / 1000, 'unixepoch', 'localtime'))) as cnt "
       "FROM meals WHERE created_at >= ? AND pending = 0",

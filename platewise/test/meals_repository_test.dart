@@ -124,4 +124,23 @@ void main() {
       expect(total, 1000.0);
     });
   });
+
+  group('insights windows are calendar days', () {
+    test('meals on 8 days in a row count as 7 of 7', () async {
+      final repo = MealsRepository();
+      final now = DateTime.now();
+      // 7 days ago, late in the day: inside a rolling 7 × 24 h window, but
+      // outside "today and the 6 days before".
+      for (var day = 0; day <= 7; day++) {
+        final at = day == 0
+            ? now
+            : DateTime(now.year, now.month, now.day - day, 23, 59);
+        await repo.insertMeal(_meal(at: at, kcal: 2500, items: [_mealItem()]));
+      }
+
+      expect(await repo.getDaysWithMeals(days: 7), 7);
+      expect(await repo.getDaysOverGoal(goalKcal: 2000, days: 7), 7);
+      expect(await repo.getAvgDailyKcal(days: 7), 2500);
+    });
+  });
 }

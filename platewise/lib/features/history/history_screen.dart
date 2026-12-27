@@ -121,7 +121,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     const SizedBox(width: 8),
                     Chip(
                       label: Text(
-                        DateFormat('EEE, MMM d', locale).format(_selectedDay!),
+                        DateFormat.MMMEd(locale).format(_selectedDay!),
                         style: const TextStyle(fontSize: 12),
                       ),
                       deleteIcon: const Icon(Icons.close, size: 14),
@@ -329,7 +329,8 @@ class _DaySummaryBar extends ConsumerWidget {
             children: [
               Flexible(
                 child: Text(
-                  DateFormat('EEEE, MMM d', locale).format(DateTime.now()),
+                  '${DateFormat.EEEE(locale).format(DateTime.now())}, '
+                  '${DateFormat.MMMd(locale).format(DateTime.now())}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white70, fontSize: 13),
@@ -581,7 +582,9 @@ class _MealTile extends ConsumerWidget {
   }
 
   String _subtitle(AppLocalizations l, String locale, Meal meal) {
-    final time = DateFormat('MMM d, h:mm a', locale).format(meal.createdAt);
+    // Locale skeletons: "Dec 27, 1:11 PM" in English, "27. Dez., 13:11" in German.
+    final time = '${DateFormat.MMMd(locale).format(meal.createdAt)}, '
+        '${DateFormat.jm(locale).format(meal.createdAt)}';
     if (meal.pending) return time;
     final parts = [
       ?_sourceBadge(l, meal.source),

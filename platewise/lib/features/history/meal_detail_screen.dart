@@ -209,7 +209,7 @@ class _PendingBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  DateFormat('EEEE, MMMM d, y · h:mm a', locale).format(meal.createdAt),
+                  formatMealTime(meal.createdAt, locale),
                   style: const TextStyle(color: AppColors.subtle, fontSize: 13),
                 ),
                 if (meal.mealType != null) ...[
@@ -276,7 +276,7 @@ class _MealDetail extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  DateFormat('EEEE, MMMM d, y · h:mm a', locale).format(meal.createdAt),
+                  formatMealTime(meal.createdAt, locale),
                   style: const TextStyle(color: AppColors.subtle, fontSize: 13),
                 ),
                 const SizedBox(height: 12),
@@ -443,7 +443,7 @@ class _DishPortionDetail extends ConsumerWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  DateFormat('EEEE, MMMM d, y · h:mm a', locale).format(meal.createdAt),
+                  formatMealTime(meal.createdAt, locale),
                   style: const TextStyle(color: AppColors.subtle, fontSize: 13),
                 ),
                 const SizedBox(height: 12),
@@ -739,3 +739,9 @@ String? _macroLine(
   }
   return parts.isEmpty ? null : parts.join(' · ');
 }
+
+/// "Sunday, December 27, 2026 · 1:11 PM" in English and
+/// "Sonntag, 27. Dezember 2026 · 13:11" in German.
+String formatMealTime(DateTime time, String locale) =>
+    '${DateFormat.yMMMMEEEEd(locale).format(time)} · '
+    '${DateFormat.jm(locale).format(time)}';

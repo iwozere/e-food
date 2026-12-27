@@ -265,10 +265,28 @@ class _ScaffoldWithNav extends StatelessWidget {
         ),
         backgroundColor: _navBgColor(shell.currentIndex),
         indicatorColor: AppColors.accent.withValues(alpha: 0.25),
+        labelTextStyle: _labelStyle(Theme.of(context)),
         destinations: _destinations(AppLocalizations.of(context), shell.currentIndex),
       ),
     );
   }
+
+  /// Material's default label style, 1 sp smaller and without its 0.5
+  /// letter spacing, so "Einstellungen" fits on one line at 360 dp.
+  WidgetStateProperty<TextStyle> _labelStyle(ThemeData theme) =>
+      WidgetStateProperty.resolveWith((states) {
+        final base = theme.textTheme.labelMedium!
+            .copyWith(fontSize: 11, letterSpacing: 0);
+        final colors = theme.colorScheme;
+        if (states.contains(WidgetState.disabled)) {
+          return base.copyWith(
+              color: colors.onSurfaceVariant.withValues(alpha: 0.38));
+        }
+        return base.copyWith(
+            color: states.contains(WidgetState.selected)
+                ? colors.onSurface
+                : colors.onSurfaceVariant);
+      });
 
   Color _navBgColor(int index) =>
       index == 0 ? Colors.black : AppColors.surface;
