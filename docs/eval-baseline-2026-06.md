@@ -1,9 +1,9 @@
-# ForkScale accuracy baseline — NOT YET POPULATED
+# Platewise accuracy baseline — NOT YET POPULATED
 
-> This is a placeholder. The harness (`fork_scale/tool/eval/run_eval.dart`) is
+> This is a placeholder. The harness (`platewise/tool/eval/run_eval.dart`) is
 > built and runnable, but a baseline requires a labelled dataset of weighed
 > plates (30–50 photos) that does not yet exist. See
-> `fork_scale/tool/eval/README.md` for how to collect it and generate this
+> `platewise/tool/eval/README.md` for how to collect it and generate this
 > report.
 
 ## What this file will contain once the dataset exists
@@ -21,7 +21,7 @@ Plus a per-photo breakdown table.
 ## How to generate
 
 ```bash
-cd fork_scale
+cd platewise
 GEMINI_KEY=AIza... dart run tool/eval/run_eval.dart \
     --manifest tool/eval/data/manifest.json \
     --out docs/eval-baseline-2026-06.md

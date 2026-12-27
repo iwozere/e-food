@@ -19,9 +19,16 @@ import 'capture_controller.dart';
 import '../help/help_button.dart';
 import '../help/help_section.dart';
 
-/// Replaces the camera viewfinder when set. The help screenshots
-/// (tool/help_capture) use it, because the camera plugin isn't there.
-final viewfinderOverrideProvider = Provider<Widget?>((_) => null);
+/// Stands in for the camera: what the viewfinder shows and the photo the
+/// shutter takes. Only the help screenshots and recordings (tool/help_capture,
+/// integration_test/help_scenes) set it; the app always uses the camera.
+class CameraOverride {
+  final Widget viewfinder;
+  final Future<File> Function()? takePicture;
+  const CameraOverride({required this.viewfinder, this.takePicture});
+}
+
+final cameraOverrideProvider = Provider<CameraOverride?>((_) => null);
 
 class CaptureScreen extends ConsumerStatefulWidget {
   const CaptureScreen({super.key});
@@ -44,7 +51,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    if (ref.read(viewfinderOverrideProvider) == null) _initCamera();
+    if (ref.read(cameraOverrideProvider) == null) _initCamera();
     _loadDefaultUtensil();
     WidgetsBinding.instance
         .addPostFrameCallback((_) => _maybeShowPrivacyDisclosure());
@@ -89,7 +96,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
       if (mounted) setState(() => _controller = null);
       old?.dispose();
     } else if (state == AppLifecycleState.resumed &&
-        ref.read(viewfinderOverrideProvider) == null) {
+        ref.read(cameraOverrideProvider) == null) {
       _initCamera();
     }
   }
@@ -140,6 +147,8 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
   }
 
   Future<void> _onShutter() async {
+    final takeDemoPicture = ref.read(cameraOverrideProvider)?.takePicture;
+    if (takeDemoPicture != null) return _analyse(await takeDemoPicture());
     if (_controller == null || !_controller!.value.isInitialized) return;
     final xfile = await _controller!.takePicture();
     await _analyse(File(xfile.path));
@@ -325,8 +334,8 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
   }
 
   Widget _buildViewfinder() {
-    final override = ref.read(viewfinderOverrideProvider);
-    if (override != null) return override;
+    final override = ref.read(cameraOverrideProvider);
+    if (override != null) return override.viewfinder;
     if (_errorMessage != null) {
       return Center(
         child: Padding(

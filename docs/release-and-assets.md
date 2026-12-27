@@ -33,7 +33,7 @@ Two read-only SQLite assets ship in the APK/IPA (`pubspec.yaml` → `assets:`):
 ### Regenerate USDA
 
 ```bash
-cd fork_scale
+cd platewise
 pip install requests          # one-time
 python scripts/build_usda_db.py
 ```
@@ -44,7 +44,7 @@ the regenerated `assets/db/usda_nutrition.db`.
 ### Regenerate SFCD
 
 ```bash
-cd fork_scale
+cd platewise
 python tool/build_sfcd.py     # see ADR-007 for the source spreadsheet
 ```
 
@@ -53,7 +53,7 @@ python tool/build_sfcd.py     # see ADR-007 for the source spreadsheet
 The USDA DB dominates download size (~30 MB uncompressed; the full SR Legacy set
 is the bulk of it). Before a store build:
 
-- Check the asset sizes: `ls -lh fork_scale/assets/db/`.
+- Check the asset sizes: `ls -lh platewise/assets/db/`.
 - Android: prefer an **app bundle (.aab)**; the asset is not split by ABI, so it
   lands in the base module. Watch the Play "download size" estimate.
 - iOS: the asset counts against the IPA / App Thinning size.

@@ -255,7 +255,7 @@ images in A.
 
 ## Implementation status
 
-2026-12-27: **CR-10-A done** (not yet committed when written). CR-10-B not started.
+2026-12-27: **CR-10-A done** (commit ab599d8). **CR-10-B done** (not yet committed when written).
 
 - Pages: `platewise/help/{en,de}/index.html`, `assets/help.css`, `assets/help.js`,
   website-only `index.html` with language redirect. 14 sections in both languages.
@@ -270,11 +270,11 @@ images in A.
 Deviations:
 
 - **Stills are rendered, not captured with adb.** `tool/help_capture/stills_test.dart`
-  (`flutter test tool/help_capture/stills_test.dart`) renders 12 screens per
+  (`flutter test tool/help_capture/stills_test.dart`) renders 6 screens per
   language from the real app with invented demo data, Roboto and Material icons,
   at 540 × 1170 px. No device, no personal data, reproducible. The camera view is
   a drawn plate (`demo_viewfinder.dart`), the recipe photo a drawn pan. Needs one
-  small seam in the app: `viewfinderOverrideProvider` in `capture_screen.dart`.
+  small seam in the app: `cameraOverrideProvider` in `capture_screen.dart`.
   - Limitation: the test engine has no font fallback, so the 🔥 in Insights and
     the → in the Settings API key hint render as empty boxes. Recordings in B use
     a real device and don't have this.
@@ -282,4 +282,33 @@ Deviations:
   The website follows the system setting.
 - Topic order: recipes and cook mode come before cooked dishes, matching the
   Kitchen tab's order.
-- Media total: about 2 MB (PNG) for both languages.
+- Media total: about 6 MB for both languages (stills, clips and posters).
+
+CR-10-B (clips):
+
+- **8 clips per language**, animated WebP at 360 px wide and 12 fps, each with a
+  first-frame poster PNG for readers who prefer reduced motion: capture, barcode,
+  import, cookmode, dish, fridge-scan, fridge-cook, history. All under 500 KB;
+  six figures that were stills now play clips, two figures are new (import,
+  fridge scan). Stills remain for screens without an interaction (results,
+  recipe, fridge, insights, settings, units).
+- **Scenes are integration tests**, `integration_test/help_scenes_test.dart`,
+  with a harness (`integration_test/help_scenes/harness.dart`) that seeds the
+  same demo data as the stills, returns canned AI answers (no network, no key),
+  replaces camera, scanner and image picker with drawn stand-ins, and draws a
+  circle at each tap (test taps are synthesised inside Flutter, so Android's
+  "show touches" doesn't see them).
+- **Host script** `tool/help_capture/capture.py` runs the scenes per language on
+  an emulator, records between each scene's start and end markers with
+  `adb screenrecord`, puts the status bar into demo mode, grants the
+  notification permission so cook-mode timers don't open a dialog, and converts
+  with ffmpeg. Setup notes: `tool/help_capture/README.md`.
+- App seams added: `cameraOverrideProvider` (viewfinder and shutter) and
+  `scannerOverrideProvider` (`barcode_scanner_screen.dart`, now a
+  `ConsumerStatefulWidget`). Both default to null and are only overridden by the
+  stills and scenes.
+- **Android only.** The clips come from an Android emulator; the iOS app shows the
+  same pages. Recording on iOS wasn't possible on Windows and the screens are the
+  same Flutter UI.
+- The emulator crashed with `-gpu swiftshader_indirect` on this machine;
+  `-gpu host` works.

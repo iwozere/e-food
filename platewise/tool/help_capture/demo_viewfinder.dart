@@ -177,11 +177,32 @@ class _TablePainter extends CustomPainter {
   bool shouldRepaint(_TablePainter oldDelegate) => false;
 }
 
-/// A drawn pan of shakshuka as PNG bytes, used as the demo recipe's photo.
-Future<Uint8List> renderShakshuka() async {
-  const size = Size(800, 500);
+/// Draws [paint] on a canvas of [size] and returns it as PNG bytes.
+Future<Uint8List> paintToPng(
+  Size size,
+  void Function(Canvas canvas, Size size) paint,
+) async {
   final recorder = ui.PictureRecorder();
-  final canvas = Canvas(recorder);
+  paint(Canvas(recorder), size);
+  final image = await recorder.endRecording().toImage(
+    size.width.toInt(),
+    size.height.toInt(),
+  );
+  final png = await image.toByteData(format: ui.ImageByteFormat.png);
+  return png!.buffer.asUint8List();
+}
+
+/// The plate from [DemoViewfinder] as a photo, for the demo shutter.
+Future<Uint8List> renderDemoPlate() => paintToPng(
+  const Size(720, 960),
+  (c, s) => const _TablePainter().paint(c, s),
+);
+
+/// A drawn pan of shakshuka as PNG bytes, used as the demo recipe's photo.
+Future<Uint8List> renderShakshuka() =>
+    paintToPng(const Size(800, 500), _paintShakshuka);
+
+void _paintShakshuka(Canvas canvas, Size size) {
   canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFFE9DFD0));
   final c = size.center(Offset.zero);
   canvas.drawCircle(
@@ -250,10 +271,141 @@ Future<Uint8List> renderShakshuka() async {
       Paint()..color = const Color(0xFF4C8C3A),
     );
   }
-  final image = await recorder.endRecording().toImage(
-    size.width.toInt(),
-    size.height.toInt(),
+}
+
+/// A drawn fridge shelf with groceries, for the demo fridge photo scan.
+Future<Uint8List> renderDemoFridge() =>
+    paintToPng(const Size(1080, 1440), _paintFridge);
+
+void _paintFridge(Canvas canvas, Size size) {
+  final w = size.width, h = size.height;
+  canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFFEFF3F5));
+  final shelf = Paint()..color = const Color(0xFFC9D3D9);
+  for (final y in [h * 0.36, h * 0.70]) {
+    canvas.drawRect(Rect.fromLTWH(0, y, w, 18), shelf);
+  }
+  // Top shelf: egg box, feta, yoghurt.
+  canvas.drawRRect(
+    RRect.fromRectAndRadius(
+      Rect.fromLTWH(w * 0.06, h * 0.24, w * 0.40, h * 0.12),
+      const Radius.circular(16),
+    ),
+    Paint()..color = const Color(0xFFD8C3A0),
   );
-  final png = await image.toByteData(format: ui.ImageByteFormat.png);
-  return png!.buffer.asUint8List();
+  for (var i = 0; i < 5; i++) {
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(w * 0.11 + i * w * 0.075, h * 0.235),
+        width: 62,
+        height: 78,
+      ),
+      Paint()..color = const Color(0xFFF7EEDD),
+    );
+  }
+  canvas.drawRRect(
+    RRect.fromRectAndRadius(
+      Rect.fromLTWH(w * 0.52, h * 0.27, w * 0.18, h * 0.09),
+      const Radius.circular(10),
+    ),
+    Paint()..color = const Color(0xFFFFFFFF),
+  );
+  canvas.drawRect(
+    Rect.fromLTWH(w * 0.52, h * 0.30, w * 0.18, 26),
+    Paint()..color = const Color(0xFF2E86C1),
+  );
+  canvas.drawRRect(
+    RRect.fromRectAndRadius(
+      Rect.fromLTWH(w * 0.76, h * 0.20, w * 0.17, h * 0.16),
+      const Radius.circular(18),
+    ),
+    Paint()..color = const Color(0xFFF4F6F7),
+  );
+  canvas.drawRect(
+    Rect.fromLTWH(w * 0.76, h * 0.20, w * 0.17, 30),
+    Paint()..color = const Color(0xFF7FB3D5),
+  );
+  // Bottom shelf: tomatoes and peppers.
+  for (var i = 0; i < 4; i++) {
+    final c = Offset(w * 0.12 + i * w * 0.11, h * 0.64);
+    canvas.drawCircle(c, 58, Paint()..color = const Color(0xFFD9412B));
+    canvas.drawCircle(
+      c.translate(0, -50),
+      12,
+      Paint()..color = const Color(0xFF3E7D32),
+    );
+  }
+  for (var i = 0; i < 2; i++) {
+    final r = Rect.fromLTWH(
+      w * 0.60 + i * w * 0.18,
+      h * 0.54,
+      w * 0.15,
+      h * 0.16,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(r, const Radius.circular(40)),
+      Paint()
+        ..color = i == 0 ? const Color(0xFFC0392B) : const Color(0xFFF1C40F),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(r.center.dx - 8, r.top - 26, 16, 30),
+      Paint()..color = const Color(0xFF3E7D32),
+    );
+  }
+}
+
+/// A drink carton with its barcode, shown instead of the scanner camera.
+class DemoCartonView extends StatelessWidget {
+  const DemoCartonView({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      const SizedBox.expand(child: CustomPaint(painter: _CartonPainter()));
+}
+
+class _CartonPainter extends CustomPainter {
+  const _CartonPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = const Color(0xFF3A3F44),
+    );
+    final c = size.center(Offset.zero);
+    final carton = Rect.fromCenter(
+      center: c,
+      width: size.width * 0.86,
+      height: size.height * 0.62,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(carton, const Radius.circular(18)),
+      Paint()..color = const Color(0xFFF2E6CF),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(
+        carton.left,
+        carton.top,
+        carton.width,
+        carton.height * 0.28,
+      ),
+      Paint()..color = const Color(0xFFB9925E),
+    );
+    // Barcode label in the middle, where the scanner frame is.
+    final label = Rect.fromCenter(center: c, width: 230, height: 130);
+    canvas.drawRect(label, Paint()..color = Colors.white);
+    final bar = Paint()..color = Colors.black;
+    var x = label.left + 16;
+    final rnd = math.Random(7);
+    while (x < label.right - 16) {
+      final bw = 1.5 + rnd.nextInt(3) * 1.5;
+      canvas.drawRect(
+        Rect.fromLTWH(x, label.top + 14, bw, label.height - 40),
+        bar,
+      );
+      x += bw + 1.5 + rnd.nextInt(3) * 1.5;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CartonPainter oldDelegate) => false;
 }

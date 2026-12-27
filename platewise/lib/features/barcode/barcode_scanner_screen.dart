@@ -1,12 +1,25 @@
 import 'package:material_ui/material_ui.dart';
+import 'dart:async';
+
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 
-class BarcodeScannerScreen extends StatefulWidget {
+/// Stands in for the scanner camera: a view to show and the barcodes to
+/// report. Only the help recordings (integration_test/help_scenes) set it.
+class ScannerOverride {
+  final Widget view;
+  final Stream<String> codes;
+  const ScannerOverride({required this.view, required this.codes});
+}
+
+final scannerOverrideProvider = Provider<ScannerOverride?>((_) => null);
+
+class BarcodeScannerScreen extends ConsumerStatefulWidget {
   final bool pickMode;
 
   /// Continuous mode (CR-07-B.3): each scan is handed to this callback and the
@@ -17,11 +30,15 @@ class BarcodeScannerScreen extends StatefulWidget {
       {super.key, this.pickMode = false, this.onContinuousScan});
 
   @override
-  State<BarcodeScannerScreen> createState() => _BarcodeScannerScreenState();
+  ConsumerState<BarcodeScannerScreen> createState() =>
+      _BarcodeScannerScreenState();
 }
 
-class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
-  final _controller = MobileScannerController();
+class _BarcodeScannerScreenState extends ConsumerState<BarcodeScannerScreen> {
+  late final ScannerOverride? _override = ref.read(scannerOverrideProvider);
+  late final MobileScannerController? _controller =
+      _override == null ? MobileScannerController() : null;
+  StreamSubscription<String>? _demoCodes;
   bool _handled = false;
 
   // Continuous mode: the same code within 3 s is one scan, and a lookup runs
@@ -32,8 +49,16 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
   int _scanned = 0;
 
   @override
+  void initState() {
+    super.initState();
+    _demoCodes = _override?.codes.listen((code) =>
+        _onDetect(BarcodeCapture(barcodes: [Barcode(rawValue: code)])));
+  }
+
+  @override
   void dispose() {
-    _controller.dispose();
+    _demoCodes?.cancel();
+    _controller?.dispose();
     super.dispose();
   }
 
@@ -58,7 +83,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
 
     _handled = true;
     HapticFeedback.mediumImpact();
-    _controller.stop();
+    _controller?.stop();
     _navigateToResult(raw);
   }
 
@@ -123,10 +148,11 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
       ),
       body: Stack(
         children: [
-          MobileScanner(
-            controller: _controller,
-            onDetect: _onDetect,
-          ),
+          _override?.view ??
+              MobileScanner(
+                controller: _controller!,
+                onDetect: _onDetect,
+              ),
           // Viewfinder overlay
           Center(
             child: Container(
