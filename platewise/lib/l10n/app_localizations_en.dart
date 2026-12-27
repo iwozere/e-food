@@ -1597,7 +1597,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sourcesIntro =>
-      'Calorie values come from these databases. All except Open Food Facts are built into the app and work offline; Open Food Facts is asked when you scan a barcode.';
+      'Calorie values come from these databases. All except Open Food Facts are built into the app and work offline; Open Food Facts is looked up online when you scan a barcode.';
 
   @override
   String get sourcesBlsUse =>

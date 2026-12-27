@@ -2750,7 +2750,7 @@ abstract class AppLocalizations {
   /// No description provided for @sourcesIntro.
   ///
   /// In en, this message translates to:
-  /// **'Calorie values come from these databases. All except Open Food Facts are built into the app and work offline; Open Food Facts is asked when you scan a barcode.'**
+  /// **'Calorie values come from these databases. All except Open Food Facts are built into the app and work offline; Open Food Facts is looked up online when you scan a barcode.'**
   String get sourcesIntro;
 
   /// No description provided for @sourcesBlsUse.
