@@ -47,12 +47,12 @@ request / 7 s for the free-tier limit.
 ## 4. Commit the baseline
 
 Commit the generated report as the baseline. Re-run after any prompt, model, or
-USDA-matching change (T0.5, T1.2) and diff the metrics to catch regressions.
+USDA/BLS-matching change (T0.5, T1.2) and diff the metrics to catch regressions.
 
 ## Notes / limitations
 
 - Measures the **model layer** (LLM weight × kcal/100g). The app additionally
-  overrides kcal/100g via USDA (`UsdaService`); wiring USDA into the headless
+  overrides kcal/100g via USDA or BLS (`NutritionReferenceService`); wiring that into the headless
   harness is a follow-up so the override's net effect on MAE can be measured.
 - The prompt and response schema are imported from
   `lib/core/services/gemini_prompt.dart`, so the harness can never drift from

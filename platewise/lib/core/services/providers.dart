@@ -9,6 +9,7 @@ import '../database/cookbook_repository.dart';
 import '../database/cooked_dishes_repository.dart';
 import 'gemini_service.dart';
 import 'image_service.dart';
+import 'nutrition_reference_service.dart';
 import 'open_food_facts_service.dart';
 import 'pantry_ai_service.dart';
 import 'recipe_import_service.dart';
@@ -46,7 +47,10 @@ final geminiApiKeyProvider = FutureProvider<String?>((ref) async {
 final geminiServiceProvider = Provider<GeminiService?>((ref) {
   final keyAsync = ref.watch(geminiApiKeyProvider);
   return keyAsync.value != null
-      ? GeminiService(apiKey: keyAsync.value!)
+      ? GeminiService(
+          apiKey: keyAsync.value!,
+          reference: ref.watch(nutritionReferenceServiceProvider),
+        )
       : null;
 });
 
@@ -57,7 +61,7 @@ final imageServiceProvider = Provider<ImageService>((_) => ImageService());
 final recipeImportServiceProvider = Provider<RecipeImportService>((ref) {
   return RecipeImportService(
     apiKey: ref.watch(geminiApiKeyProvider).value,
-    usda: ref.watch(usdaServiceProvider),
+    reference: ref.watch(nutritionReferenceServiceProvider),
     images: ref.watch(imageServiceProvider),
   );
 });
@@ -66,6 +70,14 @@ final pantryAiServiceProvider = Provider<PantryAiService>(
     (ref) => PantryAiService(ref.watch(recipeImportServiceProvider)));
 
 final usdaServiceProvider = Provider<UsdaService>((_) => UsdaService());
+
+/// USDA and BLS together, for replacing AI calorie guesses (CR-11-B).
+final nutritionReferenceServiceProvider = Provider<NutritionReferenceService>(
+  (ref) => NutritionReferenceService(
+    usda: ref.watch(usdaServiceProvider),
+    bls: ref.watch(blsServiceProvider),
+  ),
+);
 
 final mealsRepositoryProvider =
     Provider<MealsRepository>((_) => MealsRepository());

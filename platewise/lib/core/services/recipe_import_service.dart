@@ -12,7 +12,8 @@ import 'gemini_prompt.dart' show extractGeminiText;
 import 'gemini_service.dart' show GeminiApiException, GeminiRateLimitException;
 import 'image_service.dart';
 import 'recipe_import_prompt.dart';
-import 'usda_service.dart';
+import 'nutrition_match.dart';
+import 'nutrition_reference_service.dart';
 
 enum RecipeImportFailure {
   /// The page could not be downloaded.
@@ -40,19 +41,19 @@ class RecipeImportException implements Exception {
 /// draft for the review screen (CR-06-C).
 ///
 /// Pipeline: extract (JSON-LD, else Gemini) → convert ingredient lines to
-/// grams (Gemini) → enrich calories from USDA where a match is plausible.
+/// grams (Gemini) → enrich calories from USDA or BLS where a match is plausible.
 class RecipeImportService {
   final String? apiKey;
-  final UsdaService _usda;
+  final NutritionReferenceService _reference;
   final ImageService _images;
   final http.Client _client;
 
   RecipeImportService({
     required this.apiKey,
-    required UsdaService usda,
+    required NutritionReferenceService reference,
     required ImageService images,
     http.Client? client,
-  })  : _usda = usda,
+  })  : _reference = reference,
         _images = images,
         _client = client ?? http.Client();
 
@@ -240,25 +241,23 @@ class RecipeImportService {
 
   // ── Enrichment ────────────────────────────────────────────────────────────
 
-  /// Swaps the model's calorie guesses for USDA values where a match agrees
-  /// with the model about what the food is (same rule as photo analysis).
   /// A photo shrunk and encoded for a Gemini request.
   Future<Uint8List> prepareImage(File f) => _images.resizeForApi(f);
 
+  /// Swaps the model's calorie guesses for USDA or BLS values where a match
+  /// agrees with the model about what the food is (same rule as photo
+  /// analysis).
   Future<List<CookbookIngredient>> enrich(
       List<NormalisedIngredient> items) async {
     final out = <CookbookIngredient>[];
     for (final i in items) {
-      UsdaMatch? match;
+      NutritionMatch? match;
       if (i.grams > 0) {
         try {
-          final candidate = await _usda.lookup(i.nameEn);
-          if (candidate != null &&
-              UsdaService.isPlausible(candidate.kcalPer100g, i.kcalPer100g)) {
-            match = candidate;
-          }
+          match = await _reference.lookup(i.nameEn,
+              aiKcalPer100g: i.kcalPer100g);
         } catch (_) {
-          // The USDA asset is optional for import; keep the AI estimate.
+          // The reference tables are optional for import; keep the AI estimate.
         }
       }
       // "2 eggs" weighing 100 g: 2 pcs of 50 g. Grams stay the AI's weight.
@@ -275,7 +274,7 @@ class RecipeImportService {
         proteinPer100g: match?.proteinPer100g ?? i.proteinPer100g,
         carbsPer100g: match?.carbsPer100g ?? i.carbsPer100g,
         fatPer100g: match?.fatPer100g ?? i.fatPer100g,
-        source: match != null ? 'usda' : 'ai_estimate',
+        source: match?.source.dbValue ?? 'ai_estimate',
         originalText: i.originalText,
         optional: i.optional,
         groupName: i.group,

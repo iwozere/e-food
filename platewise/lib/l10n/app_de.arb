@@ -41,7 +41,7 @@
 
   "ingredientNameLabel": "Lebensmittel",
   "ingredientEdited": "bearbeitet",
-  "ingredientAiValueTooltip": "Kalorienwert von der KI (nicht aus der USDA-Datenbank)",
+  "ingredientAiValueTooltip": "Kalorienwert von der KI (kein Treffer in den Nährwertdatenbanken)",
   "ingredientRemove": "Zutat entfernen",
   "ingredientWeight": "Gewicht ({unit})",
   "ingredientKcalPer100g": "Energie ({unit})",

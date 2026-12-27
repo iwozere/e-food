@@ -19,7 +19,7 @@ class AppDatabase {
   static const int _sfcdAssetVersion = 1;
   static const int _blsAssetVersion = 1; // BLS 4.0 (CR-11)
 
-  static const int _mealsSchemaVersion = 13;
+  static const int _mealsSchemaVersion = 14;
 
   /// The current meals schema version, for upgrade tests.
   @visibleForTesting
@@ -123,7 +123,7 @@ class AppDatabase {
         kcal_per_100g REAL NOT NULL,
         total_kcal    REAL NOT NULL,
         sort_order    INTEGER NOT NULL DEFAULT 0,
-        usda_matched  INTEGER NOT NULL DEFAULT 0,
+        usda_matched  INTEGER NOT NULL DEFAULT 0, -- deprecated since v14: see nutrition_source
         protein_per_100g REAL,
         carbs_per_100g   REAL,
         fat_per_100g     REAL
@@ -283,6 +283,14 @@ class AppDatabase {
     'ALTER TABLE pantry_items ADD COLUMN grams_per_unit REAL',
   ];
 
+  /// v14 (CR-11-B): which reference table (usda | bls) a meal item's kcal came
+  /// from; NULL for the AI estimate. Replaces usda_matched, which stays only
+  /// because SQLite can't drop a column cheaply.
+  static const List<String> _v14Statements = [
+    'ALTER TABLE meal_items ADD COLUMN nutrition_source TEXT',
+    "UPDATE meal_items SET nutrition_source = 'usda' WHERE usda_matched = 1",
+  ];
+
   /// Builds the full meals schema from scratch. [withFts] adds the FTS4 virtual
   /// table; it is false under sqflite_common_ffi (unit tests), whose SQLite
   /// build rarely includes FTS4. [upTo] builds an older version, for tests.
@@ -301,6 +309,7 @@ class AppDatabase {
       if (upTo >= 11) ..._v11Statements,
       if (upTo >= 12) ..._v12Statements,
       if (upTo >= 13) ..._v13Statements,
+      if (upTo >= 14) ..._v14Statements,
     ]) {
       await db.execute(stmt);
     }
@@ -408,6 +417,11 @@ class AppDatabase {
         await db.execute(stmt);
       }
     }
+    if (oldVersion < 14) {
+      for (final stmt in _v14Statements) {
+        await db.execute(stmt);
+      }
+    }
   }
 
   /// Opens an in-memory meals DB and wires it as the active singleton.
@@ -450,6 +464,11 @@ class AppDatabase {
   @visibleForTesting
   static Future<void> createV12Schema(Database db) =>
       _createSchema(db, withFts: false, upTo: 12);
+
+  /// Builds the schema as it was at version 13, for upgrade tests.
+  @visibleForTesting
+  static Future<void> createV13Schema(Database db) =>
+      _createSchema(db, withFts: false, upTo: 13);
 
   static Future<void> closeAll() async {
     await _meals?.close();

@@ -221,5 +221,7 @@ Photo paths are stored as absolute paths, which break when a backup is restored 
 
 **Why not an API?** There is none, and the app works offline. The update check (CR-11-E) only opens an issue: a new BLS version can rename columns or change values, so a rebuild needs the change report and an eval run.
 
+**Lookup (CR-11-B):** `NutritionReferenceService` ranks candidates from both tables (USDA alias, exact names, then score; on a tie a BLS dish beats USDA, USDA beats a BLS ingredient) and takes the first one within the plausibility rule. BLS names have their own matcher (`BlsService.isSameFood`): every word of the leading part, bar preparation words, must be in the query, so vague names ("schnitzel") keep the AI value. `meal_items.nutrition_source` (schema v14) records the table; `usda_matched` is deprecated.
+
 **SFCD stays.** The ingredient picker searches both; dropping SFCD can be decided later.
 

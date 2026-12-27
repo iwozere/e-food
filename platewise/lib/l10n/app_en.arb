@@ -47,7 +47,7 @@
 
   "ingredientNameLabel": "Food item",
   "ingredientEdited": "edited",
-  "ingredientAiValueTooltip": "Calorie value from AI (not USDA database)",
+  "ingredientAiValueTooltip": "Calorie value from AI (no match in the food databases)",
   "ingredientRemove": "Remove item",
   "ingredientWeight": "Weight ({unit})",
   "@ingredientWeight": { "placeholders": { "unit": { "type": "String" } } },

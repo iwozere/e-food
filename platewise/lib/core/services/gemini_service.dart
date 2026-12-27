@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 
 import '../../models/meal_item.dart';
 import 'gemini_prompt.dart';
-import 'usda_service.dart';
+import 'nutrition_reference_service.dart';
 
 export 'gemini_prompt.dart' show GeminiNoContentException;
 
@@ -27,10 +27,10 @@ class GeminiAnalysisResult {
 
 class GeminiService {
   final String apiKey;
-  final UsdaService _usda;
+  final NutritionReferenceService _reference;
 
-  GeminiService({required this.apiKey, UsdaService? usdaService})
-      : _usda = usdaService ?? UsdaService();
+  GeminiService({required this.apiKey, NutritionReferenceService? reference})
+      : _reference = reference ?? NutritionReferenceService();
 
   Future<GeminiAnalysisResult> analyzeImage({
     required Uint8List imageBytes,
@@ -69,29 +69,24 @@ class GeminiService {
     final items = <MealItem>[];
     for (var i = 0; i < parsed.items.length; i++) {
       final item = parsed.items[i];
-      final candidate = await _usda.lookup(item.name);
-      // A name match that contradicts the model's own view of the food is more
-      // likely a wrong row than a correction, so it must not override.
-      final usdaMatch = candidate != null &&
-              UsdaService.isPlausible(
-                  candidate.kcalPer100g, item.llmKcalPer100g)
-          ? candidate
-          : null;
-      final kcalPer100g = usdaMatch?.kcalPer100g ?? item.llmKcalPer100g;
+      // Only a plausible USDA or BLS row overrides the model's estimate.
+      final match = await _reference.lookup(item.name,
+          aiKcalPer100g: item.llmKcalPer100g);
+      final kcalPer100g = match?.kcalPer100g ?? item.llmKcalPer100g;
       final totalKcal = item.weightG / 100.0 * kcalPer100g;
 
-      // Prefer USDA macros when matched, falling back per-macro to the LLM
-      // estimate where USDA lacks that nutrient — mirroring how kcal is chosen.
+      // Prefer reference macros when matched, falling back per-macro to the
+      // LLM estimate where the table lacks that nutrient, mirroring kcal.
       items.add(MealItem(
         name: item.name,
         weightG: item.weightG,
         kcalPer100g: kcalPer100g,
         totalKcal: totalKcal,
         sortOrder: i,
-        usdaMatched: usdaMatch != null,
-        proteinPer100g: usdaMatch?.proteinPer100g ?? item.proteinPer100g,
-        carbsPer100g: usdaMatch?.carbsPer100g ?? item.carbsPer100g,
-        fatPer100g: usdaMatch?.fatPer100g ?? item.fatPer100g,
+        nutritionSource: match?.source,
+        proteinPer100g: match?.proteinPer100g ?? item.proteinPer100g,
+        carbsPer100g: match?.carbsPer100g ?? item.carbsPer100g,
+        fatPer100g: match?.fatPer100g ?? item.fatPer100g,
       ));
     }
 

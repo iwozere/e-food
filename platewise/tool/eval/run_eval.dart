@@ -13,9 +13,9 @@
 // shipped prompt.
 //
 // NOTE: this measures the *model layer* (LLM weight/kcal estimates). The app
-// additionally overrides kcal/100g with USDA values (see UsdaService); to also
-// measure that layer, run with --usda once the USDA lookup is exposed to a
-// headless context. Until then, treat these numbers as the raw model baseline.
+// additionally overrides kcal/100g with USDA or BLS values (see
+// NutritionReferenceService); to also measure that layer, run with --usda once
+// the lookup is exposed to a headless context. Until then, treat these numbers as the raw model baseline.
 //
 // Usage:
 //   GEMINI_KEY=AIza... dart run tool/eval/run_eval.dart \

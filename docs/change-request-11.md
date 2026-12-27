@@ -19,7 +19,10 @@ refresh it from a script when the MRI publishes a new version; show attribution;
 keep SFCD next to BLS in the picker; show the app version so a screenshot tells
 which build the user runs.
 
-Implementation status: CR-11-A and CR-11-F done (2026-12-27); B–E open.
+Implementation status: CR-11-A, CR-11-F and CR-11-B done (2026-12-27); C–E open.
+CR-11-B measured offline (`test/nutrition_reference_test.dart`, 40 typical names
+with typical AI guesses): USDA alone matched 26, USDA + BLS 35, none lost. The
+photo eval in `tool/eval/` has no dataset in the repo, so it was not run.
 
 Sub-requests:
 

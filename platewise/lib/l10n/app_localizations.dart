@@ -326,7 +326,7 @@ abstract class AppLocalizations {
   /// No description provided for @ingredientAiValueTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Calorie value from AI (not USDA database)'**
+  /// **'Calorie value from AI (no match in the food databases)'**
   String get ingredientAiValueTooltip;
 
   /// No description provided for @ingredientRemove.

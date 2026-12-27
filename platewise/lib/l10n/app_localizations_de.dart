@@ -131,7 +131,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ingredientAiValueTooltip =>
-      'Kalorienwert von der KI (nicht aus der USDA-Datenbank)';
+      'Kalorienwert von der KI (kein Treffer in den Nährwertdatenbanken)';
 
   @override
   String get ingredientRemove => 'Zutat entfernen';

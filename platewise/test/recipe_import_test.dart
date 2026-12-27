@@ -7,7 +7,8 @@ import 'package:http/testing.dart';
 import 'package:platewise/core/services/image_service.dart';
 import 'package:platewise/core/services/recipe_import_prompt.dart';
 import 'package:platewise/core/services/recipe_import_service.dart';
-import 'package:platewise/core/services/usda_service.dart';
+
+import 'support/fake_nutrition.dart';
 
 String page(Object ld) => '''
 <html><head><title>x</title>
@@ -38,22 +39,6 @@ const _pancakes = {
     {'@type': 'HowToStep', 'text': 'Fry in a hot pan.'},
   ],
 };
-
-class _FakeUsda extends UsdaService {
-  final Map<String, UsdaMatch> rows;
-  _FakeUsda(this.rows);
-  @override
-  Future<UsdaMatch?> lookup(String foodName) async => rows[foodName];
-}
-
-UsdaMatch _match(double kcal, {double? protein}) => UsdaMatch(
-      kcalPer100g: kcal,
-      proteinPer100g: protein,
-      carbsPer100g: null,
-      fatPer100g: null,
-      matchedName: 'row',
-      score: 1,
-    );
 
 void main() {
   group('parseJsonLdRecipe', () {
@@ -223,7 +208,7 @@ void main() {
     test('without a key, JSON-LD lines stay unconverted for review', () async {
       final service = RecipeImportService(
         apiKey: null,
-        usda: _FakeUsda(const {}),
+        reference: fakeReference(),
         images: ImageService(),
         client: MockClient((req) async => http.Response(page(ld), 200,
             headers: {'content-type': 'text/html; charset=utf-8'})),
@@ -244,9 +229,9 @@ void main() {
       final requests = <http.Request>[];
       final service = RecipeImportService(
         apiKey: 'k',
-        usda: _FakeUsda({
-          'wheat flour': _match(364, protein: 10),
-          'egg, whole, raw': _match(900), // implausible: AI said 143
+        reference: fakeReference(usda: {
+          'wheat flour': row(364, protein: 10),
+          'egg, whole, raw': row(900), // implausible: AI said 143
         }),
         images: ImageService(),
         client: MockClient((req) async {
@@ -303,7 +288,7 @@ void main() {
     test('a failed download reports a network failure', () async {
       final service = RecipeImportService(
         apiKey: 'k',
-        usda: _FakeUsda(const {}),
+        reference: fakeReference(),
         images: ImageService(),
         client: MockClient((_) async => http.Response('nope', 404)),
       );
@@ -317,7 +302,7 @@ void main() {
     test('a page without a recipe needs a key for the AI fallback', () async {
       final service = RecipeImportService(
         apiKey: null,
-        usda: _FakeUsda(const {}),
+        reference: fakeReference(),
         images: ImageService(),
         client: MockClient((_) async => http.Response('<p>Blog</p>', 200)),
       );

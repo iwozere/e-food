@@ -82,7 +82,7 @@ class Scene {
           recipeImportServiceProvider.overrideWith(
             (ref) => _DemoImport(
               d,
-              usda: ref.watch(usdaServiceProvider),
+              reference: ref.watch(nutritionReferenceServiceProvider),
               images: ref.watch(imageServiceProvider),
             ),
           ),
@@ -311,7 +311,7 @@ class _DemoGemini extends GeminiService {
 
 class _DemoImport extends RecipeImportService {
   final Demo d;
-  _DemoImport(this.d, {required super.usda, required super.images})
+  _DemoImport(this.d, {required super.reference, required super.images})
     : super(apiKey: 'demo');
 
   @override

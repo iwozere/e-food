@@ -4,21 +4,10 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:platewise/core/services/gemini_prompt.dart';
 import 'package:platewise/core/services/gemini_service.dart';
-import 'package:platewise/core/services/usda_service.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-class _WrongUsda extends UsdaService {
-  @override
-  Future<UsdaMatch?> lookup(String foodName) async => const UsdaMatch(
-        kcalPer100g: 884,
-        proteinPer100g: 0,
-        carbsPer100g: 0,
-        fatPer100g: 100,
-        matchedName: 'Oil, avocado',
-        score: 1,
-      );
-}
+import 'support/fake_nutrition.dart';
 
 void main() {
   test('request uses thinkingLevel and no retired parameters', () {
@@ -105,7 +94,12 @@ void main() {
           200);
     });
     final result = await http.runWithClient(
-      () => GeminiService(apiKey: 'k', usdaService: _WrongUsda()).analyzeImage(
+      () => GeminiService(
+        apiKey: 'k',
+        reference: fakeReference(usda: {
+          'avocado': row(884, fat: 100, name: 'Oil, avocado'),
+        }),
+      ).analyzeImage(
           imageBytes: Uint8List(1), utensil: 'fork', utensilLengthCm: 18.5),
       () => client,
     );
@@ -113,6 +107,6 @@ void main() {
     final item = result.items.single;
     expect(item.kcalPer100g, 160);
     expect(item.fatPer100g, 15);
-    expect(item.usdaMatched, isFalse);
+    expect(item.nutritionSource, isNull);
   });
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:platewise/core/database/cookbook_repository.dart';
+import 'package:platewise/core/services/nutrition_match.dart';
 import 'package:platewise/features/cookbook/cookbook_view.dart';
 import 'package:platewise/models/cookbook_ingredient.dart';
 import 'package:platewise/models/cookbook_recipe.dart';
@@ -55,7 +56,7 @@ void main() {
       expect(items[0].totalKcal, closeTo(525, 1e-9));
       expect(items[0].totalProteinG, closeTo(37.5, 1e-9));
       expect(items[1].weightG, closeTo(15, 1e-9));
-      expect(items[1].usdaMatched, isTrue);
+      expect(items[1].nutritionSource, NutritionSource.usda);
       expect(items.map((i) => i.sortOrder), [0, 1]);
       final total = items.fold<double>(0, (s, i) => s + i.totalKcal);
       expect(total, closeTo(recipe().kcalPerServing * 1.5, 1e-9));

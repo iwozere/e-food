@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:platewise/core/database/app_database.dart';
+import 'package:platewise/core/services/nutrition_reference_service.dart';
 import 'package:platewise/core/services/usda_aliases.dart';
 import 'package:platewise/core/services/usda_service.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -116,10 +117,10 @@ void main() {
   });
 
   test('isPlausible vetoes large disagreements only', () {
-    expect(UsdaService.isPlausible(884, 160), isFalse);
-    expect(UsdaService.isPlausible(366, 130), isFalse);
-    expect(UsdaService.isPlausible(165, 190), isTrue);
-    expect(UsdaService.isPlausible(13, 35), isTrue); // small absolute gap
-    expect(UsdaService.isPlausible(5, 0), isTrue);
+    expect(NutritionReferenceService.isPlausible(884, 160), isFalse);
+    expect(NutritionReferenceService.isPlausible(366, 130), isFalse);
+    expect(NutritionReferenceService.isPlausible(165, 190), isTrue);
+    expect(NutritionReferenceService.isPlausible(13, 35), isTrue); // small absolute gap
+    expect(NutritionReferenceService.isPlausible(5, 0), isTrue);
   });
 }

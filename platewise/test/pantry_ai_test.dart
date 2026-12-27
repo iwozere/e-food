@@ -9,16 +9,10 @@ import 'package:platewise/core/services/image_service.dart';
 import 'package:platewise/core/services/pantry_ai_prompt.dart';
 import 'package:platewise/core/services/pantry_ai_service.dart';
 import 'package:platewise/core/services/recipe_import_service.dart';
-import 'package:platewise/core/services/usda_service.dart';
 import 'package:platewise/models/cookbook_recipe.dart';
 import 'package:platewise/models/pantry_item.dart';
 
-class _FakeUsda extends UsdaService {
-  final Map<String, UsdaMatch> rows;
-  _FakeUsda(this.rows);
-  @override
-  Future<UsdaMatch?> lookup(String foodName) async => rows[foodName];
-}
+import 'support/fake_nutrition.dart';
 
 String geminiReply(Object payload) => jsonEncode({
       'candidates': [
@@ -118,14 +112,9 @@ void main() {
     test('service turns ideas into enriched drafts', () async {
       final service = PantryAiService(RecipeImportService(
         apiKey: 'k',
-        usda: _FakeUsda({
-          'spinach': const UsdaMatch(
-              kcalPer100g: 23,
-              proteinPer100g: 2.9,
-              carbsPer100g: 3.6,
-              fatPer100g: 0.4,
-              matchedName: 'Spinach, raw',
-              score: 1),
+        reference: fakeReference(usda: {
+          'spinach': row(23,
+              protein: 2.9, carbs: 3.6, fat: 0.4, name: 'Spinach, raw'),
         }),
         images: ImageService(),
         client: MockClient((req) async => http.Response(
@@ -169,7 +158,7 @@ void main() {
 
     test('no API key is reported as such', () async {
       final service = PantryAiService(RecipeImportService(
-          apiKey: null, usda: _FakeUsda(const {}), images: ImageService()));
+          apiKey: null, reference: fakeReference(), images: ImageService()));
       expect(service.hasApiKey, isFalse);
       await expectLater(
         service.suggest(const RecipeIdeaRequest(items: [], languageCode: 'en')),

@@ -18,7 +18,7 @@ class IngredientValues {
   final double? carbsPer100g;
   final double? fatPer100g;
 
-  /// manual | off | swiss_fcd | usda | ai_estimate (drives the badge only).
+  /// manual | off | swiss_fcd | usda | bls | ai_estimate (drives the badge only).
   final String source;
 
   /// Kitchen measure the amount is typed in (CR-08-C), or null for weight.
@@ -350,6 +350,7 @@ class _IngredientEditorRowState extends State<IngredientEditorRow>
       'off' => 'OFF',
       'swiss_fcd' => 'SFCD',
       'usda' => 'USDA',
+      'bls' => 'BLS',
       'ai_estimate' => l.ingredientEstimatedBadge,
       _ => '',
     };

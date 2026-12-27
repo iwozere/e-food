@@ -117,7 +117,7 @@ class _IngredientCardState extends State<IngredientCard> with UnitFields {
       kcalPer100g: _current.kcalPer100g,
       totalKcal: _current.totalKcal,
       sortOrder: _current.sortOrder,
-      usdaMatched: _current.usdaMatched,
+      nutritionSource: _current.nutritionSource,
       proteinPer100g: UnitParser.number(_proteinCtrl.text),
       carbsPer100g: UnitParser.number(_carbsCtrl.text),
       fatPer100g: UnitParser.number(_fatCtrl.text),
@@ -138,7 +138,7 @@ class _IngredientCardState extends State<IngredientCard> with UnitFields {
       _current.copyWith(
         kcalPer100g: k,
         totalKcal: _current.weightG / 100 * k,
-        usdaMatched: false,
+        nutritionSource: null,
       ),
     );
   }
@@ -197,7 +197,7 @@ class _IngredientCardState extends State<IngredientCard> with UnitFields {
                       ],
                     ),
                   ),
-                if (!_current.usdaMatched && !widget.isEdited)
+                if (!_current.referenceMatched && !widget.isEdited)
                   Tooltip(
                     message: l.ingredientAiValueTooltip,
                     child: const Icon(Icons.science_outlined, size: 16, color: AppColors.subtle),

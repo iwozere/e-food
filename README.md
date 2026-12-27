@@ -16,7 +16,7 @@ German). The same pages are built into the app and work offline.
 
 - **Photo estimate.** Gemini identifies the food and estimates weights, using
   the utensil to judge size. Calories per 100 g come from bundled food databases
-  (USDA, Swiss Food Composition Database) where a match is plausible.
+  (USDA and the German BLS) where a match is plausible.
 - **Barcode.** Products from Open Food Facts, single items or a meal built from
   several.
 - **Kitchen.**

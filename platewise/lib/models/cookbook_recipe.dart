@@ -1,3 +1,4 @@
+import '../core/services/nutrition_match.dart';
 import 'cookbook_ingredient.dart';
 import 'cookbook_step.dart';
 import 'cooked_dish.dart';
@@ -151,7 +152,7 @@ class CookbookRecipe {
           kcalPer100g: i.kcalPer100g,
           totalKcal: i.totalKcal * ratio,
           sortOrder: n,
-          usdaMatched: i.source == 'usda',
+          nutritionSource: NutritionSource.tryParse(i.source),
           proteinPer100g: i.proteinPer100g,
           carbsPer100g: i.carbsPer100g,
           fatPer100g: i.fatPer100g,

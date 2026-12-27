@@ -131,7 +131,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ingredientAiValueTooltip =>
-      'Calorie value from AI (not USDA database)';
+      'Calorie value from AI (no match in the food databases)';
 
   @override
   String get ingredientRemove => 'Remove item';

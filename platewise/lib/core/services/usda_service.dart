@@ -1,56 +1,45 @@
 import 'package:flutter/foundation.dart';
 
 import '../database/app_database.dart';
+import 'food_tokens.dart';
+import 'nutrition_match.dart';
 import 'usda_aliases.dart';
-
-/// A USDA `foods` row chosen by [UsdaService.lookup], with the [score] that won
-/// it. [kcalPer100g] is always present; the macro fields are nullable because a
-/// matched food may not carry every macronutrient.
-@immutable
-class UsdaMatch {
-  final double kcalPer100g;
-  final double? proteinPer100g;
-  final double? carbsPer100g;
-  final double? fatPer100g;
-  final String matchedName;
-  final double score;
-
-  const UsdaMatch({
-    required this.kcalPer100g,
-    required this.proteinPer100g,
-    required this.carbsPer100g,
-    required this.fatPer100g,
-    required this.matchedName,
-    required this.score,
-  });
-}
 
 class UsdaService {
   /// Below this score a candidate is considered too weak to override the LLM's
-  /// own kcal estimate, so [lookup] returns null and the caller keeps the LLM
-  /// value (with `usdaMatched = false`). Tuned so a full-coverage, reasonably
+  /// own kcal estimate, so it is not offered and the caller keeps the LLM
+  /// value. Tuned so a full-coverage, reasonably
   /// specific match clears it while a single-word coincidental hit does not.
   static const double matchThreshold = 0.5;
 
   static const _cols =
       'description, kcal_per_100g, protein_per_100g, carbs_per_100g, fat_per_100g';
 
-  /// Returns kcal and macros (per 100g) for [foodName], or null when nothing
-  /// matches well. Tries, in order:
+  /// The best USDA row for [foodName], or null when nothing matches well:
+  /// the first of [candidates].
+  Future<NutritionMatch?> lookup(String foodName) async {
+    final found = await candidates(foodName);
+    return found.isEmpty ? null : found.first;
+  }
+
+  /// USDA rows for [foodName], strongest first, at most one of each kind:
   ///  1. the curated [usdaAliases] (how everyday foods should resolve),
   ///  2. an exact USDA description,
-  ///  3. a scored text search that must also agree on *what the food is* (see
-  ///     [isSameFood]).
-  /// A weak match is deliberately not returned, so a coincidental row never
-  /// overrides a better LLM estimate. Macro fields may be null.
-  Future<UsdaMatch?> lookup(String foodName) async {
+  ///  3. the best scored text search result that also agrees on *what the
+  ///     food is* (see [isSameFood]).
+  /// Weak matches are left out, so a coincidental row never overrides a
+  /// better LLM estimate. Macro fields may be null.
+  Future<List<NutritionMatch>> candidates(String foodName) async {
     final db = await AppDatabase.usdaDb;
+    final out = <NutritionMatch>[];
 
     final id = aliasFor(foodName);
     if (id != null) {
       final rows =
           await db.rawQuery('SELECT $_cols FROM foods WHERE id = ?', [id]);
-      if (rows.isNotEmpty) return _rowToMatch(rows.first, 1.0);
+      if (rows.isNotEmpty) {
+        out.add(_rowToMatch(rows.first, 1.0, MatchKind.alias));
+      }
     }
 
     final lower = foodName.toLowerCase().trim();
@@ -58,11 +47,13 @@ class UsdaService {
       'SELECT $_cols FROM foods WHERE LOWER(description) = ? LIMIT 1',
       [lower],
     );
-    if (exact.isNotEmpty) return _rowToMatch(exact.first, 1.0);
+    if (exact.isNotEmpty) {
+      out.add(_rowToMatch(exact.first, 1.0, MatchKind.exact));
+    }
 
     // Candidate set: descriptions containing every significant query word.
-    final words = _significantTokens(lower).toSet().toList();
-    if (words.isEmpty) return null;
+    final words = foodTokens(lower).toSet().toList();
+    if (words.isEmpty) return out;
     final likeClause =
         words.map((_) => 'LOWER(description) LIKE ?').join(' AND ');
     // "berry" must also find "berries", so search without the final y.
@@ -75,25 +66,17 @@ class UsdaService {
       likeArgs,
     );
 
-    UsdaMatch? best;
+    NutritionMatch? best;
     for (final row in rows) {
       final description = row['description'] as String;
       final score = scoreMatch(lower, description);
       if (score < matchThreshold || !isSameFood(lower, description)) continue;
-      if (best == null || score > best.score) best = _rowToMatch(row, score);
+      if (best == null || score > best.score) {
+        best = _rowToMatch(row, score, MatchKind.scored);
+      }
     }
-    return best;
-  }
-
-  /// Whether a USDA energy value is believable given the LLM's own estimate.
-  /// They should roughly agree; a large gap means the name matched the wrong
-  /// row (oil instead of fruit, flour instead of cooked rice). The absolute
-  /// allowance keeps very light foods such as lettuce from failing on a ratio.
-  static bool isPlausible(double usdaKcal, double llmKcal) {
-    if ((usdaKcal - llmKcal).abs() <= 30) return true;
-    final hi = usdaKcal > llmKcal ? usdaKcal : llmKcal;
-    final lo = usdaKcal > llmKcal ? llmKcal : usdaKcal;
-    return hi <= lo * 2;
+    if (best != null) out.add(best);
+    return out;
   }
 
   // ── Alias layer ───────────────────────────────────────────────────────────
@@ -115,7 +98,7 @@ class UsdaService {
   /// "raw broccoli" can differ from "broccoli".
   @visibleForTesting
   static int? aliasFor(String name) {
-    final tokens = _significantTokens(name).toSet();
+    final tokens = foodTokens(name).toSet();
     return _aliasIndex[_keyOf(tokens)] ??
         _aliasIndex[_keyOf(tokens.difference(_neutralWords))];
   }
@@ -123,15 +106,18 @@ class UsdaService {
   /// Order- and plural-independent form of a food name.
   @visibleForTesting
   static String aliasKey(String name) =>
-      _keyOf(_significantTokens(name).toSet());
+      _keyOf(foodTokens(name).toSet());
 
   static String _keyOf(Set<String> tokens) =>
       (tokens.toList()..sort()).join(' ');
 
   // ── Text matching ─────────────────────────────────────────────────────────
 
-  static UsdaMatch _rowToMatch(Map<String, Object?> row, double score) =>
-      UsdaMatch(
+  static NutritionMatch _rowToMatch(
+          Map<String, Object?> row, double score, MatchKind kind) =>
+      NutritionMatch(
+        source: NutritionSource.usda,
+        kind: kind,
         kcalPer100g: (row['kcal_per_100g'] as num).toDouble(),
         proteinPer100g: (row['protein_per_100g'] as num?)?.toDouble(),
         carbsPer100g: (row['carbs_per_100g'] as num?)?.toDouble(),
@@ -156,8 +142,8 @@ class UsdaService {
   /// Pure and side-effect free for unit testing.
   @visibleForTesting
   static double scoreMatch(String query, String description) {
-    final q = _significantTokens(query).toSet();
-    final d = _significantTokens(description).toSet();
+    final q = foodTokens(query).toSet();
+    final d = foodTokens(description).toSet();
     if (q.isEmpty || d.isEmpty) return 0;
     final overlap = q.intersection(d).length;
     if (overlap == 0) return 0;
@@ -181,10 +167,10 @@ class UsdaService {
   /// description must not be a dried/powdered/… form the query didn't ask for.
   @visibleForTesting
   static bool isSameFood(String query, String description) {
-    final q = _significantTokens(query).toSet();
+    final q = foodTokens(query).toSet();
     final parts = description
         .split(',')
-        .map((part) => _significantTokens(part).toSet())
+        .map((part) => foodTokens(part).toSet())
         .where((part) => part.isNotEmpty)
         .toList();
     if (parts.isEmpty) return false;
@@ -196,36 +182,7 @@ class UsdaService {
       head = parts[1];
     }
     if (!q.containsAll(head)) return false;
-    final unexpected = _significantTokens(description).toSet().difference(q);
+    final unexpected = foodTokens(description).toSet().difference(q);
     return unexpected.intersection(_otherForms).isEmpty;
-  }
-
-  static const _stopWords = {'and', 'with', 'the'};
-
-  /// Lowercased, singular word tokens of length > 2 (drops punctuation and
-  /// short words such as "of"/"in"/"&").
-  static List<String> _significantTokens(String s) {
-    return s
-        .toLowerCase()
-        .replaceAll(RegExp('[éèê]'), 'e')
-        .replaceAll('ñ', 'n')
-        .split(RegExp(r'[^a-z0-9]+'))
-        .where((t) => t.length > 2 && !_stopWords.contains(t))
-        .map(_singular)
-        .toList();
-  }
-
-  /// Rough singular form. It only has to treat both sides the same way, not be
-  /// correct English.
-  static String _singular(String t) {
-    if (t.length < 4 || !t.endsWith('s')) return t;
-    if (RegExp(r'(ss|us|is)$').hasMatch(t)) return t;
-    if (t.length > 4 && t.endsWith('ies')) {
-      return '${t.substring(0, t.length - 3)}y';
-    }
-    if (RegExp(r'(oes|shes|ches|xes|sses)$').hasMatch(t)) {
-      return t.substring(0, t.length - 2);
-    }
-    return t.substring(0, t.length - 1);
   }
 }

@@ -16,7 +16,6 @@ import 'package:platewise/core/services/food_synonyms.dart';
 import 'package:platewise/core/services/image_service.dart';
 import 'package:platewise/core/services/recipe_import_prompt.dart';
 import 'package:platewise/core/services/recipe_import_service.dart';
-import 'package:platewise/core/services/usda_service.dart';
 import 'package:platewise/core/units/kitchen_measures.dart';
 import 'package:platewise/core/units/unit_prefs_provider.dart';
 import 'package:platewise/core/units/units.dart';
@@ -25,14 +24,11 @@ import 'package:platewise/models/cookbook_ingredient.dart';
 import 'package:platewise/models/cookbook_recipe.dart';
 import 'package:platewise/models/pantry_item.dart';
 
+import 'support/fake_nutrition.dart';
+
 // CR-08-C: kitchen measures for recipe ingredients and fridge items.
 
 const measuresOn = UnitPrefs(kitchenMeasures: true);
-
-class _NoUsda extends UsdaService {
-  @override
-  Future<UsdaMatch?> lookup(String foodName) async => null;
-}
 
 CookbookRecipe omelette() => CookbookRecipe(
   name: 'Omelette',
@@ -115,7 +111,7 @@ void main() {
     test('"2 eggs" imports as 2 pcs of the weight the AI gave', () async {
       final service = RecipeImportService(
         apiKey: 'k',
-        usda: _NoUsda(),
+        reference: fakeReference(),
         images: ImageService(),
         client: MockClient((req) async {
           final body = jsonDecode(req.body) as Map;
