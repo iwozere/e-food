@@ -1,4 +1,4 @@
-# ForkScale — Roadmap
+# Platewise — Roadmap
 
 Potential improvements, ordered roughly by effort and impact. None of these are committed — they are ideas for future development.
 

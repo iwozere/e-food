@@ -1,4 +1,4 @@
-# ForkScale
+# Platewise
 
 ![Flutter CI](https://github.com/iwozere/e-food/actions/workflows/flutter-ci.yml/badge.svg)
 
@@ -41,7 +41,7 @@ e-food/
 │   ├── project-specification.md   # Full product spec: features, data model, UX flows, milestones
 │   └── architecture-decisions.md  # ADRs: deviations from spec agreed before implementation
 │
-└── fork_scale/                    # Flutter application
+└── platewise/                    # Flutter application
     ├── assets/
     │   └── db/
     │       └── usda_nutrition.db  # Bundled USDA nutrition database (run scripts/build_usda_db.py to rebuild)
@@ -112,7 +112,7 @@ e-food/
 The bundled `assets/db/usda_nutrition.db` ships with 20 seed rows for development. Before running in production, replace it with the full ~8 800-food dataset:
 
 ```bash
-cd fork_scale
+cd platewise
 pip install requests          # one-time
 python scripts/build_usda_db.py
 ```
@@ -122,7 +122,7 @@ The script downloads the USDA FoodData Central SR Legacy JSON (~45 MB), extracts
 ### 2 — Run the app
 
 ```bash
-cd fork_scale
+cd platewise
 flutter pub get
 flutter run
 ```

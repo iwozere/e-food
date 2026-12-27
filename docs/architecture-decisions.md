@@ -1,4 +1,4 @@
-# ForkScale — Architecture Decisions
+# Platewise — Architecture Decisions
 
 Decisions made during planning and implementation that diverge from or extend the project specification. ADR-001–005 were agreed before initial implementation (2026-05-11); ADR-006–009 were agreed before CR-03 implementation (2026-05-16); ADR-010 added post-CR-03 (2026-05-18); ADR-011–012 added post-CR-03 refinements (2026-05-19).
 
@@ -196,3 +196,17 @@ Future<void> _navigateToResult(String barcode) async {
 **Rationale:** An alternative approach — keeping immutable `_baseItems` and applying the multiplier as a live transform — was rejected because it requires unscaling user edits back to base units on every `onChanged` callback, adding complexity with no user-visible benefit. The ratio approach is transparent: the editor always shows the actual weights that will be saved, and ×1 correctly halves items that were previously doubled.
 
 **Controller sync:** `_IngredientRow` is a `StatefulWidget` with its own `TextEditingController` for the weight field. `didUpdateWidget` is implemented to sync `_weightCtrl.text` when `widget.item.weightG` changes, which fires automatically when scaling mutates the parent's `_items` list and Flutter reconciles widget positions.
+
+---
+
+## ADR-014: App renamed to Platewise; photo paths rebased on open
+
+**Date:** 2026-12-27 (CR-09)
+
+**Decision:** The working name ForkScale (`fork_scale`, `com.forkscale.fork_scale`) is replaced by **Platewise**: Dart package `platewise`, application/bundle ID `app.platewise`, app folder `platewise/`, database file `platewise.db`. Documents written before the rename keep the old name as historical records.
+
+Because the application ID changed, Platewise is a separate app to the OS. Data moves over through backup/restore: restore accepts a legacy `fork_scale.db` entry and renames it (`BackupService.adoptLegacyDatabase`).
+
+Photo paths are stored as absolute paths, which break when a backup is restored into another sandbox or when iOS moves the app container. `AppDatabase.rebasePhotoPaths` runs on every open and rewrites any path containing `/meal_photos/` that does not start with the current documents directory. New tables with photo paths must be added to that helper.
+
+**Why not relative paths?** Every reader (`Image.file`, delete reference counting, re-analysis) would need to resolve them. Rebasing gives the same robustness with one function and no data migration.
